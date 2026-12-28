@@ -10,8 +10,8 @@ internal sealed class Gates(Adventure adventure, ModSettings settings)
 {
     private const string DarkWorldSetting = "DarkWorldOpen";
     private const ushort OnPortal = 0x10;    // (Link's tiles: a corner of him is on a warp tile)
-    private const int FluteInHand = 8;       // (the item menu's number, as the game's own of the item on Y)
 
+    private bool _corrected;    // a fault of the game's is corrected for New Game +
     private bool _told;    // he stands on the portal still, and knows why nothing happens
 
     /// <summary>The Dark World is open as soon as Zelda is safe; else once Agahnim is beaten.</summary>
@@ -34,7 +34,17 @@ internal sealed class Gates(Adventure adventure, ModSettings settings)
             (!adventure.IsPlus || Game.Story.Progress >= StoryProgress.AgahnimBeaten));
         adventure.Changed += () =>
         {
-            if (adventure.IsPlus) Game.Rules.World.Corrected |= GameFaults.MothulaFearsGoldenSword;
+            var rules = Game.Rules.World;
+            if (adventure.IsPlus && (rules.Corrected & GameFaults.MothulaFearsGoldenSword) == 0)
+            {
+                rules.Corrected |= GameFaults.MothulaFearsGoldenSword;
+                _corrected = true;
+            }
+            else if (!adventure.IsPlus && _corrected)
+            {
+                rules.Corrected &= ~GameFaults.MothulaFearsGoldenSword;
+                _corrected = false;
+            }
         };
     }
 
@@ -59,10 +69,10 @@ internal sealed class Gates(Adventure adventure, ModSettings settings)
     }
 
     /// <summary>The bird does not fly through the rainy night.</summary>
-    public void ItemUsing(ItemUsingArgs e)
+    public bool UsingFlute()
     {
-        if (!adventure.IsPlus || Game.Memory.current_item_y != FluteInHand || Game.World.IsIndoors || Game.Story.Progress >= StoryProgress.ZeldaRescued) return;
-        e.Cancel = true;
+        if (!adventure.IsPlus || Game.World.IsIndoors || Game.Story.Progress >= StoryProgress.ZeldaRescued) return false;
         Game.Texts.Show("No bird flies in this storm. Zelda is waiting in the castle!");
+        return true;
     }
 }

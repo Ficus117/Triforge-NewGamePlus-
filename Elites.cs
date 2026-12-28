@@ -20,7 +20,7 @@ internal sealed class Elites
     public Elites(Adventure adventure)
     {
         _adventure = adventure;
-        _squad = new Squad(
+        _squad = new SoldierSquad(
             Tactics.Rush(20).Most(1).For(60, 180).Rest(120),    // one at a time goes in, and then rests
             Tactics.Flank(20).Most(2),                          // two go for his back
             Tactics.Surround(16, 56))                           // the others hold a ring around him
@@ -44,6 +44,16 @@ internal sealed class Elites
             else if (soldier.Behavior == _squad) soldier.Behavior = null;
         }
         if (!_adventure.IsPlus) _tint.TakeOff();
+    }
+
+    // The game draws a soldier who is stunned or frozen with his own code, and Triforge has the squad move him then too.
+    private sealed class SoldierSquad(params Tactic[] tactics) : Squad(tactics)
+    {
+        public override void Update(Actor actor)
+        {
+            if (actor is Sprite { State: SpriteState.Stunned }) actor.RunOriginal();
+            else base.Update(actor);
+        }
     }
 
     /// <summary>One appeared: the game sets it up in its next frame.</summary>

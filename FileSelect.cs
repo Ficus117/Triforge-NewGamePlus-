@@ -2,10 +2,10 @@ using Triforge.Api;
 
 namespace NewGamePlus;
 
-/// <summary>"New Game +" under a file's name on the file select: below the time played, which has the game's own line for this.</summary>
+/// <summary>"New Game +" in a file's row on the file select: under its hearts, beside the time played, which has the game's own line for this.</summary>
 internal sealed class FileSelect(ModFileData data)
 {
-    private const int Files = 3, FirstRow = 94, RowHeight = 32, Left = 76;    // (pixels of the game's picture)
+    private const int Files = 3, FirstRow = 88, RowHeight = 32, Left = 145;    // (pixels of the game's picture)
 
     private readonly Dictionary<string, ModImage> _names = new();
 

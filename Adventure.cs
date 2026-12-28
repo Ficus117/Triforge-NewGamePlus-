@@ -27,6 +27,14 @@ internal sealed class Adventure(ModFileData file)
 
     private const string RoomsStartedAnew = "RoomsStartedAnew", AddedRoomsStartedAnew = "AddedRoomsStartedAnew";
 
+    // Up to 0.2.0, saving beside some people wrote the file with what they see in place of what Link has (Givers).
+    private const string ItemsChecked = "ItemsChecked";
+    private static readonly FileField[] s_writtenAsSeen =
+    [
+        FileField.Sword, FileField.Boots, FileField.Book, FileField.IceRod, FileField.Quake, FileField.MushroomOrPowder, FileField.MagicUse,
+        FileField.ShovelOrFlute, FileField.Flippers, FileField.MoonPearl, FileField.Bombos, FileField.Cape,
+    ];
+
     private const int Deaths = 0x405;          // (a word: how often Link fell, written with the names of the credits)
     private const int NotFinished = 0xFFFF;
     private const int DeathsByPlace = 0x3E7, DeathsSinceSaved = 0x403;    // (words: one for each dungeon and one for the rest)
@@ -72,6 +80,17 @@ internal sealed class Adventure(ModFileData file)
         if (file.Get("Plus", 0) == 0) return;
         if (!file.Has(RoomsStartedAnew)) StartRoomsAnew();
         else if (!file.Has(AddedRoomsStartedAnew)) StartAddedRoomsAnew();
+        if (!file.Has(ItemsChecked)) GiveBackItems();
+    }
+
+    // What Link had as this New Game + began, and has less of now. Nobody takes any of these from him.
+    private void GiveBackItems()
+    {
+        file.Set(ItemsChecked, true);
+        if (!file.Has("Finished")) return;
+        var before = Convert.FromBase64String(file.Get("Finished", ""));
+        foreach (var field in s_writtenAsSeen)
+            if (before[(int)field] is var had && had > Game.File[field] && had != Gift.WithTheSmiths) Game.File[field] = had;
     }
 
     private void StartRoomsAnew()
@@ -128,6 +147,7 @@ internal sealed class Adventure(ModFileData file)
             if (!s_kept.Any(k => i >= k.First && i <= k.Last))
                 Game.File[i] = 0;
         StartRoomsAnew();
+        file.Set(ItemsChecked, true);
         Game.File.Words[Deaths] = NotFinished;
         Game.World.Map.ForgetExplored();
         Read();

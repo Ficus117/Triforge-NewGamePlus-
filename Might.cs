@@ -18,12 +18,13 @@ internal sealed class Might
     private readonly Treasury _treasury;
     private readonly Adventure _adventure;
     private readonly Grapple _grapple;
+    private readonly ItemButtons _buttons;
     private bool _applied;    // the game's rules are changed (New Game + is played)
     private int _rest;        // frames until the Moon Pearl gives the next bit of magic
 
-    public Might(Treasury treasury, Adventure adventure, Grapple grapple)
+    public Might(Treasury treasury, Adventure adventure, Grapple grapple, ItemButtons buttons)
     {
-        (_treasury, _adventure, _grapple) = (treasury, adventure, grapple);
+        (_treasury, _adventure, _grapple, _buttons) = (treasury, adventure, grapple, buttons);
         treasury.Changed += Apply;
     }
 
@@ -105,7 +106,7 @@ internal sealed class Might
         link.Speeds.Swimming = _treasury[Treasure.Flippers] is > 0 and var flippers ? GameSwimming * (1 + 0.2f * flippers) : null;
     }
 
-    // The medallions share one cost in the game: that of the one in hand.
+    // The medallions share one cost in the game: that of the one used.
     private int[] Costs()
     {
         var costs = new int[s_costs.Length];    // (0: the game's own)
@@ -113,8 +114,7 @@ internal sealed class Might
         {
             if (_treasury[treasure] is > 0 and var level) costs[row] = Less(s_costs[row], level);
         }
-        var inHand = Game.Items.Equipped?.YItem;
-        Set(Medallions, inHand switch { ItemId.Ether => Treasure.Ether, ItemId.Quake => Treasure.Quake, _ => Treasure.Bombos });
+        Set(Medallions, _buttons.Last switch { ItemButtons.Ether => Treasure.Ether, ItemButtons.Quake => Treasure.Quake, _ => Treasure.Bombos });
         Set(Somaria, Treasure.Somaria);
         Set(Byrna, Treasure.Byrna);
         return costs;
@@ -123,10 +123,15 @@ internal sealed class Might
     // The cape's magic goes by the time each bit of it lasts.
     private static byte Longer(int frames, int level) => (byte)(frames * CostParts / CostPartsAt(level));
 
+    /// <summary>Before a frame, when it is known what Link uses in it.</summary>
+    public void FrameStarting()
+    {
+        if (_adventure.IsPlus) Game.Items.Functions.MagicCosts = Costs();
+    }
+
     public void Update()
     {
         if (!_adventure.IsPlus || !Game.World.IsPlaying) return;
-        Game.Items.Functions.MagicCosts = Costs();
         var link = Game.Link;
         if (_treasury[Treasure.Boots] is > 0 and var boots && link.State == LinkState.StartDash)
             link.DashCharge = Math.Min(link.DashCharge, 29 - 5 * boots);

@@ -3,13 +3,13 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.2.0 (test version)
+- Version: 0.2.1 (test version)
 - Requires: Triforge 1.0.7 or newer (modding API 14.19)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.2.0.tfmod`](download/NewGamePlus-0.2.0.tfmod).
+1. Download [`NewGamePlus-0.2.1.tfmod`](download/NewGamePlus-0.2.1.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
@@ -31,11 +31,11 @@ minutes into the ending, when the names begin to roll.
 - The finished adventure is stored with the file. "Go back to the finished adventure" on the mod's options page restores it the next time
   the file is opened.
 - Beating Ganon again allows New Game +2, and so on. Difficulty increases up to New Game +5.
-- The file select shows "New Game +" and its number under the file's name.
+- The file select shows "New Game +" and its number under the file's hearts.
 - Files created by the Randomizer are not offered New Game +.
 
 - Rooms added by other mods, such as the joined rooms of Open Dungeons, are reset too.
-- A New Game + begun with version 0.1.0 or 0.1.1 has its rooms reset once, the first time it is opened with 0.2.0: chests, keys, doors and
+- A New Game + begun with version 0.1.0 or 0.1.1 has its rooms reset once, the first time it is opened with 0.2.0 or later: chests, keys, doors and
   dungeon bosses return. The story, pendants, crystals and upgrade levels stay as they are.
 
 ## Options
@@ -109,6 +109,20 @@ piece of heart. A page in the item menu lists the levels and their effects.
   adventure.
 
 ## Changes
+
+### 0.2.1
+
+- Items are no longer lost when the game is saved, or Link falls, beside a person who must not know of them yet, such as Sahasrahla, the
+  witch or the flute boy. A file that lost items this way with 0.2.0 gets them back the first time it is opened.
+- The Magic Mirror no longer freezes the game when it is used as the flute's bird sets Link down.
+- Fire Rod and Ice Rod no longer freeze the game when they are used beside a block of Somaria.
+- Walking off the top edge of the world no longer freezes the game. The Magic Mirror can take Link to heights that lead there.
+- Bombchus, the Magic Mirror, the flute in the rain and the medallions' magic cost work the same on X, L and R as on Y.
+- Stunned and frozen soldiers stand still.
+- Loading a saved state continues a boss's time limit, rage and health bar. They began anew.
+- No stray projectile over the letters of "Game over".
+- Mothula's weakness is the original one again in a first adventure opened after a New Game +.
+- File select: "New Game +" stands under the hearts. In the third row it covered "Copy player".
 
 ### 0.2.0
 

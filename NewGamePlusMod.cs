@@ -7,16 +7,19 @@ public sealed class NewGamePlusMod : Mod
 {
     public override string Id => "NewGamePlus";
     public override string Name => "New Game +";
-    public override Version Version => new(0, 2, 0);
+    public override Version Version => new(0, 2, 1);
     public override string Author => "Ficus117";
     public override string Description =>
         "Restarts a finished game file from the beginning with all items, equipment and hearts kept. Enemies have more health, speed and " +
         "damage. The cannon soldiers that the original game never places are added. Bosses have more health and enrage after a time limit. " +
         "Items found again gain upgrade levels, listed on a page of the item menu. To start, open a file in which Ganon is beaten.";
 
+    private BossFights _bosses;
+
     public override void LoadServer(ModServer server) { }    // each player's own adventure: nothing shared
 
-    public override void OnSaving(ModFileData data) { }    // what changes is put in the game file at once (Adventure)
+    // What changes is put in the game file at once (Adventure). A boss's fight is for saved states: a file opened anew has none.
+    public override void OnSaving(ModFileData data) => _bosses?.Keep(data);
 
     public override void Load(ModContext context)
     {
@@ -24,11 +27,12 @@ public sealed class NewGamePlusMod : Mod
         var adventure = new Adventure(context.FileData);
         var treasury = new Treasury(context.FileData, adventure);
         var grapple = new Grapple(treasury);
-        var might = new Might(treasury, adventure, grapple);
+        var buttons = new ItemButtons();
+        var might = new Might(treasury, adventure, grapple, buttons);
         var givers = new Givers(adventure, treasury);
         var uncle = new Uncle(adventure);
         var elites = new Elites(adventure);
-        var bosses = new BossFights(adventure);
+        var bosses = _bosses = new BossFights(adventure);
         var hearts = new YellowHearts(adventure);
         var cannoneers = new Cannoneers(adventure);
         var parry = new Parry(treasury);
@@ -62,7 +66,7 @@ public sealed class NewGamePlusMod : Mod
         Game.Events.Game.StateLoaded.Subscribe(_ =>
         {
             elites.Forget();
-            bosses.End();
+            bosses.GoOn(context.FileData);
             parry.Forget();
             bombchus.Forget();
             hammer.Forget();
@@ -94,9 +98,10 @@ public sealed class NewGamePlusMod : Mod
             might.Struck(hit);
         });
         Game.Events.Player.ShieldStopped.Subscribe(parry.ShieldStopped);
-        Game.Events.Player.ItemUsing.Subscribe(gates.ItemUsing);
-        Game.Events.Player.ItemUsing.Subscribe(bombchus.ItemUsing);
-        Game.Events.Player.ItemUsing.Subscribe(mirror.ItemUsing);
+        buttons.When(ItemButtons.Flute, gates.UsingFlute);
+        buttons.When(ItemButtons.Bombs, bombchus.Using);
+        buttons.When(ItemButtons.Mirror, mirror.Using);
+        Game.Events.Input.Read.Subscribe(buttons.InputRead, HandlerOrder.Last);    // (what other mods make of the buttons counts)
         Game.Events.Input.Read.Subscribe(grapple.InputRead);
         Game.Events.Text.Showing.Subscribe(givers.TextShowing);
         Game.Events.Text.Showing.Subscribe(treasury.TextShowing);
@@ -106,6 +111,8 @@ public sealed class NewGamePlusMod : Mod
         {
             givers.FrameStarting();
             gates.FrameStarting();
+            might.FrameStarting();
+            mirror.FrameStarting();
         });
         Game.Events.Frame.Ended.Subscribe(_ =>
         {

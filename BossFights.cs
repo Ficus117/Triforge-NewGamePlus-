@@ -40,6 +40,8 @@ internal sealed class BossFights
 
     private const int FramesPerSecond = 60, Angrier = 30, MostRage = 3;    // (seconds from one rage to the next)
     private const int NeverHurt = 255;
+    private const string Kept = "Fight";
+    private const double Fine = 1000;    // (what a part has not felt yet is kept as a whole number)
 
     private readonly Adventure _adventure;
     private readonly Tint _glow;
@@ -48,6 +50,7 @@ internal sealed class BossFights
     private int _frames, _alone, _rage;
     private bool _saidLastWords;    // (Agahnim's)
     private Fight _fight;
+    private int[] _kept;            // the fight of the state just loaded, until the next frame
 
     // A part of the boss (one of the knights, a head): its health when it came, and the damage it has not felt yet.
     private sealed class Part
@@ -65,9 +68,43 @@ internal sealed class BossFights
     public bool IsOn => _frames > 0;
     private int TimeLimit => (_fight.Seconds - 10 * (_adventure.Hardness - 1)) * FramesPerSecond;
 
+    /// <summary>For a saved state: how long the fight has lasted, and what its parts had and have not felt yet.</summary>
+    public void Keep(ModFileData file)
+    {
+        if (!IsOn)
+        {
+            file.Remove(Kept);
+            return;
+        }
+        var fight = s_fights.First(one => one.Value == _fight).Key;
+        file.Set(Kept, _parts.Where(one => one.Key.Exists).SelectMany(one => new[] { one.Key.Slot, one.Value.Full, (int)(one.Value.Owed * Fine) })
+            .Prepend(_saidLastWords ? 1 : 0).Prepend(_frames).Prepend((int)fight).ToArray());
+    }
+
+    /// <summary>A saved state was loaded: its fight goes on, if there is one.</summary>
+    public void GoOn(ModFileData file)
+    {
+        End();
+        _kept = file.Get<int[]>(Kept, null);
+    }
+
+    private void PutBack(int[] kept)
+    {
+        if (!s_fights.TryGetValue((BossId)kept[0], out _fight)) return;
+        (_frames, _saidLastWords) = (kept[1], kept[2] != 0);
+        for (int i = 3; i + 2 < kept.Length; i += 3)
+            if (Game.Actors.Bosses.FirstOrDefault(boss => boss.Slot == kept[i]) is { } boss)
+                _parts[boss] = new Part { Full = kept[i + 1], Owed = kept[i + 2] / Fine };
+    }
+
     /// <summary>Each frame Link plays: is there a boss, how long has it been, is it angry.</summary>
     public void Update()
     {
+        if (_kept is { } kept)
+        {
+            _kept = null;
+            PutBack(kept);
+        }
         if (IsOn && Game.World.Module is not (GameModule.Dungeon or GameModule.Interface)) End();    // (Agahnim's and Ganon's end in a scene)
         if (!_adventure.IsPlus || !Game.World.IsPlaying) return;
         bool any = false;

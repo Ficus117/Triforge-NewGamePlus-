@@ -10,16 +10,13 @@ internal sealed class Bombchus
 {
     private const int Speed = 40;            // (1/16 pixel a frame)
     private const int WaitAtWall = 30, LongestRun = 240, Reach = 7;
-    private const int BombInHand = 1;        // (the game's number of the item on Y)
     private const int LongFuse = 0xA0;
-    private const int StillHeld = 8;         // (frames: the game asks again and again as long as the button is down)
 
     private readonly Treasury _treasury;
     private readonly ModImage _picture;
     private Ancilla _running;
     private Facing _way;
     private int _left;       // frames it may still run
-    private int _held;       // frames the press that set one off may still last
 
     public Bombchus(Treasury treasury, ModImage picture)
     {
@@ -35,19 +32,15 @@ internal sealed class Bombchus
     }
 
     /// <summary>The bomb's button, while one runs: it goes off, and no other is laid.</summary>
-    public void ItemUsing(ItemUsingArgs e)
+    public bool Using()
     {
-        if (Game.Memory.current_item_y != BombInHand) return;
-        bool isRunning = _running is { Exists: true };
-        if (!isRunning && _held == 0) return;
-        e.Cancel = true;
-        _held = StillHeld;
-        if (isRunning) Light(1);
+        if (_running is not { Exists: true }) return false;
+        Light(1);
+        return true;
     }
 
     public void Update()
     {
-        if (_held > 0) _held--;
         if (_running == null) return;
         if (!_running.Exists || IsLifted) { _running = null; return; }
         if (!Game.World.IsPlaying) return;

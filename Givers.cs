@@ -79,10 +79,16 @@ internal sealed class Givers(Adventure adventure, Treasury treasury)
     public bool? SmithsGive() => !adventure.IsPlus || Game.File[FileField.Sword] < 3 ? null
         : !treasury.WasFound(Treasury.PlaceOf(SpriteId.Smithy, ReceiptId.TemperedSword));
 
+    // Not as Link falls, saves and quits, or as a file is chosen: the game writes and reads its file in those frames, and it
+    // would write what people see. (People are set up while the picture is still dark, long before the game is in play.)
+    private static bool IsFileWrittenOrRead => Game.World.Module is GameModule.GameOver or GameModule.SaveAndQuit or GameModule.TriforceRoom or GameModule.Credits
+        or GameModule.Intro or GameModule.FileSelect or GameModule.CopyFile or GameModule.EraseFile or GameModule.NamePlayer or GameModule.LoadingFile
+        or GameModule.Attract or GameModule.SpawnSelect;
+
     /// <summary>Before a frame of the game's.</summary>
     public void FrameStarting()
     {
-        if (!adventure.IsPlus) return;
+        if (!adventure.IsPlus || IsFileWrittenOrRead) return;
         DigInGrove();
         foreach (var sprite in Game.Actors.OfType<Sprite>())
             Hide(sprite.GameType, sprite.State == SpriteState.Initializing, sprite);
