@@ -1,0 +1,107 @@
+using Triforge.Api;
+
+namespace NewGamePlus;
+
+/// <summary>
+/// The game file's adventures: which one Link is in, and what beginning the next one keeps of the file and what it
+/// takes back to the start.
+/// </summary>
+internal sealed class Adventure(ModFileData file)
+{
+    /// <summary>From this one on, the adventures are no harder than the one before.</summary>
+    public const int HardestPlus = 5;
+
+    // What the next adventure keeps of the game file, first and last byte. All the rest is as in a new file: the
+    // rooms and areas (chests, doors, heart pieces), the dungeons' keys, maps and compasses, the pendants, the
+    // crystals, the story, who follows Link.
+    private static readonly (int First, int Last)[] s_kept =
+    [
+        (0x340, 0x363),    // the items, the equipment, the bottles, the rupees
+        (0x36B, 0x36E),    // the pieces of heart, the hearts, the magic
+        (0x370, 0x371),    // the bombs and arrows Link can carry
+        (0x377, 0x377),    // the arrows
+        (0x379, 0x379),    // what Link can do (pull, dash, swim)
+        (0x37B, 0x37B),    // the half magic
+        (0x3D9, 0x3E6),    // the name, the mark of a file in use
+    ];
+
+    private const int Deaths = 0x405;          // (a word: how often Link fell, written once the credits are over)
+    private const int NotFinished = 0xFFFF;
+    private const int Checksum = 0x4FE;
+    private const int AreasDone = 0x280, Pedestal = 0x80, TreasureTaken = 0x40;    // (a byte for each area outdoors)
+
+    /// <summary>A new adventure began, or another game file is played.</summary>
+    public event Action Changed;
+
+    /// <summary>New Game +: 1, New Game +2: 2... The first adventure: 0.</summary>
+    public int Plus { get; private set; }
+
+    public bool IsPlus => Plus > 0;
+
+    /// <summary>How hard it is: as <see cref="Plus"/>, no more than <see cref="HardestPlus"/>.</summary>
+    public int Hardness => Math.Min(Plus, HardestPlus);
+
+    /// <summary>Ganon was beaten in this adventure and the credits seen, with this mod or before it was there.</summary>
+    public bool IsFinished => Game.File.Words[Deaths] != NotFinished;
+
+    /// <summary>The Master Sword was drawn from its pedestal in this adventure.</summary>
+    public bool HasDrawnMasterSword => (Game.File[AreasDone + Pedestal] & TreasureTaken) != 0;
+
+    /// <summary>A finished adventure is kept, to go back to it.</summary>
+    public bool HasLast => file.Has("Finished");
+
+    /// <summary>"New Game +", "New Game +2"...; null in the first adventure.</summary>
+    public string Name => NameOf(Plus);
+
+    public static string NameOf(int plus) => plus switch { 0 => null, 1 => "New Game +", _ => $"New Game +{plus}" };
+
+    /// <summary>The game file's own, read as it is opened or a saved state is loaded.</summary>
+    public void Read()
+    {
+        Plus = file.Get("Plus", 0);
+        Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// The next adventure begins: called as a game file is opened, before the game loads its place, so that Link
+    /// wakes in his bed. Nothing is written until the game saves: whoever leaves before that has the finished file.
+    /// </summary>
+    public void BeginNext()
+    {
+        Keep();
+        file.Set("Plus", Plus + 1);
+        file.Remove("Found");
+        file.Remove("Torches");
+        for (int i = 0; i < Checksum; i++)
+            if (!s_kept.Any(k => i >= k.First && i <= k.Last))
+                Game.File[i] = 0;
+        // as the game itself makes a new file: two rooms marked as seen, and an adventure not finished yet
+        Game.File.Words[0x20C] = 0xF000;
+        Game.File.Words[0x20E] = 0xF000;
+        Game.File.Words[Deaths] = NotFinished;
+        Game.File[FileField.Health] = Game.File[FileField.HealthCapacity];
+        Game.World.Map.ForgetExplored();
+        Read();
+    }
+
+    // The finished adventure's file, kept as it is.
+    private void Keep()
+    {
+        var bytes = new byte[Game.File.Size];
+        for (int i = 0; i < bytes.Length; i++) bytes[i] = (byte)Game.File[i];
+        file.Set("Finished", Convert.ToBase64String(bytes));
+        file.Set("FinishedPlus", Plus);
+        file.Set("FinishedLevels", new Dictionary<string, int>(file.Get("Levels", new Dictionary<string, int>())));
+    }
+
+    /// <summary>The finished adventure is back, in place of the one begun after it: as a game file is opened too.</summary>
+    public void GoBack()
+    {
+        var bytes = Convert.FromBase64String(file.Get("Finished", ""));
+        for (int i = 0; i < bytes.Length; i++) Game.File[i] = bytes[i];
+        file.Set("Plus", file.Get("FinishedPlus", 0));
+        file.Set("Levels", file.Get("FinishedLevels", new Dictionary<string, int>()));
+        foreach (string key in new[] { "Finished", "FinishedPlus", "FinishedLevels", "Found", "Torches" }) file.Remove(key);
+        Read();
+    }
+}

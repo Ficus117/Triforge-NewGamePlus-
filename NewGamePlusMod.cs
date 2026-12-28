@@ -1,0 +1,115 @@
+using Triforge.Api;
+
+namespace NewGamePlus;
+
+/// <summary>Once Ganon is beaten, the adventure begins again with all of Link's items, against stronger enemies.</summary>
+public sealed class NewGamePlusMod : Mod
+{
+    public override string Id => "NewGamePlus";
+    public override string Name => "New Game +";
+    public override Version Version => new(0, 1, 0);
+    public override string Author => "Ficus117";
+    public override string Description =>
+        "Restarts a finished game file from the beginning with all items, equipment and hearts kept. Enemies have more health, speed and " +
+        "damage. The cannon soldiers that the original game never places are added. Bosses have more health and enrage after a time limit. " +
+        "Items found again gain upgrade levels, listed on a page of the item menu. To start, open a file in which Ganon is beaten.";
+
+    public override void LoadServer(ModServer server) { }    // each player's own adventure: nothing shared
+
+    public override void OnSaving(ModFileData data) { }    // what changes is put in the game file at once (Adventure)
+
+    public override void Load(ModContext context)
+    {
+        var adventure = new Adventure(context.FileData);
+        var treasury = new Treasury(context.FileData, adventure);
+        var grapple = new Grapple(treasury);
+        var might = new Might(treasury, adventure, grapple);
+        var givers = new Givers(adventure, treasury);
+        var elites = new Elites(adventure);
+        var bosses = new BossFights(adventure);
+        var cannoneers = new Cannoneers(adventure);
+        var parry = new Parry(treasury);
+        var gates = new Gates(adventure, context.Settings);
+        var bombchus = new Bombchus(treasury, context.LoadImage("Content/bombchu.png", 16, 16));
+        var hammer = new SmithHammer(treasury, context.LoadImage("Content/spark.png"));
+        var boomerang = new GreenBoomerang(treasury);
+        var shots = new Shots(treasury);
+        var lantern = new Lantern(treasury, context.FileData, context.LoadImage("Content/flame.png", 16, 16),
+            context.LoadImage("Content/light.png"), context.LoadImage("Content/dark.png"));
+        var mirror = new MirrorBothWays(treasury, gates);
+        var bottles = new DoubleBottles(treasury, context.FileData, context.LoadImage("Content/two.png"));
+        var crossroads = new Crossroads(adventure, gates, context.FileData, context.Settings);
+        Letters.Add();
+        gates.SetRules();
+        adventure.Changed += treasury.Read;
+        adventure.Changed += lantern.Read;
+        adventure.Changed += bottles.Read;
+        Game.Events.Game.FileStarted.Subscribe(_ =>
+        {
+            adventure.Read();
+            crossroads.FileOpened();
+        });
+        Game.Events.Game.StateLoaded.Subscribe(_ =>
+        {
+            elites.Forget();
+            bosses.End();
+            parry.Forget();
+            bombchus.Forget();
+            hammer.Forget();
+            grapple.Forget();
+            shots.Forget();
+            adventure.Read();
+        });
+        context.AddMenu("New Game +", crossroads.Page);
+        Game.Items.Inventory.AddPage(new TreasurePage(adventure, treasury));
+        var fileSelect = new FileSelect(context.FileData);
+        Game.Events.World.RoomEntered.Subscribe(_ => bosses.End());
+        Game.Ui.Hud.Add("NewGamePlus.Boss", "Boss health", bosses.Draw);
+        Game.Events.Player.ItemGiving.Subscribe(treasury.Giving);
+        Game.Events.Sprites.Loading.Subscribe(givers.Loading);
+        Game.Events.Sprites.Loading.Subscribe(cannoneers.Loading);
+        Game.Events.Sprites.Spawned.Subscribe(elites.Appeared);
+        Game.Events.Sprites.Damaging.Subscribe(hit =>
+        {
+            might.Striking(hit);
+            bosses.Struck(hit);
+        });
+        Game.Events.Player.Damaging.Subscribe(hit =>
+        {
+            elites.Strikes(hit);
+            bosses.Strikes(hit);
+            might.Struck(hit);
+        });
+        Game.Events.Player.ShieldStopped.Subscribe(parry.ShieldStopped);
+        Game.Events.Player.ItemUsing.Subscribe(gates.ItemUsing);
+        Game.Events.Player.ItemUsing.Subscribe(bombchus.ItemUsing);
+        Game.Events.Player.ItemUsing.Subscribe(mirror.ItemUsing);
+        Game.Events.Input.Read.Subscribe(grapple.InputRead);
+        Game.Events.Text.Showing.Subscribe(givers.TextShowing);
+        Game.Events.Text.Showing.Subscribe(treasury.TextShowing);
+        Game.Events.Text.Showing.Subscribe(bosses.TextShowing);
+        Game.Rules.World.SmithsGive = givers.SmithsGive;
+        Game.Events.Frame.Starting.Subscribe(_ =>
+        {
+            givers.FrameStarting();
+            gates.FrameStarting();
+        });
+        Game.Events.Frame.Ended.Subscribe(_ =>
+        {
+            givers.FrameEnded();
+            givers.Update();
+            elites.Update();
+            bosses.Update();
+            might.Update();
+            parry.Update();
+            bombchus.Update();
+            hammer.Update();
+            boomerang.Update();
+            shots.Update();
+            grapple.Update();
+            lantern.Update();
+            bottles.Update();
+            fileSelect.Draw();
+        });
+    }
+}

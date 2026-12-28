@@ -1,0 +1,12 @@
+{
+  "license": "MIT",
+  "website": "https://github.com/Ficus117/Triforge-NewGamePlus-",
+  "tags": [
+    "new game plus",
+    "difficulty",
+    "enemies",
+    "bosses",
+    "items"
+  ],
+  "changes": "0.1.0: first test version. Requires Triforge 1.0.7 or newer."
+}

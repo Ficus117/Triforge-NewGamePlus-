@@ -1,0 +1,116 @@
+# New Game +
+
+A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
+stronger enemies and bosses, and upgrade levels for items and equipment.
+
+- Version: 0.1.0 (first test version)
+- Requires: Triforge 1.0.7 or newer (modding API 14.19)
+- Mod id: `NewGamePlus`
+
+## Installation
+
+1. Download [`NewGamePlus-0.1.0.tfmod`](download/NewGamePlus-0.1.0.tfmod).
+2. Open it with the Triforge launcher.
+3. Enable the mod in the profile.
+
+## Starting New Game +
+
+Opening a game file in which Ganon is beaten and the credits have been shown displays a menu with two choices: go on with the finished
+adventure, or begin New Game +. Files finished before the mod was installed are recognized too.
+
+| Kept | Reset |
+| --- | --- |
+| Items, equipment, bottles and their contents | Story, companions |
+| Hearts, magic, pieces of heart in progress | Chests, heart pieces on the map |
+| Rupees, bombs, arrows and their capacity | Pendants, crystals, dungeon keys, maps and compasses |
+
+- The same game file is used. Nothing is written until the game is saved.
+- The finished adventure is stored with the file. "Go back to the finished adventure" on the mod's options page restores it the next time
+  the file is opened.
+- Beating Ganon again allows New Game +2, and so on. Difficulty increases up to New Game +5.
+- The file select shows "New Game +" and its number under the file's name.
+- Files created by the Randomizer are not offered New Game +.
+
+## Options
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| Early Dark World | On | On: the portals to the Dark World work once Zelda is rescued. Off: they work once Agahnim is beaten |
+| Go back to the finished adventure | Off | Restores the finished adventure the next time the file is opened |
+
+## Enemies
+
+| | New Game + | Each further adventure |
+| --- | --- | --- |
+| Health | 16 + 3 times the original | Half of that added |
+| Speed | 125 % | Unchanged |
+| Damage to Link | 200 % | 50 % points added |
+
+- Elite enemies are drawn in darker, redder colors.
+- Sword, spear and knife soldiers act as a squad: they surround Link and attack in turns.
+- The cannon soldier, a sprite that the original game contains but never places, stands at five places outdoors (Hyrule Castle and the
+  road to Kakariko, once Zelda is rescued) and in four rooms of Agahnim's tower.
+
+## Bosses
+
+- Bosses take 1.5 to 15 times as many strikes, depending on the boss. Each further adventure adds a fifth.
+- A bar shows the boss's remaining health and the time until it enrages.
+- The time limit is 90 to 180 seconds, depending on the boss, and 10 seconds shorter in each further adventure.
+- An enraged boss moves at 150 % speed and deals 200 % damage. This increases twice more, 30 seconds apart.
+
+## Upgrade levels
+
+Receiving an item that Link already owns raises its level by one. The highest level is 5, and 1 for the Magic Mirror and the bottles.
+Each place gives a level once per adventure. At the highest level the item is replaced by 300 rupees, and an additional bottle by a
+piece of heart. A page in the item menu lists the levels and their effects.
+
+| Item | Level 1 | Further levels |
+| --- | --- | --- |
+| Lamp | Lights a circle around Link in dark rooms. Torches burn green and stay lit | Larger circle |
+| Bombs | Bombchus: move forward, explode on contact with an enemy, or half a second after reaching a wall. Pressing the button again detonates a moving one. 2 times the damage | 1 more time the damage |
+| Hookshot | Grappling Hook: pulls enemies up to 24 pixels in size to Link, and pulls Link to larger or heavier ones. A sword strike follows | 50 % more damage for that strike |
+| Boomerang | Green. Stuns enemies that the original one does not | Longer stun |
+| Fire Rod, Ice Rod | Three shots for the magic of one | 50 % more damage |
+| Hammer | Blacksmith's Hammer: 2 times the damage, on three spaces in front of Link | 0.5 times more damage |
+| Bombos, Ether, Quake | 50 % magic cost, 50 % more damage | Lower cost, 50 % more damage |
+| Cane of Byrna, Magic Cape | 50 % magic cost | Lower cost |
+| Cane of Somaria | The block bursts into eight projectiles instead of four, 50 % magic cost | Lower cost |
+| Magic Mirror | Also takes Link from the Light World to the Dark World | |
+| Bottles | One filling is enough for two uses. A small 2 on the item box marks a bottle with both left | |
+| Sword | 20 % more damage | 20 % more damage. From level 4, the beam works at any health |
+| Bow | 50 % more damage | 50 % more damage |
+| Shield | Stopped projectiles fly back at the shooter, 12 damage | 12 more damage |
+| Mail | 10 % less damage taken | 10 % less |
+| Gloves | Thrown objects deal 2 times the damage | 1 more time the damage |
+| Boots | Shorter wind-up, faster dash | Shorter and faster |
+| Flippers | 20 % faster swimming, sword usable while swimming | 20 % faster |
+| Moon Pearl | Restores 1 magic every 4 seconds | Shorter interval |
+| Magic Powder, Shovel, Flute, Bug-Catching Net, Book of Mudora | Magic capacity raised by a sixteenth | The same |
+
+- The smiths, the wishing fairies, the bat that halves magic use, and the Master Sword's pedestal can each be used again once per
+  adventure.
+- Heart containers and pieces of heart raise Link's hearts to at most 40.
+
+## Known limits
+
+- Tested in the real game on Linux with Triforge 1.0.7, alone and together with Item Map and Checklist 1.1.6, Keep the Shovel 1.1.1,
+  Keybind Manager 0.4.3 and Songs of Hyrule 1.0.1.
+- Not tested: Windows, Android, the fight against Blind, a complete adventure from start to end, and the combination with Living World,
+  Enhanced Inventory or the Randomizer.
+
+## Building
+
+Requires the .NET 9 SDK and Triforge, on Windows.
+
+1. `dotnet build` (asks for Triforge's folder the first time)
+2. `dotnet publish -p:PublishProfile=Triforge` creates the `.tfmod`
+
+`tools/make_art.py` generates the pictures in `Content`.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The build files come from Triforge's mod template by Lejiww
+([THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)).
+
+Fan-made, not affiliated with Nintendo. The repository and the package contain no ROM and no files from the game. The cannon soldier's
+graphics are read from the player's own game data.
