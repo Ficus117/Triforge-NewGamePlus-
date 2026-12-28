@@ -8,5 +8,5 @@
     "bosses",
     "items"
   ],
-  "changes": "0.1.1: the game file is saved as Link reaches the Triforce, before the ending scenes, instead of when the names of the credits begin to roll."
+  "changes": "0.2.0: every chest and item place is reset and holds the upgraded item, also in the joined rooms of Open Dungeons. Yellow heart containers, and yellow hearts from the 21st on. Fixed: the chest in Link's house, the uncle's sprite, Ganon's fire bats, Vitreous's reward after the hammer's shock wave, dark patches in Link's house with Open Dungeons, the flute's place with Keep the Shovel."
 }

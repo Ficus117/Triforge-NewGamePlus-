@@ -40,12 +40,11 @@ internal sealed class BossFights
 
     private const int FramesPerSecond = 60, Angrier = 30, MostRage = 3;    // (seconds from one rage to the next)
     private const int NeverHurt = 255;
-    private const int GameSpeed = 100;
 
     private readonly Adventure _adventure;
-    private readonly Recolor _glow;
+    private readonly Tint _glow;
     private readonly Dictionary<Sprite, Part> _parts = new();
-    private readonly List<BossType> _quickened = new();
+    private readonly Rage _anger = new();
     private int _frames, _alone, _rage;
     private bool _saidLastWords;    // (Agahnim's)
     private Fight _fight;
@@ -60,7 +59,7 @@ internal sealed class BossFights
     public BossFights(Adventure adventure)
     {
         _adventure = adventure;
-        _glow = new Recolor(Glowing);
+        _glow = new Tint(Glowing);
     }
 
     public bool IsOn => _frames > 0;
@@ -91,6 +90,10 @@ internal sealed class BossFights
         _frames++;
         int rage = _frames < TimeLimit ? 0 : Math.Min(MostRage, 1 + (_frames - TimeLimit) / (Angrier * FramesPerSecond));
         if (rage > _rage) Enrage(rage);
+        if (_rage == 0) return;
+        _anger.Update(_rage);
+        _glow.Mix(anew: true);
+        foreach (var boss in Game.Actors.Bosses) _glow.PutOn(boss);
     }
 
     // What a boss throws or loses may be of its own type: a shard of the mask, a rock. Kholdstare's three are made by the first.
@@ -100,24 +103,15 @@ internal sealed class BossFights
     private void Enrage(int rage)
     {
         _rage = rage;
-        foreach (var type in Game.Bosses)
-        {
-            if (_quickened.Count == 0 || !_quickened.Contains(type))
-            {
-                if (type.Speed != GameSpeed || type.Look != null) continue;    // (another mod's)
-                _quickened.Add(type);
-                type.Look = _glow;
-            }
-            type.Speed = GameSpeed + 25 + 25 * rage;
-        }
+        _anger.Rise(rage);
         Game.Sound.PlayEffect(SoundEffect.Quake);
     }
 
     /// <summary>The fight is over, one way or another.</summary>
     public void End()
     {
-        foreach (var type in _quickened) (type.Speed, type.Look) = (GameSpeed, null);
-        _quickened.Clear();
+        _anger.Calm();
+        _glow.TakeOff();
         _parts.Clear();
         (_frames, _alone, _rage, _saidLastWords) = (0, 0, 0, false);
     }

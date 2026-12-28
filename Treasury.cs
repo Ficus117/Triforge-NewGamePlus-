@@ -39,13 +39,29 @@ internal sealed class Treasury(ModFileData file, Adventure adventure)
     public void Giving(ItemGivingArgs e)
     {
         if (!adventure.IsPlus || e.ModItem != null || e.GivesNothing) return;
+        TakeBackSubstitute(e);
+        if (e.Item == ReceiptId.Mushroom) { Find(PlaceOf(SpriteId.Mushroom, e.Item), e.Item); return; }    // (for the witch: Givers)
         if (_fairyGivesBack && e.Source.SpriteType == SpriteId.FairyPond) { GivingBack(e); return; }
         if (Gift.IsBombs(e.Item)) { GivingBombs(e); return; }
         if (Gift.IsBottleTooMany(e.Item)) { GivingBottle(e); return; }
         if (Gift.Of(e.Item) is not { IsOwned: true } gift) return;
-        if (!Find(PlaceOf(e.Source, e.Item))) { e.Item = ReceiptId.TwentyRupees; return; }
+        if (!Find(PlaceOf(e.Source, e.Item), e.Item)) { e.Item = ReceiptId.TwentyRupees; return; }
         if (this[gift.Treasure] >= HighestOf(gift.Treasure)) { e.Item = ReceiptId.ThreeHundredRupees; return; }
         GiveLevel(e, gift);
+    }
+
+    // What a chest gives in place of these three, when Link has one already: rupees and arrows. The game exchanges them
+    // before anyone is told of the item.
+    private static readonly Dictionary<ReceiptId, ReceiptId> s_substitutes = new()
+    {
+        [ReceiptId.Lamp] = ReceiptId.FiveRupees, [ReceiptId.Boomerang] = ReceiptId.TenArrows, [ReceiptId.MagicBoomerang] = ReceiptId.ThreeHundredRupees,
+    };
+
+    private static void TakeBackSubstitute(ItemGivingArgs e)
+    {
+        if (e.Source is not { Kind: ItemSourceKind.Chest, Room: { } room } || !s_substitutes.ContainsValue(e.Item)) return;
+        if (room.Chests.ElementAtOrDefault(e.Source.ChestIndex) is { } chest && s_substitutes.TryGetValue(chest.Item, out var substitute) && substitute == e.Item)
+            e.Item = chest.Item;
     }
 
     /// <summary>
@@ -64,14 +80,14 @@ internal sealed class Treasury(ModFileData file, Adventure adventure)
     private void GivingBack(ItemGivingArgs e)
     {
         _fairyGivesBack = false;
-        if (!s_bestOfFairies.Contains(e.Item) || Gift.Of(e.Item) is not { } gift || this[gift.Treasure] >= HighestOf(gift.Treasure) || !Find(PlaceOf(e.Source, e.Item))) return;
+        if (!s_bestOfFairies.Contains(e.Item) || Gift.Of(e.Item) is not { } gift || this[gift.Treasure] >= HighestOf(gift.Treasure) || !Find(PlaceOf(e.Source, e.Item), e.Item)) return;
         Game.File[gift.Field] = gift.Value;
         GiveLevel(e, gift);
     }
 
     private void GivingBombs(ItemGivingArgs e)
     {
-        if (this[Treasure.Bombs] >= Highest || !Find(FirstBombs)) return;
+        if (this[Treasure.Bombs] >= Highest || !Find(FirstBombs, e.Item)) return;
         Game.Link.Bombs += e.Item == ReceiptId.TenBombs ? 10 : 3;
         GiveLevel(e, Treasure.Bombs, e.Item);
     }
@@ -81,6 +97,14 @@ internal sealed class Treasury(ModFileData file, Adventure adventure)
     {
         if (this[Treasure.Bottles] < HighestOf(Treasure.Bottles)) GiveLevel(e, Treasure.Bottles, e.Item);
         else e.Item = ReceiptId.PieceOfHeart;
+    }
+
+    /// <summary>The magic given at this place: a bigger meter too, if Link has all the rest already.</summary>
+    public void FindMagic(string place, bool isMore)
+    {
+        if (!_found.Add(place)) return;
+        file.Set("Found", _found);
+        if (isMore && this[Treasure.Magic] < Highest) Raise(Treasure.Magic);
     }
 
     // The treasure held up is Link's own, a level higher.
@@ -96,10 +120,14 @@ internal sealed class Treasury(ModFileData file, Adventure adventure)
     /// <summary>What is given at this place was found in this adventure.</summary>
     public bool WasFound(string place) => _found.Contains(place);
 
+    /// <summary>This was found in this adventure, wherever it was.</summary>
+    public bool WasFound(ReceiptId item) => _found.Contains(item.ToString());
+
     // Found for the first time in this adventure: true.
-    private bool Find(string place)
+    private bool Find(string place, ReceiptId item)
     {
         if (!_found.Add(place)) return false;
+        _found.Add(item.ToString());
         file.Set("Found", _found);
         return true;
     }

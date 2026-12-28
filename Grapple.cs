@@ -22,6 +22,7 @@ internal sealed class Grapple(Treasury treasury)
     private Ancilla _hook;
     private Sprite _foe;
     private Sprite _held;      // the one that came, before Link
+    private Sprite _puff;      // one of Arrghus's that the game itself pulls off him
     private bool _comes;       // the enemy comes to Link; else he goes to it
     private int _toStrike;     // frames in which he may still strike
     private int _strikes;      // frames his strike lasts
@@ -46,6 +47,7 @@ internal sealed class Grapple(Treasury treasury)
         if (_foe is { IsAlive: false }) _foe = null;    // (it was too weak for the hook, or fell into a pit on its way)
         if (_foe == null)
         {
+            if (PullsPuff()) return;
             if (_hook != null && Game.Memory.related_to_hookshot == 0) Catch();
             return;
         }
@@ -53,11 +55,27 @@ internal sealed class Grapple(Treasury treasury)
         else GoTo();
     }
 
+    // Arrghus is behind his puffs, and the hook takes them off him one by one: the game's own way, and then the strike.
+    private bool PullsPuff()
+    {
+        if (_puff == null && _hook != null)
+            _puff = Game.Actors.OfType<Sprite>().FirstOrDefault(s => IsPuff(s) && Game.Memory.Get_sprite_B(s.Slot) == _hook.Slot + 1);
+        if (_puff == null) return false;
+        if (_hook is { Exists: true }) return true;
+        if (_puff.IsAlive) Arrive();
+        _puff = null;
+        return false;
+    }
+
+    private static bool IsPuff(Sprite one) => one.GameType == (SpriteId)BossId.Arrghi;
+
+    private static bool IsBehindPuffs(Sprite foe) => foe.GameType == (SpriteId)BossId.Arrghus && Foes.All.Any(IsPuff);
+
     private void Catch()
     {
         // (to the game, two side by side touch too; and one it has just struck is thrown a few pixels away before the frame is over)
         Box touched = Around(_hook.HitBox, 1), struck = Around(_hook.HitBox, ThrownInAFrame);
-        _foe = Foes.All.FirstOrDefault(f => f.Floor == _hook.Floor && !f.IgnoresProjectiles &&
+        _foe = Foes.All.FirstOrDefault(f => f.Floor == _hook.Floor && !f.IgnoresProjectiles && !IsPuff(f) && !IsBehindPuffs(f) &&
             f.HitBox.Overlaps(f.RecoilTimer > 0 || f.State == SpriteState.Stunned ? struck : touched));
         if (_foe == null) return;
         _comes = !IsHeavy(_foe);
@@ -146,6 +164,6 @@ internal sealed class Grapple(Treasury treasury)
     public void Forget()
     {
         if (_strikes > 0) LetBeamFly();
-        (_hook, _foe, _held, _toStrike, _strikes) = (null, null, null, 0, 0);
+        (_hook, _foe, _held, _puff, _toStrike, _strikes) = (null, null, null, null, 0, 0);
     }
 }

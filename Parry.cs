@@ -44,7 +44,7 @@ internal sealed class Parry(Treasury treasury)
         {
             var (shot, left) = _returning[i];
             var hit = shot.Exists ? Game.Actors.OfType<Sprite>().FirstOrDefault(s =>
-                s.Kind is ActorKind.Enemy or ActorKind.Boss && !s.IsShot && !s.IsLookout && s.IsAlive && s.Touches(shot)) : null;
+                s.Kind == ActorKind.Enemy && !s.IsShot && !s.IsLookout && s.IsAlive && s.Touches(shot)) : null;    // (not a boss: see SmithHammer)
             hit?.HurtBy(HarmPerLevel * treasury[Treasure.Shield], shot);
             if (hit != null || left == 0) shot.Remove();
             if (hit != null || left == 0 || !shot.Exists) _returning.RemoveAt(i);

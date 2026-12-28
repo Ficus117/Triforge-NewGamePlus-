@@ -36,7 +36,9 @@ internal sealed class Lantern
     {
         (_treasury, _file, _flame, _light, _dark) = (treasury, file, flame, light, dark);
         // The game's cone of light before him is no more: dark rooms are shown whole, and this lamp draws the dark around its light.
-        Game.Rules.World.LampLights = has => has && treasury[Treasure.Lamp] == 0;
+        // Nor is there one as he wakes in his bed: the game is not made for a Link who has the lamp then, and the cone would be
+        // the dark in the lit room (it shows with Open Dungeons).
+        Game.Rules.World.LampLights = has => has && treasury[Treasure.Lamp] == 0 && !IsInBed;
         treasury.Changed += () =>
         {
             var type = Game.Ancillas[AncillaId.LampFlame];
@@ -46,6 +48,8 @@ internal sealed class Lantern
             else if (_applied) (Game.World.Rooms.DarkRoomLight, _applied) = (0, false);
         };
     }
+
+    private static bool IsInBed => Game.Story.Progress == StoryProgress.Start && !Game.Story.Flags.HasFlag(StoryFlags.UncleLeftHouse);
 
     /// <summary>A game file is opened, or a new adventure begins: its torches.</summary>
     public void Read()

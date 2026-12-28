@@ -25,11 +25,14 @@ internal sealed class Adventure(ModFileData file)
         (0x3D9, 0x3E6),    // the name, the mark of a file in use
     ];
 
+    private const string RoomsStartedAnew = "RoomsStartedAnew", AddedRoomsStartedAnew = "AddedRoomsStartedAnew";
+
     private const int Deaths = 0x405;          // (a word: how often Link fell, written with the names of the credits)
     private const int NotFinished = 0xFFFF;
     private const int DeathsByPlace = 0x3E7, DeathsSinceSaved = 0x403;    // (words: one for each dungeon and one for the rest)
     private const int Places = 14, NotCounted = 4, TheRest = 13;
     private const int Checksum = 0x4FE;
+    private const int Rooms = 0x000, RoomsEnd = 0x250;             // (a word for each room: its chests, its doors, its boss)
     private const int AreasDone = 0x280, Pedestal = 0x80, TreasureTaken = 0x40;    // (a byte for each area outdoors)
 
     /// <summary>A new adventure began, or another game file is played.</summary>
@@ -59,6 +62,35 @@ internal sealed class Adventure(ModFileData file)
     public string Name => NameOf(Plus);
 
     public static string NameOf(int plus) => plus switch { 0 => null, 1 => "New Game +", _ => $"New Game +{plus}" };
+
+    /// <summary>
+    /// The rooms of a New Game + that are still as the adventure before had left them start anew, once: all of them when it
+    /// was begun with 0.1 of the mod, and those that other mods add when these mods were not there as it began.
+    /// </summary>
+    public void Repair()
+    {
+        if (file.Get("Plus", 0) == 0) return;
+        if (!file.Has(RoomsStartedAnew)) StartRoomsAnew();
+        else if (!file.Has(AddedRoomsStartedAnew)) StartAddedRoomsAnew();
+    }
+
+    private void StartRoomsAnew()
+    {
+        for (int i = Rooms; i < RoomsEnd; i++) Game.File[i] = 0;
+        // two are marked as seen in a new file of the game's
+        Game.File.Words[0x20C] = 0xF000;
+        Game.File.Words[0x20E] = 0xF000;
+        file.Set(RoomsStartedAnew, true);
+        file.Remove(AddedRoomsStartedAnew);
+        StartAddedRoomsAnew();
+    }
+
+    private void StartAddedRoomsAnew()
+    {
+        if (!AddedRooms.AreThere) return;
+        AddedRooms.Forget();
+        file.Set(AddedRoomsStartedAnew, true);
+    }
 
     /// <summary>The game file's own, read as it is opened or a saved state is loaded.</summary>
     public void Read()
@@ -95,13 +127,11 @@ internal sealed class Adventure(ModFileData file)
         for (int i = 0; i < Checksum; i++)
             if (!s_kept.Any(k => i >= k.First && i <= k.Last))
                 Game.File[i] = 0;
-        // as the game itself makes a new file: two rooms marked as seen, and an adventure not finished yet
-        Game.File.Words[0x20C] = 0xF000;
-        Game.File.Words[0x20E] = 0xF000;
+        StartRoomsAnew();
         Game.File.Words[Deaths] = NotFinished;
-        Game.File[FileField.Health] = Game.File[FileField.HealthCapacity];
         Game.World.Map.ForgetExplored();
         Read();
+        Game.Link.Health = Game.Link.MaxHealth;
     }
 
     // The finished adventure's file, kept as it is.
@@ -110,6 +140,8 @@ internal sealed class Adventure(ModFileData file)
         var bytes = new byte[Game.File.Size];
         for (int i = 0; i < bytes.Length; i++) bytes[i] = (byte)Game.File[i];
         file.Set("Finished", Convert.ToBase64String(bytes));
+        file.Set("FinishedRooms", AddedRooms.Keep());
+        file.Set("FinishedHealth", Game.Link.MaxHealth);
         file.Set("FinishedPlus", Plus);
         file.Set("FinishedLevels", new Dictionary<string, int>(file.Get("Levels", new Dictionary<string, int>())));
     }
@@ -119,9 +151,12 @@ internal sealed class Adventure(ModFileData file)
     {
         var bytes = Convert.FromBase64String(file.Get("Finished", ""));
         for (int i = 0; i < bytes.Length; i++) Game.File[i] = bytes[i];
+        if (file.Get<AddedRooms.State>("FinishedRooms") is { } rooms) AddedRooms.PutBack(rooms);
+        int health = file.Get("FinishedHealth", 0);
         file.Set("Plus", file.Get("FinishedPlus", 0));
         file.Set("Levels", file.Get("FinishedLevels", new Dictionary<string, int>()));
-        foreach (string key in new[] { "Finished", "FinishedPlus", "FinishedLevels", "Found", "Torches" }) file.Remove(key);
+        foreach (string key in new[] { "Finished", "FinishedRooms", "FinishedHealth", "FinishedPlus", "FinishedLevels", "Found", "Torches" }) file.Remove(key);
         Read();
+        Counters.TakeFromFile(health);
     }
 }

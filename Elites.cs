@@ -12,9 +12,10 @@ internal sealed class Elites
         [EnemyId.GreenSwordSoldier, EnemyId.BlueSwordSoldier, EnemyId.GreenSpearSoldier, EnemyId.RedSpearSoldier, EnemyId.GreenKnifeSoldier];
 
     private readonly Adventure _adventure;
-    private readonly Recolor _look = new(Darker);
+    private readonly Tint _tint = new(Darker);
     private readonly Squad _squad;
     private readonly List<Sprite> _new = new();
+    private readonly Newcomers _newcomers = new();
 
     public Elites(Adventure adventure)
     {
@@ -33,16 +34,8 @@ internal sealed class Elites
     {
         foreach (var enemy in Game.Enemies)
         {
-            if (_adventure.IsPlus)
-            {
-                if (enemy.Speed == GameSpeed) enemy.Speed = EliteSpeed;
-                if (enemy.Id != SpriteId.ArmosStatue) enemy.Look ??= _look;    // (they pass for statues)
-            }
-            else
-            {
-                if (enemy.Speed == EliteSpeed) enemy.Speed = GameSpeed;
-                if (enemy.Look == _look) enemy.Look = null;
-            }
+            if (_adventure.IsPlus && enemy.Speed == GameSpeed) enemy.Speed = EliteSpeed;
+            else if (!_adventure.IsPlus && enemy.Speed == EliteSpeed) enemy.Speed = GameSpeed;
         }
         foreach (var id in s_swords)
         {
@@ -50,6 +43,7 @@ internal sealed class Elites
             if (_adventure.IsPlus) soldier.Behavior ??= _squad;
             else if (soldier.Behavior == _squad) soldier.Behavior = null;
         }
+        if (!_adventure.IsPlus) _tint.TakeOff();
     }
 
     /// <summary>One appeared: the game sets it up in its next frame.</summary>
@@ -58,21 +52,38 @@ internal sealed class Elites
         if (_adventure.IsPlus && e.Sprite.Kind == ActorKind.Enemy) _new.Add(e.Sprite);
     }
 
-    /// <summary>Those the game has set up get their health: the weakest take two strikes of the Golden Sword, a soldier three.</summary>
+    /// <summary>Each frame: their colors, and health for those the game has set up. The weakest take two strikes of the Golden Sword, a soldier three.</summary>
     public void Update()
     {
+        if (!_adventure.IsPlus) return;
+        _tint.Mix();
+        _newcomers.Update();
+        foreach (var enemy in Game.Actors.Enemies)
+        {
+            if (enemy.Kind != ActorKind.Enemy || IsCannonball(enemy)) continue;    // (not a boss)
+            if (enemy.GameType != SpriteId.ArmosStatue) _tint.PutOn(enemy);    // (those pass for statues)
+            if (_newcomers.IsNew(enemy) && !_new.Contains(enemy)) _new.Add(enemy);
+        }
         for (int i = _new.Count - 1; i >= 0; i--)
         {
             var enemy = _new[i];
             if (enemy.Exists && enemy.State == SpriteState.Initializing) continue;
             _new.RemoveAt(i);
-            if (enemy.Exists && !enemy.IsShot && !enemy.IsLookout && enemy.Health is not (0 or NeverHurt))
+            if (enemy.Exists && !enemy.IsShot && !enemy.IsLookout && !IsCannonball(enemy) && enemy.Health is not (0 or NeverHurt))
                 enemy.Health = Math.Min(Most, (16 + 3 * enemy.Health) * (1 + _adventure.Hardness) / 2);
         }
+        foreach (var enemy in Game.Actors.Enemies) _newcomers.Remember(enemy);
     }
 
+    // The game has the balls of its cannons as sprites of the cannon soldier's type.
+    private static bool IsCannonball(Sprite enemy) => enemy.GameType == SpriteId.CannonTrooper && Game.Memory.Get_sprite_C(enemy.Slot) != 0;
+
     /// <summary>Another place or time: those there have their health already.</summary>
-    public void Forget() => _new.Clear();
+    public void Forget()
+    {
+        _new.Clear();
+        _newcomers.Forget();
+    }
 
     /// <summary>What an enemy does to Link: twice as much in New Game +, half as much again in each adventure after it.</summary>
     public void Strikes(DamageArgs hit)

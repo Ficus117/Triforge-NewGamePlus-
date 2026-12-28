@@ -8,7 +8,7 @@ internal sealed class Might
 {
     private const int BeamAlways = 4;           // the sword's level from which its beam flies whatever Link's hearts
     private const int GameMagic = 128, MagicPerLevel = GameMagic / 16;
-    private const int GameHearts = 20, MostHearts = 40;
+    private const int MostHearts = 40;
     private const float GameSwimming = 15 / 16f, GameDashing = 4;
 
     // The magic the game's items take with the full meter, by its rows (ItemFunctions.MagicCosts).
@@ -85,17 +85,16 @@ internal sealed class Might
         var (items, link) = (Game.Items.Functions, Game.Link);
         if (!_adventure.IsPlus)
         {
+            Counters.Lower();
             if (!_applied) return;    // (another mod's rules are left alone)
             _applied = false;
-            (link.Limits.MaxHearts, link.Limits.MaxMagic) = (GameHearts, GameMagic);
             (items.MagicCosts, items.CapeDepletion, items.ByrnaDepletion) = (null, null, null);
             (items.SwordBeamAtAnyHealth, items.SwordWhileSwimming) = (false, false);
             (link.Speeds.Dashing, link.Speeds.Swimming) = (null, null);
             return;
         }
         _applied = true;
-        link.Limits.MaxHearts = MostHearts;
-        link.Limits.MaxMagic = GameMagic + MagicPerLevel * _treasury[Treasure.Magic];
+        Counters.Raise(MostHearts, GameMagic + MagicPerLevel * _treasury[Treasure.Magic]);
         items.MagicCosts = Costs();
         int cape = _treasury[Treasure.Cape], byrna = _treasury[Treasure.Byrna];
         items.CapeDepletion = cape == 0 ? null : [Longer(4, cape), Longer(8, cape), Longer(8, cape)];

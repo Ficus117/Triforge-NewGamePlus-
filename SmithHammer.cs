@@ -7,6 +7,7 @@ internal sealed class SmithHammer
 {
     private const int HammerInHand = 2, Struck = 1;    // (the game's: what he swings, and the step at which it comes down)
     private const int Spaces = 3, Space = 16, Harm = 16;
+    private const int WeaponClasses = 16, HammerClass = 3;    // (the game's table of what each weapon does to each of its sprites)
     private const int NextSpace = 4;                   // (frames until the blow is at the next space)
 
     private readonly Treasury _treasury;
@@ -46,9 +47,14 @@ internal sealed class SmithHammer
         int x = _blow.X + stepX * i * Space, y = _blow.Y + stepY * i * Space;
         _sparks.Emit(10, x, y);
         var space = new Box(x - 10, y - 10, 20, 20);
-        foreach (var foe in Foes.All.Where(f => f.Floor == Game.Link.Floor && f.HitBox.Overlaps(space)).ToList())
+        foreach (var foe in Foes.All.Where(f => FeelsHammer(f) && f.Floor == Game.Link.Floor && f.HitBox.Overlaps(space)).ToList())
             foe.HurtBy((int)(Harm * Might.HammerHarm(_treasury[Treasure.Hammer])), Game.Link);
     }
+
+    // Whom the hammer does nothing to in the game, the ground's shaking does not hurt either. A boss feels the hammer itself
+    // only: some of its parts are not there to be struck, and its fight goes wrong without them (Vitreous' eyes in the slime).
+    private static bool FeelsHammer(Sprite foe) => foe.Kind == ActorKind.Enemy &&
+        Game.Memory.enemy_damage_data[(int)Game.Sprites[foe.GameType].HurtLike * WeaponClasses + HammerClass] != 0;
 
     public void Forget() => _runs = 0;
 }

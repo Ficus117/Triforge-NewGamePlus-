@@ -7,7 +7,7 @@ public sealed class NewGamePlusMod : Mod
 {
     public override string Id => "NewGamePlus";
     public override string Name => "New Game +";
-    public override Version Version => new(0, 1, 1);
+    public override Version Version => new(0, 2, 0);
     public override string Author => "Ficus117";
     public override string Description =>
         "Restarts a finished game file from the beginning with all items, equipment and hearts kept. Enemies have more health, speed and " +
@@ -26,8 +26,10 @@ public sealed class NewGamePlusMod : Mod
         var grapple = new Grapple(treasury);
         var might = new Might(treasury, adventure, grapple);
         var givers = new Givers(adventure, treasury);
+        var uncle = new Uncle(adventure);
         var elites = new Elites(adventure);
         var bosses = new BossFights(adventure);
+        var hearts = new YellowHearts(adventure);
         var cannoneers = new Cannoneers(adventure);
         var parry = new Parry(treasury);
         var gates = new Gates(adventure, context.Settings);
@@ -45,14 +47,17 @@ public sealed class NewGamePlusMod : Mod
         adventure.Changed += treasury.Read;
         adventure.Changed += lantern.Read;
         adventure.Changed += bottles.Read;
+        adventure.Changed += hearts.Forget;
         Game.Events.Game.FileStarted.Subscribe(_ =>
         {
+            adventure.Repair();
             adventure.Read();
             crossroads.FileOpened();
         });
         Game.Events.Game.ModuleChanged.Subscribe(change =>
         {
             if (change.Current == GameModule.TriforceRoom) adventure.Win();
+            else if (change.Current == GameModule.FileSelect) Counters.LetGo();
         });
         Game.Events.Game.StateLoaded.Subscribe(_ =>
         {
@@ -70,10 +75,13 @@ public sealed class NewGamePlusMod : Mod
         var fileSelect = new FileSelect(context.FileData);
         Game.Events.World.RoomEntered.Subscribe(_ => bosses.End());
         Game.Ui.Hud.Add("NewGamePlus.Boss", "Boss health", bosses.Draw);
+        Game.Events.Player.ItemGiving.Subscribe(givers.Giving);
         Game.Events.Player.ItemGiving.Subscribe(treasury.Giving);
+        Game.Events.Player.ItemGiving.Subscribe(hearts.Giving);
         Game.Events.Sprites.Loading.Subscribe(givers.Loading);
         Game.Events.Sprites.Loading.Subscribe(cannoneers.Loading);
         Game.Events.Sprites.Spawned.Subscribe(elites.Appeared);
+        Game.Events.Sprites.Spawned.Subscribe(uncle.Appeared);
         Game.Events.Sprites.Damaging.Subscribe(hit =>
         {
             might.Striking(hit);
@@ -103,7 +111,9 @@ public sealed class NewGamePlusMod : Mod
         {
             givers.FrameEnded();
             givers.Update();
+            uncle.Update();
             elites.Update();
+            hearts.Update();
             bosses.Update();
             might.Update();
             parry.Update();

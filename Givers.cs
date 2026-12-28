@@ -10,7 +10,12 @@ namespace NewGamePlus;
 /// </summary>
 internal sealed class Givers(Adventure adventure, Treasury treasury)
 {
-    private const int Near = 40, SwordOfTheUncle = 1;
+    private const int Near = 40, SwordOfTheUncle = 1, TemperedSword = 3;
+    private const int Mushroom = 1, Shovel = 1, FluteWithoutBird = 2;    // (as the game file has them, in their fields)
+    private const int HalfMagic = 1, QuarterMagic = 2;
+    private const string BatsGift = "MagicBat";
+    private const int WitchHasMushroom = 0x80;                          // (in the potion shop's room)
+    private const int ThirdProgress = 0x3C9, BoyIsATree = 8;
 
     /// <summary>Someone who must not know what Link has.</summary>
     /// <param name="Type">Who.</param>
@@ -30,12 +35,42 @@ internal sealed class Givers(Adventure adventure, Treasury treasury)
         new(SpriteId.MedallionTablet, FileField.Bombos, 0, false, Gave(treasury, SpriteId.MedallionTablet, ReceiptId.Bombos)),
         new(SpriteId.Elder, FileField.Boots, 0, true, Gave(treasury, SpriteId.Elder, ReceiptId.PegasusBoots)),
         new(SpriteId.Catfish, FileField.Quake, 0, true, Gave(treasury, SpriteId.Catfish, ReceiptId.Quake)),
-        new(SpriteId.UncleAndPriest, FileField.Sword, SwordOfTheUncle, false, () => adventure.HasDrawnMasterSword),
-        new(SpriteId.Zelda, FileField.Sword, SwordOfTheUncle, false, () => adventure.HasDrawnMasterSword),
-        new(SpriteId.AgahnimBarrier, FileField.Sword, SwordOfTheUncle, true, () => adventure.HasDrawnMasterSword),
+        .. new[] { SpriteId.UncleAndPriest, SpriteId.Zelda }.Select(type => new Unaware(type, FileField.Sword, SwordOfTheUncle, false, () => adventure.HasDrawnMasterSword)),
+        // the mushroom, which Link's powder was made of, and the powder the witch makes of it
+        new(SpriteId.Mushroom, FileField.MushroomOrPowder, 0, false, Gave(treasury, SpriteId.Mushroom, ReceiptId.Mushroom)),
+        new(SpriteId.Witch, FileField.MushroomOrPowder, Mushroom, true, () =>
+            !treasury.WasFound(Treasury.PlaceOf(SpriteId.Mushroom, ReceiptId.Mushroom)) || (Game.World.Rooms[RoomId.PotionShop].Flags & WitchHasMushroom) != 0),
+        new(SpriteId.PotionShop, FileField.MushroomOrPowder, Mushroom, false, Gave(treasury, SpriteId.PotionShop, ReceiptId.MagicPowder)),
+        new(SpriteId.MagicBat, FileField.MagicUse, HalfMagic, true, () => treasury.WasFound(BatsGift)),
+        // the boy who lost his flute, the animals around him and his father: no shovel yet, then no flute, then no bird
+        .. new[] { SpriteId.FluteKid, SpriteId.HauntedGroveOstrich, SpriteId.HauntedGroveRabbit, SpriteId.HauntedGroveBird, SpriteId.KakarikoAdult }.SelectMany(type => new Unaware[]
+        {
+            new(type, FileField.ShovelOrFlute, 0, true, () => HasLentShovel(treasury)),
+            new(type, FileField.ShovelOrFlute, Shovel, true, () => IsFluteDugUp(treasury)),
+            new(type, FileField.ShovelOrFlute, FluteWithoutBird, true, () => (Game.File[ThirdProgress] & BoyIsATree) != 0),
+        }),
+        // those who speak of what Link has, or tell him where to find what he has not
+        .. new[] { SpriteId.AgahnimBarrier, SpriteId.Elder, SpriteId.ElderWife, SpriteId.Lumberjacks }.Select(type => new Unaware(type, FileField.Sword, SwordOfTheUncle, true, () => adventure.HasDrawnMasterSword)),
+        new(SpriteId.Elder, FileField.Book, 0, true, () => treasury.WasFound(ReceiptId.BookOfMudora)),
+        new(SpriteId.Elder, FileField.IceRod, 0, true, () => treasury.WasFound(ReceiptId.IceRod)),
+        new(SpriteId.Innkeeper, FileField.Flippers, 0, true, () => treasury.WasFound(ReceiptId.Flippers)),
+        new(SpriteId.LostOldMan, FileField.MoonPearl, 0, true, () => treasury.WasFound(ReceiptId.MoonPearl)),
+        new(SpriteId.BullyAndPinkBall, FileField.MoonPearl, 0, true, () => treasury.WasFound(ReceiptId.MoonPearl)),
+        new(SpriteId.FortuneTeller, FileField.Book, 0, true, () => treasury.WasFound(ReceiptId.BookOfMudora)),
+        new(SpriteId.FortuneTeller, FileField.MushroomOrPowder, 0, true, () => treasury.WasFound(ReceiptId.MagicPowder)),
+        new(SpriteId.FortuneTeller, FileField.MagicUse, 0, true, () => treasury.WasFound(BatsGift)),
+        new(SpriteId.FortuneTeller, FileField.Flippers, 0, true, () => treasury.WasFound(ReceiptId.Flippers)),
+        new(SpriteId.FortuneTeller, FileField.MoonPearl, 0, true, () => treasury.WasFound(ReceiptId.MoonPearl)),
+        new(SpriteId.FortuneTeller, FileField.Bombos, 0, true, () => treasury.WasFound(ReceiptId.Bombos)),
+        new(SpriteId.FortuneTeller, FileField.Cape, 0, true, () => treasury.WasFound(ReceiptId.Cape)),
+        new(SpriteId.FortuneTeller, FileField.Sword, TemperedSword, true, () => treasury.WasFound(ReceiptId.GoldenSword)),
     ];
 
     private static Func<bool> Gave(Treasury treasury, SpriteId giver, ReceiptId gift) => () => treasury.WasFound(Treasury.PlaceOf(giver, gift));
+
+    private static bool HasLentShovel(Treasury treasury) => treasury.WasFound(Treasury.PlaceOf(SpriteId.FluteKid, ReceiptId.Shovel));
+
+    private static bool IsFluteDugUp(Treasury treasury) => treasury.WasFound(Treasury.PlaceOf(null, ReceiptId.Flute));
 
     // What does not show in this frame, with what it is.
     private readonly Dictionary<FileField, int> _hidden = new();
@@ -48,9 +83,28 @@ internal sealed class Givers(Adventure adventure, Treasury treasury)
     public void FrameStarting()
     {
         if (!adventure.IsPlus) return;
+        DigInGrove();
         foreach (var sprite in Game.Actors.OfType<Sprite>())
             Hide(sprite.GameType, sprite.State == SpriteState.Initializing, sprite);
     }
+
+    // The boy has lent his shovel, and Link has a flute in its place: in the grove, it is the shovel until he has dug up the boy's.
+    private void DigInGrove()
+    {
+        bool digs = Game.World.IsPlaying && !Game.World.IsIndoors && Game.World.Area == AreaId.HauntedGrove && HasLentShovel(treasury) && !IsFluteDugUp(treasury) &&
+            Game.File[FileField.ShovelOrFlute] > Shovel;
+        if (digs)
+        {
+            Conceal(FileField.ShovelOrFlute, Shovel);
+            // Keep the Shovel remembers from the first adventure that the flute was dug up here, and takes away another.
+            var shovels = Game.Mods.Find("KeepTheShovel")?.Context?.FileData;
+            if (shovels?.Get("groveEmptied", false) == true) shovels.Set("groveEmptied", false);
+        }
+        if (digs != _digs && Game.World.IsPlaying && Game.Items.Equipped?.YItem == ItemId.Flute) Game.Items[ItemId.Flute].Equip();    // (shown on the item box)
+        _digs = digs;
+    }
+
+    private bool _digs;
 
     /// <summary>One comes in outdoors: the game may set it up in this very frame.</summary>
     public void Loading(SpriteLoadingArgs e)
@@ -63,13 +117,20 @@ internal sealed class Givers(Adventure adventure, Treasury treasury)
         foreach (var one in _all)
         {
             if (one.Type != type || !comesIn && !(one.Always && IsNear(sprite)) || one.Knows()) continue;
-            if (Game.File[one.Field] is var level && level > one.Seen && level != Gift.WithTheSmiths && _hidden.TryAdd(one.Field, level))
-                Game.File[one.Field] = one.Seen;
+            if (Game.File[one.Field] is var level && level > one.Seen && level != Gift.WithTheSmiths) Conceal(one.Field, one.Seen);
         }
     }
 
-    // The catfish speaks from the middle of his pool.
-    private static bool IsNear(Sprite sprite) => sprite != null && (sprite.GameType == SpriteId.Catfish || sprite.DistanceTo(Game.Link) < Near);
+    private void Conceal(FileField field, int seen)
+    {
+        if (_hidden.TryAdd(field, Game.File[field])) Game.File[field] = seen;
+    }
+
+    /// <summary>Link is given something: he has what he has.</summary>
+    public void Giving(ItemGivingArgs e) => FrameEnded();
+
+    // The catfish speaks from the middle of his pool, the boy sees Link from afar, and the fortune teller sits behind his table.
+    private static bool IsNear(Sprite sprite) => sprite != null && (sprite.GameType is SpriteId.Catfish or SpriteId.FluteKid or SpriteId.FortuneTeller || sprite.DistanceTo(Game.Link) < Near);
 
     public void FrameEnded()
     {
@@ -77,18 +138,19 @@ internal sealed class Givers(Adventure adventure, Treasury treasury)
         _hidden.Clear();
     }
 
-    private bool _quarter;
+    private int? _powerBefore;    // what the magic took of Link before the bat had spoken, until he has closed its text
 
-    /// <summary>The bat in the cave gives half magic: to Link who has it, half of that.</summary>
+    /// <summary>The bat in the cave gives half magic: to Link who has it, half of that, and then a bigger meter.</summary>
     public void TextShowing(MessageShowingArgs e)
     {
-        if (adventure.IsPlus && e.Message.Id == MessageId.MadBatterHalfMagic && Game.File[FileField.MagicUse] > 0) _quarter = true;
+        if (adventure.IsPlus && e.Message.Id == MessageId.MadBatterHalfMagic) _powerBefore = _hidden.GetValueOrDefault(FileField.MagicUse, Game.File[FileField.MagicUse]);
     }
 
     public void Update()
     {
-        if (!_quarter) return;
-        _quarter = false;
-        Game.File[FileField.MagicUse] = 2;
+        if (_powerBefore is not { } before || !Game.World.IsPlaying) return;
+        _powerBefore = null;
+        if (before == HalfMagic) Game.File[FileField.MagicUse] = QuarterMagic;
+        treasury.FindMagic(BatsGift, isMore: before == QuarterMagic);
     }
 }

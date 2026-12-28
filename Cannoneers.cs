@@ -14,14 +14,14 @@ internal sealed class Cannoneers
 
     private static readonly (AreaId Area, Post Post)[] s_outdoors =
     [
-        (Castle, new(21, 29)), (Castle, new(42, 29)),    // the two sides of the courtyard
+        (Castle, new(23, 29)), (Castle, new(39, 33)),    // the two sides of the courtyard
         (Castle, new(8, 28)), (Castle, new(54, 30)),     // the grounds outside of the walls
         (RoadToKakariko, new(24, 18)),
     ];
 
     private static readonly (RoomId Room, Post Post, bool Lower)[] s_tower =
     [
-        ((RoomId)0xE0, new(7, 5), false), ((RoomId)0xD0, new(20, 26), false), ((RoomId)0xB0, new(23, 11), false), ((RoomId)0x40, new(24, 19), true),
+        ((RoomId)0xE0, new(7, 5), false), ((RoomId)0xE0, new(21, 11), false), ((RoomId)0xB0, new(23, 11), false), ((RoomId)0x40, new(22, 25), true),
     ];
 
     private readonly Adventure _adventure;
@@ -30,7 +30,6 @@ internal sealed class Cannoneers
     public Cannoneers(Adventure adventure)
     {
         _adventure = adventure;
-        Game.Rules.Enemies.LetSpritesWorkAnywhere();
         foreach (var (area, post) in s_outdoors) Game.World.Areas[area].AddSprite(post.X, post.Y, SpriteId.CannonTrooper);
         adventure.Changed += ManTower;
     }

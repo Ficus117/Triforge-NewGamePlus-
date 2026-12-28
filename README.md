@@ -3,13 +3,13 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.1.1 (test version)
+- Version: 0.2.0 (test version)
 - Requires: Triforge 1.0.7 or newer (modding API 14.19)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.1.1.tfmod`](download/NewGamePlus-0.1.1.tfmod).
+1. Download [`NewGamePlus-0.2.0.tfmod`](download/NewGamePlus-0.2.0.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
@@ -33,6 +33,10 @@ minutes into the ending, when the names begin to roll.
 - Beating Ganon again allows New Game +2, and so on. Difficulty increases up to New Game +5.
 - The file select shows "New Game +" and its number under the file's name.
 - Files created by the Randomizer are not offered New Game +.
+
+- Rooms added by other mods, such as the joined rooms of Open Dungeons, are reset too.
+- A New Game + begun with version 0.1.0 or 0.1.1 has its rooms reset once, the first time it is opened with 0.2.0: chests, keys, doors and
+  dungeon bosses return. The story, pendants, crystals and upgrade levels stay as they are.
 
 ## Options
 
@@ -59,11 +63,22 @@ minutes into the ending, when the names begin to roll.
 - Bosses take 1.5 to 15 times as many strikes, depending on the boss. Each further adventure adds a fifth.
 - A bar shows the boss's remaining health and the time until it enrages.
 - The time limit is 90 to 180 seconds, depending on the boss, and 10 seconds shorter in each further adventure.
-- An enraged boss moves at 150 % speed and deals 200 % damage. This increases twice more, 30 seconds apart.
+- An enraged boss moves at 150 % speed and deals 200 % damage. This increases twice more, 30 seconds apart. Blind keeps the original
+  speed and shoots more often instead.
+
+## Hearts
+
+- Heart containers and pieces of heart are yellow in New Game +, and raise Link's hearts to at most 40.
+- The 21st heart is drawn in yellow at the position of the first, the 22nd at the position of the second, and so on. When a yellow heart is
+  lost, the red one below it shows.
+- One adventure holds 17 more hearts: 11 containers and 24 pieces.
 
 ## Upgrade levels
 
 Receiving an item that Link already owns raises its level by one. The highest level is 5, and 1 for the Magic Mirror and the bottles.
+Every chest that holds an item or equipment in the original game holds its upgrade, and so does every person and place that gives one:
+the uncle, the witch, the flute boy's grove, the medallion tablets, King Zora, the ponds, the smiths and the others. Chests with rupees,
+keys, maps, compasses and supplies hold what they hold in the original game.
 Each place gives a level once per adventure. At the highest level the item is replaced by 300 rupees, and an additional bottle by a
 piece of heart. A page in the item menu lists the levels and their effects.
 
@@ -74,7 +89,7 @@ piece of heart. A page in the item menu lists the levels and their effects.
 | Hookshot | Grappling Hook: pulls enemies up to 24 pixels in size to Link, and pulls Link to larger or heavier ones. A sword strike follows | 50 % more damage for that strike |
 | Boomerang | Green. Stuns enemies that the original one does not | Longer stun |
 | Fire Rod, Ice Rod | Three shots for the magic of one | 50 % more damage |
-| Hammer | Blacksmith's Hammer: 2 times the damage, on three spaces in front of Link | 0.5 times more damage |
+| Hammer | Blacksmith's Hammer: 2 times the damage, on three spaces in front of Link. Bosses are hurt by the hammer itself only | 0.5 times more damage |
 | Bombos, Ether, Quake | 50 % magic cost, 50 % more damage | Lower cost, 50 % more damage |
 | Cane of Byrna, Magic Cape | 50 % magic cost | Lower cost |
 | Cane of Somaria | The block bursts into eight projectiles instead of four, 50 % magic cost | Lower cost |
@@ -82,7 +97,7 @@ piece of heart. A page in the item menu lists the levels and their effects.
 | Bottles | One filling is enough for two uses. A small 2 on the item box marks a bottle with both left | |
 | Sword | 20 % more damage | 20 % more damage. From level 4, the beam works at any health |
 | Bow | 50 % more damage | 50 % more damage |
-| Shield | Stopped projectiles fly back at the shooter, 12 damage | 12 more damage |
+| Shield | Stopped projectiles fly back at the shooter, 12 damage. Bosses are not hurt by them | 12 more damage |
 | Mail | 10 % less damage taken | 10 % less |
 | Gloves | Thrown objects deal 2 times the damage | 1 more time the damage |
 | Boots | Shorter wind-up, faster dash | Shorter and faster |
@@ -92,15 +107,38 @@ piece of heart. A page in the item menu lists the levels and their effects.
 
 - The smiths, the wishing fairies, the bat that halves magic use, and the Master Sword's pedestal can each be used again once per
   adventure.
-- Heart containers and pieces of heart raise Link's hearts to at most 40.
+
+## Changes
+
+### 0.2.0
+
+- Every chest and item place is reset, also in the joined rooms of Open Dungeons, where opened chests of the finished adventure stayed open.
+- The chest in Link's house gives the Lamp's upgrade. It gave 5 rupees.
+- Persons and places that recognized an item from the first adventure give its upgrade again.
+- Yellow heart containers, pieces of heart and hearts from the 21st on.
+- Link's uncle is drawn with a sword and a shield of his own. He was drawn with parts of Link's current equipment.
+- Ganon's fire bats and other small enemies are no longer hidden behind the sprites they fly over.
+- Elite colors are applied to enemies that replace one of the same kind on entering a room.
+- The cannon soldiers in the castle's courtyard no longer stand on hedges.
+- Hookshot: pulls Arrghus's puffs off, as in the original game.
+- Hammer: the shaking ground no longer hurts bosses. Vitreous's fight could end without the heart container and the crystal.
+- Enraged bosses stay inside their rooms (Blind, Trinexx).
+- With Open Dungeons: no dark patches in Link's house at the beginning.
+- With Keep the Shovel: the flute can be dug up again in each adventure.
+
+### 0.1.1
+
+- The game file is saved as Link reaches the Triforce.
 
 ## Known limits
 
-- Tested in the real game on Linux with Triforge 1.0.7, alone and together with Item Map and Checklist 1.1.6, Keep the Shovel 1.1.1,
-  Keybind Manager 0.4.3 and Songs of Hyrule 1.0.1. The fight against Ganon, the ending and the start of New Game + are also tested with
-  Living World 2.1.2, Enhanced Inventory 1.2.2 and Open Dungeons 2.0.21.
-- With Open Dungeons, a dark area is drawn below Link's bed during Zelda's first message in New Game +.
-- Not tested: Windows, Android, the fight against Blind, a complete adventure from start to end, and the combination with the Randomizer.
+- Tested in the real game on Linux with Triforge 1.0.7. Without other mods: all rooms and outdoor areas, every boss, every item place, and
+  the story from Link's bed to the credits.
+- Together with Living World 2.1.2, Enhanced Inventory 1.2.2, Open Dungeons 2.0.21, Item Map and Checklist 1.1.6, Keep the Shovel 1.1.1,
+  Keybind Manager 0.4.3 and Music Packs 1.2.1: all joined rooms, the outdoor areas of the Dark World's time, the persons' gifts, four bosses,
+  and the story from Link's bed to Ganon.
+- Not tested: Windows, Android, and the combination with the Randomizer.
+- Item Map and Checklist keeps the marks of the finished adventure.
 - The modding API has no call that saves the game file. The mod calls the game's own save routine by name. If a later version of Triforge
   renames it, the mod writes a line to the log and the original moment of saving applies.
 
