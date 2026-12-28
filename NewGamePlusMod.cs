@@ -7,7 +7,7 @@ public sealed class NewGamePlusMod : Mod
 {
     public override string Id => "NewGamePlus";
     public override string Name => "New Game +";
-    public override Version Version => new(0, 1, 0);
+    public override Version Version => new(0, 1, 1);
     public override string Author => "Ficus117";
     public override string Description =>
         "Restarts a finished game file from the beginning with all items, equipment and hearts kept. Enemies have more health, speed and " +
@@ -20,6 +20,7 @@ public sealed class NewGamePlusMod : Mod
 
     public override void Load(ModContext context)
     {
+        GameSave.Log = context.Log;
         var adventure = new Adventure(context.FileData);
         var treasury = new Treasury(context.FileData, adventure);
         var grapple = new Grapple(treasury);
@@ -48,6 +49,10 @@ public sealed class NewGamePlusMod : Mod
         {
             adventure.Read();
             crossroads.FileOpened();
+        });
+        Game.Events.Game.ModuleChanged.Subscribe(change =>
+        {
+            if (change.Current == GameModule.TriforceRoom) adventure.Win();
         });
         Game.Events.Game.StateLoaded.Subscribe(_ =>
         {

@@ -7,9 +7,6 @@ internal sealed class Crossroads(Adventure adventure, Gates gates, ModFileData f
 {
     private const string Returning = "ReturnFile";    // the game file to put its finished adventure back in, once it is opened
 
-    // The Randomizer's files have their treasures and their end elsewhere.
-    private static bool IsRandomized => Game.Mods.Find("Randomizer")?.Context?.FileData?.Has("Seed") == true;
-
     private bool IsPlaying => file.File > 0;
 
     public void FileOpened()
@@ -20,7 +17,7 @@ internal sealed class Crossroads(Adventure adventure, Gates gates, ModFileData f
             settings.Remove(Returning);
             if (adventure.HasLast) adventure.GoBack();
         }
-        if (!adventure.IsFinished || IsRandomized) return;
+        if (!adventure.IsFinished || Adventure.IsRandomized) return;
         string next = Adventure.NameOf(adventure.Plus + 1);
         Game.Ui.Screens.Open(new ModMenu(next, "Ganon is beaten, and Hyrule is at peace. Or is it?")
             .Text("Wake up once more in Link's bed on that rainy night, with everything you carry now. " +

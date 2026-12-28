@@ -3,20 +3,23 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.1.0 (first test version)
+- Version: 0.1.1 (test version)
 - Requires: Triforge 1.0.7 or newer (modding API 14.19)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.1.0.tfmod`](download/NewGamePlus-0.1.0.tfmod).
+1. Download [`NewGamePlus-0.1.1.tfmod`](download/NewGamePlus-0.1.1.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
 ## Starting New Game +
 
-Opening a game file in which Ganon is beaten and the credits have been shown displays a menu with two choices: go on with the finished
-adventure, or begin New Game +. Files finished before the mod was installed are recognized too.
+Opening a game file in which Ganon is beaten displays a menu with two choices: go on with the finished adventure, or begin New Game +.
+Files finished before the mod was installed are recognized too.
+
+The game file is saved as Link reaches the Triforce, so the ending can be left at any time. The original game saves about three and a half
+minutes into the ending, when the names begin to roll.
 
 | Kept | Reset |
 | --- | --- |
@@ -94,9 +97,12 @@ piece of heart. A page in the item menu lists the levels and their effects.
 ## Known limits
 
 - Tested in the real game on Linux with Triforge 1.0.7, alone and together with Item Map and Checklist 1.1.6, Keep the Shovel 1.1.1,
-  Keybind Manager 0.4.3 and Songs of Hyrule 1.0.1.
-- Not tested: Windows, Android, the fight against Blind, a complete adventure from start to end, and the combination with Living World,
-  Enhanced Inventory or the Randomizer.
+  Keybind Manager 0.4.3 and Songs of Hyrule 1.0.1. The fight against Ganon, the ending and the start of New Game + are also tested with
+  Living World 2.1.2, Enhanced Inventory 1.2.2 and Open Dungeons 2.0.21.
+- With Open Dungeons, a dark area is drawn below Link's bed during Zelda's first message in New Game +.
+- Not tested: Windows, Android, the fight against Blind, a complete adventure from start to end, and the combination with the Randomizer.
+- The modding API has no call that saves the game file. The mod calls the game's own save routine by name. If a later version of Triforge
+  renames it, the mod writes a line to the log and the original moment of saving applies.
 
 ## Building
 

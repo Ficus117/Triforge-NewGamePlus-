@@ -25,8 +25,10 @@ internal sealed class Adventure(ModFileData file)
         (0x3D9, 0x3E6),    // the name, the mark of a file in use
     ];
 
-    private const int Deaths = 0x405;          // (a word: how often Link fell, written once the credits are over)
+    private const int Deaths = 0x405;          // (a word: how often Link fell, written with the names of the credits)
     private const int NotFinished = 0xFFFF;
+    private const int DeathsByPlace = 0x3E7, DeathsSinceSaved = 0x403;    // (words: one for each dungeon and one for the rest)
+    private const int Places = 14, NotCounted = 4, TheRest = 13;
     private const int Checksum = 0x4FE;
     private const int AreasDone = 0x280, Pedestal = 0x80, TreasureTaken = 0x40;    // (a byte for each area outdoors)
 
@@ -41,7 +43,10 @@ internal sealed class Adventure(ModFileData file)
     /// <summary>How hard it is: as <see cref="Plus"/>, no more than <see cref="HardestPlus"/>.</summary>
     public int Hardness => Math.Min(Plus, HardestPlus);
 
-    /// <summary>Ganon was beaten in this adventure and the credits seen, with this mod or before it was there.</summary>
+    // The Randomizer's files have their treasures and their end elsewhere.
+    public static bool IsRandomized => Game.Mods.Find("Randomizer")?.Context?.FileData?.Has("Seed") == true;
+
+    /// <summary>Ganon was beaten in this adventure and the game has saved it, with this mod or before it was there.</summary>
     public bool IsFinished => Game.File.Words[Deaths] != NotFinished;
 
     /// <summary>The Master Sword was drawn from its pedestal in this adventure.</summary>
@@ -60,6 +65,21 @@ internal sealed class Adventure(ModFileData file)
     {
         Plus = file.Get("Plus", 0);
         Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// Link has reached the Triforce: saved at once. The game itself saves only with the names of its credits, minutes
+    /// later, so that whoever left before had to beat Ganon again. The deaths are added up as it does then.
+    /// </summary>
+    public void Win()
+    {
+        if (IsFinished || IsRandomized) return;
+        var words = Game.File.Words;
+        words[DeathsByPlace + 2 * NotCounted] = 0;
+        words[DeathsByPlace + 2 * TheRest] += words[DeathsSinceSaved];
+        words[DeathsSinceSaved] = 0;
+        words[Deaths] = Enumerable.Range(0, Places).Sum(place => words[DeathsByPlace + 2 * place]);
+        GameSave.Write();
     }
 
     /// <summary>

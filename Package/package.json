@@ -8,5 +8,5 @@
     "bosses",
     "items"
   ],
-  "changes": "0.1.0: first test version. Requires Triforge 1.0.7 or newer."
+  "changes": "0.1.1: the game file is saved as Link reaches the Triforce, before the ending scenes, instead of when the names of the credits begin to roll."
 }
