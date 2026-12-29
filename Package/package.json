@@ -8,5 +8,5 @@
     "bosses",
     "items"
   ],
-  "changes": "0.2.1: fixed: items lost when the game is saved, or Link falls, beside some people (they are given back), three freezes (Magic Mirror with the flute's bird, rods beside a block of Somaria, the top edge of the world), stunned soldiers that walked, a boss's time limit and health bar after loading a saved state, 'New Game +' over 'Copy player' on the file select. Bombchus, mirror, flute and medallions work the same on X, L and R as on Y."
+  "changes": "0.2.2: braziers lit by the Green Lantern burn green themselves, without a second flame over the yellow one. The Green Lantern and the Green Boomerang are green when received, in the item box and in the menus. The Green Lantern lights all around Link in the joined rooms of Open Dungeons, by day and in lit rooms with that mod, and at night with Living World. Fixed: a joined room of Open Dungeons with a lit brazier was broken after opening the file again without a restart."
 }

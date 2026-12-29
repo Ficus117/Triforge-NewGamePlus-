@@ -8,7 +8,7 @@ internal sealed class GreenBoomerang
     private const int StunPerLevel = 90;    // (frames)
 
     private readonly Treasury _treasury;
-    private readonly Recolor _look = new(Greener);
+    private readonly Recolor _look = new(GreenItems.Greener);
 
     public GreenBoomerang(Treasury treasury)
     {
@@ -33,12 +33,5 @@ internal sealed class GreenBoomerang
                 foe.Stop();
                 foe.PlaySound(SoundEffect.EnemyHit);
             }
-    }
-
-    // The game's reds and blues in green, as light as they are.
-    private static uint Greener(uint color)
-    {
-        int r = Recolor.Red(color), g = Recolor.Green(color), b = Recolor.Blue(color), most = Math.Max(r, Math.Max(g, b)), least = Math.Min(r, Math.Min(g, b));
-        return most - least < 40 ? color : Recolor.Rgb(least / 2 + most / 8, most, least / 2 + most / 6);
     }
 }

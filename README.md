@@ -3,13 +3,13 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.2.1 (test version)
+- Version: 0.2.2 (test version)
 - Requires: Triforge 1.0.7 or newer (modding API 14.19)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.2.1.tfmod`](download/NewGamePlus-0.2.1.tfmod).
+1. Download [`NewGamePlus-0.2.2.tfmod`](download/NewGamePlus-0.2.2.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
@@ -84,7 +84,7 @@ piece of heart. A page in the item menu lists the levels and their effects.
 
 | Item | Level 1 | Further levels |
 | --- | --- | --- |
-| Lamp | Lights a circle around Link in dark rooms. Torches burn green and stay lit | Larger circle |
+| Lamp | Green Lantern: lights all around Link instead of in front of him, in dark rooms, outdoors at night and wherever Open Dungeons shows the lamp in hand. The braziers it lights burn green and stay lit | Larger light |
 | Bombs | Bombchus: move forward, explode on contact with an enemy, or half a second after reaching a wall. Pressing the button again detonates a moving one. 2 times the damage | 1 more time the damage |
 | Hookshot | Grappling Hook: pulls enemies up to 24 pixels in size to Link, and pulls Link to larger or heavier ones. A sword strike follows | 50 % more damage for that strike |
 | Boomerang | Green. Stuns enemies that the original one does not | Longer stun |
@@ -109,6 +109,15 @@ piece of heart. A page in the item menu lists the levels and their effects.
   adventure.
 
 ## Changes
+
+### 0.2.2
+
+- Braziers lit by the Green Lantern: the original flame is drawn in green. In 0.2.1 a small green flame lay over the yellow one.
+- The Green Lantern and the Green Boomerang are green when Link receives them, in the item box, in the item menu and on the Treasures page.
+- The Green Lantern lights all around Link in the joined rooms of Open Dungeons, in lit rooms and by day when that mod shows the lamp in
+  hand, and outdoors at night with Living World. In these places the original cone in front of Link was still shown.
+- With Open Dungeons: a joined room in which a brazier was lit is no longer broken after the file is opened again, or a saved state is
+  loaded, without restarting the game.
 
 ### 0.2.1
 

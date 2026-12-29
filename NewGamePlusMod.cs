@@ -7,7 +7,7 @@ public sealed class NewGamePlusMod : Mod
 {
     public override string Id => "NewGamePlus";
     public override string Name => "New Game +";
-    public override Version Version => new(0, 2, 1);
+    public override Version Version => new(0, 2, 2);
     public override string Author => "Ficus117";
     public override string Description =>
         "Restarts a finished game file from the beginning with all items, equipment and hearts kept. Enemies have more health, speed and " +
@@ -41,8 +41,9 @@ public sealed class NewGamePlusMod : Mod
         var hammer = new SmithHammer(treasury, context.LoadImage("Content/spark.png"));
         var boomerang = new GreenBoomerang(treasury);
         var shots = new Shots(treasury);
-        var lantern = new Lantern(treasury, context.FileData, context.LoadImage("Content/flame.png", 16, 16),
+        var lantern = new Lantern(treasury, context.FileData, new OpenDungeonsLamp(context.Log),
             context.LoadImage("Content/light.png"), context.LoadImage("Content/dark.png"));
+        _ = new GreenItems(treasury, context.Log);
         var mirror = new MirrorBothWays(treasury, gates);
         var bottles = new DoubleBottles(treasury, context.FileData, context.LoadImage("Content/two.png"));
         var crossroads = new Crossroads(adventure, gates, context.FileData, context.Settings);
@@ -129,9 +130,9 @@ public sealed class NewGamePlusMod : Mod
             boomerang.Update();
             shots.Update();
             grapple.Update();
-            lantern.Update();
             bottles.Update();
             fileSelect.Draw();
         });
+        Game.Events.Frame.Ended.Subscribe(_ => lantern.Update(), HandlerOrder.Last);    // (over the light other mods make)
     }
 }

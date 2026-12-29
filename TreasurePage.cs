@@ -35,12 +35,12 @@ internal sealed class TreasurePage(Adventure adventure, Treasury treasury) : Inv
             DrawTreasure(p, s_all[i], new Rectangle((int)(area.X + i / rows * (width + gap)), (int)(top + i % rows * row), (int)width, (int)row));
     }
 
-    private readonly Dictionary<ReceiptId, (int Width, int Height, uint[] Pixels)> _pictures = new();
+    private readonly Dictionary<(ReceiptId, bool IsRaised), (int Width, int Height, uint[] Pixels)> _pictures = new();
 
-    private (int Width, int Height, uint[] Pixels) PictureOf(ReceiptId receipt)
+    private (int Width, int Height, uint[] Pixels) PictureOf(Treasure treasure, ReceiptId receipt, int level)
     {
-        if (!_pictures.TryGetValue(receipt, out var picture))
-            _pictures[receipt] = picture = Game.Items.ReceiptIcon(receipt) is { } icon ? (icon.Width, icon.Height, icon.GetPixels()) : default;
+        if (!_pictures.TryGetValue((receipt, level > 0), out var picture))
+            _pictures[(receipt, level > 0)] = picture = GreenItems.PictureOf(treasure, receipt, level) is { } icon ? (icon.Width, icon.Height, icon.GetPixels()) : default;
         return picture;
     }
 
@@ -54,7 +54,7 @@ internal sealed class TreasurePage(Adventure adventure, Treasury treasury) : Inv
             _ => Gift.BestOf(treasure)?.Receipt,
         };
         int icon = (int)Math.Min(at.Height * 0.9f, 46 * p.S);
-        if (shown is { } receipt && PictureOf(receipt) is { Pixels: not null } picture)
+        if (shown is { } receipt && PictureOf(treasure, receipt, level) is { Pixels: not null } picture)
             p.Pixels(picture.Width, picture.Height, picture.Pixels, new Rectangle(at.X, at.Center.Y - icon / 2, icon, icon));
         float x = at.X + icon + 8 * p.S, normal = p.LineHeight(UiTextSize.Normal), small = p.LineHeight(UiTextSize.Small), rowZoom = Math.Min(1, at.Height / (normal + small)), zoom = rowZoom;
         float y = at.Center.Y - (normal + small) * zoom / 2;

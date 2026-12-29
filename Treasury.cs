@@ -113,7 +113,7 @@ internal sealed class Treasury(ModFileData file, Adventure adventure)
     private void GiveLevel(ItemGivingArgs e, Treasure treasure, ReceiptId shown)
     {
         e.GivesNothing = true;
-        e.Picture = Game.Items.ReceiptIcon(shown);
+        e.Picture = GreenItems.PictureOf(treasure, shown, this[treasure] + 1);
         Raise(treasure);
     }
 
