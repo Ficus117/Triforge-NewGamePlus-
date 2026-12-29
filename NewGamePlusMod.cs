@@ -7,7 +7,7 @@ public sealed class NewGamePlusMod : Mod
 {
     public override string Id => "NewGamePlus";
     public override string Name => "New Game +";
-    public override Version Version => new(0, 2, 3);
+    public override Version Version => new(0, 2, 4);
     public override string Author => "Ficus117";
     public override string Description =>
         "Restarts a finished game file from the beginning with all items, equipment and hearts kept. Enemies have more health, speed and " +
@@ -34,7 +34,7 @@ public sealed class NewGamePlusMod : Mod
         var elites = new Elites(adventure);
         var bosses = _bosses = new BossFights(adventure);
         var hearts = new YellowHearts(adventure);
-        var cannoneers = new Cannoneers(adventure);
+        var cannoneers = new Cannoneers(adventure, context.Log);
         var parry = new Parry(treasury);
         var gates = new Gates(adventure, context.Settings);
         var bombchus = new Bombchus(treasury, context.LoadImage("Content/bombchu.png", 16, 16));
@@ -56,6 +56,7 @@ public sealed class NewGamePlusMod : Mod
         adventure.Changed += hearts.Forget;
         Game.Events.Game.FileStarted.Subscribe(_ =>
         {
+            cannoneers.MakeReady();
             adventure.Repair();
             adventure.Read();
             testing.FileOpened();
@@ -76,6 +77,7 @@ public sealed class NewGamePlusMod : Mod
             grapple.Forget();
             shots.Forget();
             boomerang.Forget();
+            cannoneers.MakeReady();
             adventure.Read();
         });
         context.AddMenu("New Game +", crossroads.Page);

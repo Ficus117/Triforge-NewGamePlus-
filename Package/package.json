@@ -8,5 +8,5 @@
     "bosses",
     "items"
   ],
-  "changes": "0.2.3: the Green Boomerang flies on from the enemy it hits to another one before it returns, one more with each level, and stuns for longer. Test version only: a page in the options begins any New Game + in any file, and sets the level of the upgrades."
+  "changes": "0.2.4: the cannon soldier and his cannonball are drawn with their own graphics everywhere. Before, they were wrong outdoors and in one room of Agahnim's tower. Shorter lines on the Treasures page, which were cut off in wide pictures."
 }

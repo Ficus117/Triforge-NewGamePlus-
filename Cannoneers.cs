@@ -1,3 +1,4 @@
+using System.Reflection;
 using Triforge.Api;
 
 namespace NewGamePlus;
@@ -24,14 +25,33 @@ internal sealed class Cannoneers
         ((RoomId)0xE0, new(7, 5), false), ((RoomId)0xE0, new(21, 11), false), ((RoomId)0xB0, new(23, 11), false), ((RoomId)0x40, new(22, 25), true),
     ];
 
-    private readonly Adventure _adventure;
-    private bool _areInTower;
+    // His pictures are among those the game loads for the ball and chain's soldier, in a part of the tower and nowhere outdoors.
+    // The game can draw a sprite with its own pictures anywhere; the modding API's call for it does so for all sprites at once.
+    private static readonly MethodInfo s_give = AppDomain.CurrentDomain.GetAssemblies()
+        .Select(one => one.GetType("Triforge.Modding.OwnGraphics")).FirstOrDefault(type => type != null)?
+        .GetMethod("Give", BindingFlags.Public | BindingFlags.Static, [typeof(SpriteId)]);
 
-    public Cannoneers(Adventure adventure)
+    private readonly Adventure _adventure;
+    private readonly Action<string> _log;
+    private bool _areReady, _canBeDrawn, _areInTower;
+
+    public Cannoneers(Adventure adventure, Action<string> log)
     {
         _adventure = adventure;
-        foreach (var (area, post) in s_outdoors) Game.World.Areas[area].AddSprite(post.X, post.Y, SpriteId.CannonTrooper);
+        _log = log;
         adventure.Changed += ManTower;
+    }
+
+    /// <summary>A file is about to be played: he gets his pictures, and only then his posts. (The game takes a sprite's pictures
+    /// from where it finds one; as long as he stands nowhere, that is the room of the ball and chain's soldier.)</summary>
+    public void MakeReady()
+    {
+        if (_areReady) return;
+        _areReady = true;
+        _canBeDrawn = s_give?.Invoke(null, [SpriteId.CannonTrooper]) is true;
+        if (_canBeDrawn)
+            foreach (var (area, post) in s_outdoors) Game.World.Areas[area].AddSprite(post.X, post.Y, SpriteId.CannonTrooper);
+        else _log("The cannon soldiers have no pictures in this version of Triforge: there are none.");
     }
 
     /// <summary>One is about to come in outdoors: not in the first adventure, nor in the rainy night.</summary>
@@ -43,7 +63,7 @@ internal sealed class Cannoneers
     // The game reads a room's sprites from its definition as Link comes in.
     private void ManTower()
     {
-        if (_areInTower == _adventure.IsPlus) return;
+        if (!_canBeDrawn || _areInTower == _adventure.IsPlus) return;
         _areInTower = _adventure.IsPlus;
         foreach (var (id, post, lower) in s_tower)
         {

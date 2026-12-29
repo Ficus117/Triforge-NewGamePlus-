@@ -42,16 +42,16 @@ internal sealed class Might
     /// <summary>What a treasure does at a level, in a few words.</summary>
     public static string Tell(Treasure treasure, int level) => treasure switch
     {
-        Treasure.Sword when level >= BeamAlways => $"It strikes {level * 20} % harder, and its beam always flies.",
+        Treasure.Sword when level >= BeamAlways => $"{level * 20} % harder, and its beam always flies.",
         Treasure.Sword => $"It strikes {level * 20} % harder.",
         Treasure.Bow => $"It strikes {level * 50} % harder.",
-        Treasure.Hammer => $"It strikes three spaces, {Times(HammerHarm(level))} as hard.",
+        Treasure.Hammer => $"Three spaces at once, {Times(HammerHarm(level))} as hard.",
         Treasure.Hookshot when level > 1 => $"It catches foes. You strike {(level - 1) * 50} % harder.",
         Treasure.Hookshot => "It catches foes, and you strike.",
         Treasure.FireRod or Treasure.IceRod when level > 1 => $"Three shots at once, {(level - 1) * 50} % harder.",
         Treasure.FireRod or Treasure.IceRod => "Three shots for the magic of one.",
         Treasure.Bombos or Treasure.Ether or Treasure.Quake => $"For {CostOf(level)} the magic, {level * 50} % harder.",
-        Treasure.Somaria => $"It bursts eight ways, for {CostOf(level)} the magic.",
+        Treasure.Somaria => $"Eight ways, for {CostOf(level)} the magic.",
         Treasure.Byrna or Treasure.Cape => $"It takes {CostOf(level)} the magic.",
         Treasure.Gloves => $"Throws strike {Times(level + 1)} as hard.",
         Treasure.Mail => $"Enemies hurt you {level * 10} % less.",

@@ -3,13 +3,13 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.2.3 (test version)
+- Version: 0.2.4 (test version)
 - Requires: Triforge 1.0.7 or newer (modding API 14.19)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.2.3.tfmod`](download/NewGamePlus-0.2.3.tfmod).
+1. Download [`NewGamePlus-0.2.4.tfmod`](download/NewGamePlus-0.2.4.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
@@ -116,6 +116,13 @@ piece of heart. A page in the item menu lists the levels and their effects.
   adventure.
 
 ## Changes
+
+### 0.2.4
+
+- Cannon soldier: the soldier and the cannonball were drawn with wrong graphics outdoors and in one room of Agahnim's tower. Both now have their own
+  graphics everywhere, read from the player's game.
+- Treasures page: the effects of the hammer, the Cane of Somaria and the sword at its highest levels are worded shorter. In wide pictures their
+  ends were cut off.
 
 ### 0.2.3
 
