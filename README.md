@@ -3,13 +3,13 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.2.4 (test version)
+- Version: 0.2.5 (test version)
 - Requires: Triforge 1.0.7 or newer (modding API 14.19)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.2.4.tfmod`](download/NewGamePlus-0.2.4.tfmod).
+1. Download [`NewGamePlus-0.2.5.tfmod`](download/NewGamePlus-0.2.5.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
@@ -61,9 +61,24 @@ Test versions have a second page, "New Game + testing". It is not part of the re
 | Damage to Link | 200 % | 50 % points added |
 
 - Elite enemies are drawn in darker, redder colors.
-- Sword, spear and knife soldiers act as a squad: they surround Link and attack in turns.
 - The cannon soldier, a sprite that the original game contains but never places, stands at five places outdoors (Hyrule Castle and the
   road to Kakariko, once Zelda is rescued) and in four rooms of Agahnim's tower.
+
+### Soldiers
+
+Sword, spear and knife soldiers act as a squad.
+
+| Phase | Behavior |
+| --- | --- |
+| Patrol | Up to three sword soldiers or red spear soldiers without a fixed route follow another one in a column |
+| Alarm | The green sword soldier sees 176 pixels far and his call carries 224 pixels. The others see 112 pixels far and their call carries 96. The one who sees Link first stops, with a sound and an exclamation mark |
+| Approach | In a wedge, a blue sword soldier at its point |
+| Fight | They hold a ring about 48 pixels from Link, spear soldiers stand 64 to 96 pixels away |
+| Attack | One at a time, two from the second New Game + on. The soldier stops for half a second and his weapon flashes, then he lunges to his weapon's length from Link and returns to the ring. He does not attack again for at least a second |
+
+- Spear soldiers charge in a straight line. Knife soldiers go to Link's back before they attack.
+- A soldier struck by Link is pushed back and loses his turn.
+- Soldiers do not see Link under the Magic Cape, unless they touch him.
 
 ## Bosses
 
@@ -116,6 +131,15 @@ piece of heart. A page in the item menu lists the levels and their effects.
   adventure.
 
 ## Changes
+
+### 0.2.5
+
+- Soldiers no longer stay on Link's place. Up to three at a time ran at him until they touched him, and stood there for up to three seconds.
+- Soldiers struck by Link are pushed back as in the original game. They stayed where they were.
+- Soldiers attack in turns from a ring around Link, with a visible warning before each attack. Patrols in columns, scouts, approach in a wedge, spear
+  charges and attacks from behind are new. See "Soldiers".
+- Soldiers do not see Link under the Magic Cape.
+- Soldiers who stand still no longer march on the spot.
 
 ### 0.2.4
 

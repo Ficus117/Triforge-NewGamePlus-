@@ -13,20 +13,14 @@ internal sealed class Elites
 
     private readonly Adventure _adventure;
     private readonly Tint _tint = new(Darker);
-    private readonly Squad _squad;
+    private readonly SoldierSquad _squad;
     private readonly List<Sprite> _new = new();
     private readonly Newcomers _newcomers = new();
 
-    public Elites(Adventure adventure)
+    public Elites(Adventure adventure, ModImage mark, ModImage flash)
     {
         _adventure = adventure;
-        _squad = new SoldierSquad(
-            Tactics.Rush(20).Most(1).For(60, 180).Rest(120),    // one at a time goes in, and then rests
-            Tactics.Flank(20).Most(2),                          // two go for his back
-            Tactics.Surround(16, 56))                           // the others hold a ring around him
-        {
-            Sight = 128, CallRange = 160, AlertFor = 300, Idle = Behaviors.Original,
-        };
+        _squad = new SoldierSquad(mark, flash);
         adventure.Changed += Apply;
     }
 
@@ -43,17 +37,8 @@ internal sealed class Elites
             if (_adventure.IsPlus) soldier.Behavior ??= _squad;
             else if (soldier.Behavior == _squad) soldier.Behavior = null;
         }
+        _squad.AtOnce = _adventure.Hardness >= 2 ? 2 : 1;
         if (!_adventure.IsPlus) _tint.TakeOff();
-    }
-
-    // The game draws a soldier who is stunned or frozen with his own code, and Triforge has the squad move him then too.
-    private sealed class SoldierSquad(params Tactic[] tactics) : Squad(tactics)
-    {
-        public override void Update(Actor actor)
-        {
-            if (actor is Sprite { State: SpriteState.Stunned }) actor.RunOriginal();
-            else base.Update(actor);
-        }
     }
 
     /// <summary>One appeared: the game sets it up in its next frame.</summary>
@@ -66,6 +51,7 @@ internal sealed class Elites
     public void Update()
     {
         if (!_adventure.IsPlus) return;
+        if (Game.World.IsPlaying) _squad.Tick();
         _tint.Mix();
         _newcomers.Update();
         foreach (var enemy in Game.Actors.Enemies)

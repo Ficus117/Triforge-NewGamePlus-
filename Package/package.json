@@ -8,5 +8,5 @@
     "bosses",
     "items"
   ],
-  "changes": "0.2.4: the cannon soldier and his cannonball are drawn with their own graphics everywhere. Before, they were wrong outdoors and in one room of Agahnim's tower. Shorter lines on the Treasures page, which were cut off in wide pictures."
+  "changes": "0.2.5: soldiers no longer stand on Link. They hold a ring around him and attack in turns, with a warning before each attack, and are pushed back when struck. New: patrols in columns, scouts who call the others, approach in a wedge, spear charges, knives from behind."
 }

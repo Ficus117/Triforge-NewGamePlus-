@@ -58,6 +58,20 @@ wyywyyw.
 ...w....
 ........
 """
+CALL = """
+..kkkk..
+.kwyyok.
+.kwyyok.
+.kwyyok.
+.kwyyok.
+..kyok..
+..kyok..
+...kk...
+..kkkk..
+.kwyyok.
+.kyyook.
+..kkkk..
+"""
 TWO = """
 .kkkkk.
 kwwwwwk
@@ -104,6 +118,7 @@ def main() -> None:
     strip([down.transpose(flip), down, right.transpose(mirror), right], "bombchu.png")    # up, down, left, right
     picture(SPARK).save(CONTENT / "spark.png")
     picture(TWO).save(CONTENT / "two.png")
+    picture(CALL).save(CONTENT / "call.png")
     light().save(CONTENT / "light.png")
     Image.new("RGBA", (16, 16), (0, 0, 0, 255)).save(CONTENT / "dark.png")
 

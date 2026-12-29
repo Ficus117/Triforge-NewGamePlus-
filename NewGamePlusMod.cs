@@ -7,7 +7,7 @@ public sealed class NewGamePlusMod : Mod
 {
     public override string Id => "NewGamePlus";
     public override string Name => "New Game +";
-    public override Version Version => new(0, 2, 4);
+    public override Version Version => new(0, 2, 5);
     public override string Author => "Ficus117";
     public override string Description =>
         "Restarts a finished game file from the beginning with all items, equipment and hearts kept. Enemies have more health, speed and " +
@@ -31,7 +31,7 @@ public sealed class NewGamePlusMod : Mod
         var might = new Might(treasury, adventure, grapple, buttons);
         var givers = new Givers(adventure, treasury);
         var uncle = new Uncle(adventure);
-        var elites = new Elites(adventure);
+        var elites = new Elites(adventure, context.LoadImage("Content/call.png"), context.LoadImage("Content/spark.png"));
         var bosses = _bosses = new BossFights(adventure);
         var hearts = new YellowHearts(adventure);
         var cannoneers = new Cannoneers(adventure, context.Log);
