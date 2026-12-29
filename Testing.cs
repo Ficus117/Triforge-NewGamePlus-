@@ -22,6 +22,44 @@ internal sealed class Testing(Adventure adventure, Treasury treasury, ModFileDat
         Choose(0);
         adventure.Begin(number);
         if (level != AsTheyAre) SetLevels(level);
+        GiveAll();
+    }
+
+    // What Link has when all of the original game is found: any file can be tested as if it had been finished. What he has
+    // more of stays.
+    private static readonly (FileField Field, int Value)[] s_all =
+    [
+        (FileField.Bow, 4), (FileField.Boomerang, 2), (FileField.Hookshot, 1), (FileField.MushroomOrPowder, 2), (FileField.FireRod, 1), (FileField.IceRod, 1),
+        (FileField.Bombos, 1), (FileField.Ether, 1), (FileField.Quake, 1), (FileField.Lamp, 1), (FileField.Hammer, 1), (FileField.ShovelOrFlute, 3),
+        (FileField.BugNet, 1), (FileField.Book, 1), (FileField.SelectedBottle, 1), (FileField.Somaria, 1), (FileField.Byrna, 1), (FileField.Cape, 1),
+        (FileField.Mirror, 2), (FileField.Gloves, 2), (FileField.Boots, 1), (FileField.Flippers, 1), (FileField.MoonPearl, 1), (FileField.Sword, 4),
+        (FileField.Shield, 3), (FileField.Armor, 2), (FileField.BombCapacityUpgrades, 7), (FileField.ArrowCapacityUpgrades, 7), (FileField.MagicUse, 1),
+    ];
+
+    private static readonly FileField[] s_bottles = [FileField.Bottle1, FileField.Bottle2, FileField.Bottle3, FileField.Bottle4];
+
+    private const int EmptyBottle = 2, BluePotion = 5, Fairy = 6;
+    private const int Abilities = 0x379, DashesAndSwims = 4 | 2;    // (the boots and the flippers set these as Link gets them)
+    private const int RupeesShown = 0x362, AllRupees = 999, AllHealth = 160;
+
+    private static void GiveAll()
+    {
+        foreach (var (field, value) in s_all)
+            if (Game.File[field] is var has && (has < value || field == FileField.Sword && has == Gift.WithTheSmiths)) Game.File[field] = value;
+        for (int i = 0; i < s_bottles.Length; i++)
+            if (Game.File[s_bottles[i]] <= EmptyBottle) Game.File[s_bottles[i]] = i < 2 ? BluePotion : Fairy;
+        Game.File[Abilities] |= DashesAndSwims;
+        // the shovel beside the flute
+        if (Game.Mods.Find("KeepTheShovel")?.Context?.FileData is { } shovel) shovel.Set("hadShovel", true);
+        var link = Game.Link;
+        if (link.MaxHealth < AllHealth) (link.MaxHealth, link.HeartPieces) = (AllHealth, 0);
+        if (link.Rupees < AllRupees)
+        {
+            Game.File.Words[RupeesShown] = AllRupees;    // (or they are counted up one by one)
+            link.Rupees = AllRupees;
+        }
+        (link.Health, link.Magic) = (link.MaxHealth, link.Limits.MaxMagic);
+        (link.Bombs, link.Arrows) = (Math.Max(link.Bombs, 50), Math.Max(link.Arrows, 70));
     }
 
     public ModMenu Page() => new ModMenu("New Game + testing", "Only in test versions of the mod.")
@@ -29,8 +67,8 @@ internal sealed class Testing(Adventure adventure, Treasury treasury, ModFileDat
             : NumberChosen > 0 ? $"{Adventure.NameOf(NumberChosen)} begins the next time you open this file. Now: {adventure.Name ?? "the first adventure"}."
             : $"This file is in {adventure.Name ?? "its first adventure"}.")
         .Slider("Begin New Game + number", 0, Most, () => NumberChosen, Choose, 1,
-            "The next time you open this file, this New Game + begins, whether Ganon is beaten or not. Items, hearts and upgrades stay. " +
-            "Nothing is written before you save, and \"Go back to the finished adventure\" on the mod's other page brings back what was before.",
+            "The next time you open this file, this New Game + begins, whether Ganon is beaten or not. Link gets all items, equipment and hearts of a " +
+            "complete first adventure. Nothing is written before you save, and \"Go back to the finished adventure\" on the mod's other page brings back what was before.",
             number => number == 0 ? "Off" : $"{number}", () => IsPlaying && !Adventure.IsRandomized)
         .Slider("Level of all upgrades", AsTheyAre, Highest, LevelNow, SetLevel, 1,
             "In a New Game + it counts at once. With a number chosen above, it counts when that New Game + begins. The levels Link found are replaced.",

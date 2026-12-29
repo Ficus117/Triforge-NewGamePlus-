@@ -3,13 +3,13 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.2.5 (test version)
+- Version: 0.2.6 (test version)
 - Requires: Triforge 1.0.7 or newer (modding API 14.19)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.2.5.tfmod`](download/NewGamePlus-0.2.5.tfmod).
+1. Download [`NewGamePlus-0.2.6.tfmod`](download/NewGamePlus-0.2.6.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
@@ -49,7 +49,7 @@ Test versions have a second page, "New Game + testing". It is not part of the re
 
 | Option | Effect |
 | --- | --- |
-| Begin New Game + number | 1 to 20: this New Game + begins the next time the file is opened, whether Ganon is beaten or not. Numbers above 5 are no harder than 5 |
+| Begin New Game + number | 1 to 20: this New Game + begins the next time the file is opened, whether Ganon is beaten or not. Link gets all items, equipment and hearts of a complete first adventure, 999 rupees and four full bottles. Numbers above 5 are no harder than 5 |
 | Level of all upgrades | None to +5: replaces the levels found. At once in a New Game +, or together with the number chosen above |
 
 ## Enemies
@@ -131,6 +131,11 @@ piece of heart. A page in the item menu lists the levels and their effects.
   adventure.
 
 ## Changes
+
+### 0.2.6
+
+- Test version only: a New Game + begun with the test page gives Link all items, equipment and hearts of a complete first adventure. In a new file he
+  began with three hearts and without items.
 
 ### 0.2.5
 
