@@ -72,7 +72,11 @@ internal sealed class Treasury(ModFileData file, Adventure adventure)
     {
         if (e.Message.Id == MessageId.MysteriousPondGivesBack) _fairyGivesBack = true;
         if (e.Text == _told) return;
-        if (e.Message.Id == MessageId.SmithyCantImprove && _told != null) e.Text = _told;
+        if (e.Message.Id == MessageId.SmithyCantImprove && _told != null)
+        {
+            e.Text = _told;
+            Words.WasSaid(_told);
+        }
         _told = null;
     }
 
@@ -141,7 +145,7 @@ internal sealed class Treasury(ModFileData file, Adventure adventure)
         string name = level == 1 && Might.NameOf(treasure, level) is var now && now != Might.NameOf(treasure, 0)
             ? $"The {Might.NameOf(treasure, 0)} became the {now}!" : $"{Might.NameOf(treasure, level)} +{level}!";
         _told = $"{name} {Might.Tell(treasure, level)}";
-        Game.Texts.Show(_told);
+        Words.Say(_told);
     }
 
     private static string PlaceOf(ItemSource source, ReceiptId item) =>

@@ -62,7 +62,7 @@ internal sealed class Gates(Adventure adventure, ModSettings settings)
     public bool TellsDarkWorldShut()
     {
         if (!IsDarkWorldShut) return false;
-        Game.Texts.Show(Game.Story.Progress < StoryProgress.ZeldaRescued
+        Words.Say(Game.Story.Progress < StoryProgress.ZeldaRescued
             ? "The Dark World is out of reach. Zelda needs you first!"
             : "The Dark World stays shut as long as Agahnim is in his tower.");
         return true;
@@ -72,7 +72,7 @@ internal sealed class Gates(Adventure adventure, ModSettings settings)
     public bool UsingFlute()
     {
         if (!adventure.IsPlus || Game.World.IsIndoors || Game.Story.Progress >= StoryProgress.ZeldaRescued) return false;
-        Game.Texts.Show("No bird flies in this storm. Zelda is waiting in the castle!");
+        Words.Say("No bird flies in this storm. Zelda is waiting in the castle!");
         return true;
     }
 }

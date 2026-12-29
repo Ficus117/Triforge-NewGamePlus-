@@ -3,13 +3,13 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.2.6 (test version)
+- Version: 0.2.7 (test version)
 - Requires: Triforge 1.0.7 or newer (modding API 14.19)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.2.6.tfmod`](download/NewGamePlus-0.2.6.tfmod).
+1. Download [`NewGamePlus-0.2.7.tfmod`](download/NewGamePlus-0.2.7.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
@@ -131,6 +131,12 @@ piece of heart. A page in the item menu lists the levels and their effects.
   adventure.
 
 ## Changes
+
+### 0.2.7
+
+- Smiths: the game no longer freezes after they temper the sword in a New Game +. The mod's text about the sword's new level opened in the same
+  moment as the smith's own, and the game could not close the second one. All versions since 0.1.0 have this fault.
+- The mod's texts at closed portals and in the storm are shown in the same safe way: once no other text is open.
 
 ### 0.2.6
 

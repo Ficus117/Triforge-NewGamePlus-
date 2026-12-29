@@ -7,7 +7,7 @@ public sealed class NewGamePlusMod : Mod
 {
     public override string Id => "NewGamePlus";
     public override string Name => "New Game +";
-    public override Version Version => new(0, 2, 6);
+    public override Version Version => new(0, 2, 7);
     public override string Author => "Ficus117";
     public override string Description =>
         "Restarts a finished game file from the beginning with all items, equipment and hearts kept. Enemies have more health, speed and " +
@@ -56,6 +56,7 @@ public sealed class NewGamePlusMod : Mod
         adventure.Changed += hearts.Forget;
         Game.Events.Game.FileStarted.Subscribe(_ =>
         {
+            Words.Forget();
             cannoneers.MakeReady();
             adventure.Repair();
             adventure.Read();
@@ -69,6 +70,7 @@ public sealed class NewGamePlusMod : Mod
         });
         Game.Events.Game.StateLoaded.Subscribe(_ =>
         {
+            Words.Forget();
             elites.Forget();
             bosses.GoOn(context.FileData);
             parry.Forget();
@@ -137,6 +139,7 @@ public sealed class NewGamePlusMod : Mod
             shots.Update();
             grapple.Update();
             bottles.Update();
+            Words.FrameEnded();
             fileSelect.Draw();
         });
         Game.Events.Frame.Ended.Subscribe(_ => lantern.Update(), HandlerOrder.Last);    // (over the light other mods make)
