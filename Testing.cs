@@ -6,7 +6,7 @@ namespace NewGamePlus;
 /// Not for the released mod: a page in the options to begin any New Game + in any file, and to set the upgrades' level.
 /// To take it out: this file, and the three lines with "testing" in <see cref="NewGamePlusMod"/>.
 /// </summary>
-internal sealed class Testing(Adventure adventure, Treasury treasury, ModFileData file, ModSettings settings)
+internal sealed class Testing(Adventure adventure, Treasury treasury, Modifiers modifiers, ModFileData file, ModSettings settings)
 {
     private const string InFile = "TestFile", Number = "TestPlus", Level = "TestLevel";    // (chosen, for when the file is opened)
     private const int Most = 20, Highest = 5, AsTheyAre = -1;
@@ -72,7 +72,14 @@ internal sealed class Testing(Adventure adventure, Treasury treasury, ModFileDat
             number => number == 0 ? "Off" : $"{number}", () => IsPlaying && !Adventure.IsRandomized)
         .Slider("Level of all upgrades", AsTheyAre, Highest, LevelNow, SetLevel, 1,
             "In a New Game + it counts at once. With a number chosen above, it counts when that New Game + begins. The levels Link found are replaced, each item up to its highest.",
-            level => level == AsTheyAre ? "As found" : level == 0 ? "None" : $"+{level}", () => IsPlaying && (adventure.IsPlus || NumberChosen > 0));
+            level => level == AsTheyAre ? "As found" : level == 0 ? "None" : $"+{level}", () => IsPlaying && (adventure.IsPlus || NumberChosen > 0))
+        .Slider("Enemy modifiers", 0, modifiers.All.Count + 1, () => ModifierNow, i => modifiers.OnlyForTests = NameOf(i), 1,
+            "For the enemies that appear from now on, in any New Game +, until the game is closed. Every enemy: each one has a modifier. Or all have the one chosen.",
+            i => i == 0 ? "As in the adventure" : i == 1 ? "Every enemy" : modifiers.All[i - 2].Name, () => IsPlaying);
+
+    private string NameOf(int choice) => choice switch { 0 => null, 1 => Modifiers.AnyForTests, _ => modifiers.All[choice - 2].Id };
+
+    private int ModifierNow => Enumerable.Range(0, modifiers.All.Count + 2).First(i => NameOf(i) == modifiers.OnlyForTests);
 
     private void Choose(int number)
     {

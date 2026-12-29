@@ -24,6 +24,7 @@ internal static class Gait
     public static (int X, int Y) WeaponOf(Sprite soldier)
     {
         var (x, y) = s_weapon[Game.Memory.sprite_D[soldier.Slot] & 3];
-        return (soldier.X + x, soldier.Y + y);
+        double size = soldier.ActiveScale;    // (around his feet)
+        return (soldier.X + 8 + (int)((x - 8) * size), soldier.Y + 16 + (int)((y - 16) * size));
     }
 }

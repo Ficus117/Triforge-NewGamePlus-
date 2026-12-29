@@ -2,7 +2,9 @@ using Triforge.Api;
 
 namespace NewGamePlus;
 
-/// <summary>Every enemy is an elite: more health, quicker, in darker and redder colors, and the soldiers fight together.</summary>
+/// <summary>
+/// Every enemy is an elite: more health, quicker, in darker and redder colors, and the soldiers fight together. Some have more to them (<see cref="Modifiers"/>).
+/// </summary>
 internal sealed class Elites
 {
     private const int GameSpeed = 100, EliteSpeed = 125;
@@ -12,14 +14,16 @@ internal sealed class Elites
         [EnemyId.GreenSwordSoldier, EnemyId.BlueSwordSoldier, EnemyId.GreenSpearSoldier, EnemyId.RedSpearSoldier, EnemyId.GreenKnifeSoldier];
 
     private readonly Adventure _adventure;
-    private readonly Tint _tint = new(Darker);
+    private readonly Tint _tint;
+    private readonly Modifiers _modifiers;
     private readonly SoldierSquad _squad;
     private readonly List<Sprite> _new = new();
     private readonly Newcomers _newcomers = new();
 
-    public Elites(Adventure adventure, ModImage mark, ModImage flash)
+    public Elites(Adventure adventure, Modifiers modifiers, ModImage mark, ModImage flash)
     {
-        _adventure = adventure;
+        (_adventure, _modifiers) = (adventure, modifiers);
+        _tint = new Tint([Darker, .. modifiers.Colors]);
         _squad = new SoldierSquad(mark, flash);
         adventure.Changed += Apply;
     }
@@ -54,10 +58,11 @@ internal sealed class Elites
         if (Game.World.IsPlaying) _squad.Tick();
         _tint.Mix();
         _newcomers.Update();
+        _modifiers.Update();
         foreach (var enemy in Game.Actors.Enemies)
         {
             if (enemy.Kind != ActorKind.Enemy || IsCannonball(enemy)) continue;    // (not a boss)
-            if (enemy.GameType != SpriteId.ArmosStatue) _tint.PutOn(enemy);    // (those pass for statues)
+            if (enemy.GameType != SpriteId.ArmosStatue) _tint.PutOn(enemy, 1 + _modifiers.ColorOf(enemy));    // (those pass for statues)
             if (_newcomers.IsNew(enemy) && !_new.Contains(enemy)) _new.Add(enemy);
         }
         for (int i = _new.Count - 1; i >= 0; i--)
@@ -66,7 +71,7 @@ internal sealed class Elites
             if (enemy.Exists && enemy.State == SpriteState.Initializing) continue;
             _new.RemoveAt(i);
             if (enemy.Exists && !enemy.IsShot && !enemy.IsLookout && !IsCannonball(enemy) && enemy.Health is not (0 or NeverHurt))
-                enemy.Health = Math.Min(Most, (16 + 3 * enemy.Health) * (1 + _adventure.Hardness) / 2);
+                enemy.Health = (int)Math.Min(Most, (16 + 3 * enemy.Health) * (1 + _adventure.Hardness) / 2 * _modifiers.Give(enemy));
         }
         foreach (var enemy in Game.Actors.Enemies) _newcomers.Remember(enemy);
     }
@@ -79,6 +84,7 @@ internal sealed class Elites
     {
         _new.Clear();
         _newcomers.Forget();
+        _modifiers.Forget();
     }
 
     /// <summary>What an enemy does to Link: twice as much in New Game +, half as much again in each adventure after it.</summary>

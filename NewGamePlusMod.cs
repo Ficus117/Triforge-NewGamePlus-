@@ -7,7 +7,7 @@ public sealed class NewGamePlusMod : Mod
 {
     public override string Id => "NewGamePlus";
     public override string Name => "New Game +";
-    public override Version Version => new(0, 3, 0);
+    public override Version Version => new(0, 3, 1);
     public override string Author => "Ficus117";
     public override string Description =>
         "Restarts a finished game file from the beginning with all items, equipment and hearts kept. Enemies have more health, speed and " +
@@ -31,7 +31,8 @@ public sealed class NewGamePlusMod : Mod
         var might = new Might(treasury, adventure, grapple, buttons);
         var givers = new Givers(adventure, treasury);
         var uncle = new Uncle(adventure);
-        var elites = new Elites(adventure, context.LoadImage("Content/call.png"), context.LoadImage("Content/spark.png"));
+        var modifiers = new Modifiers(context, adventure, treasury);
+        var elites = new Elites(adventure, modifiers, context.LoadImage("Content/call.png"), context.LoadImage("Content/spark.png"));
         var bosses = _bosses = new BossFights(adventure);
         var hearts = new YellowHearts(adventure);
         var cannoneers = new Cannoneers(adventure, context.Log);
@@ -49,7 +50,7 @@ public sealed class NewGamePlusMod : Mod
         var mirror = new MirrorBothWays(treasury, gates);
         var bottles = new DoubleBottles(treasury, context.FileData, context.LoadImage("Content/two.png"));
         var crossroads = new Crossroads(adventure, gates, context.FileData, context.Settings);
-        var testing = new Testing(adventure, treasury, context.FileData, context.Settings);    // (to be taken out before the release: Testing)
+        var testing = new Testing(adventure, treasury, modifiers, context.FileData, context.Settings);    // (to be taken out before the release: Testing)
         Letters.Add();
         gates.SetRules();
         treasury.Changed += bottles.Read;
@@ -109,6 +110,7 @@ public sealed class NewGamePlusMod : Mod
             might.Struck(hit);
             pearl.Struck(hit);
         });
+        Game.Statuses.Giving.Subscribe(pearl.Giving);
         Game.Events.Player.PushedBack.Subscribe(boots.PushedBack);
         Game.Events.Player.ShieldStopped.Subscribe(parry.ShieldStopped);
         buttons.When(ItemButtons.Flute, gates.UsingFlute);

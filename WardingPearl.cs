@@ -4,7 +4,8 @@ namespace NewGamePlus;
 
 /// <summary>
 /// The Moon Pearl keeps the Dark World from changing Link. Upgraded, it keeps other magic from him: the beam that makes a
-/// bunny of him, the anti-fairies' touch that takes his magic, and half the harm of magic shots.
+/// bunny of him, the touch of anti-fairies and magic enemies that takes his magic, half the harm of magic shots, and half the time of
+/// what enemies put on him: fire, cold, shocks and poison.
 /// </summary>
 internal sealed class WardingPearl(Treasury treasury)
 {
@@ -28,6 +29,12 @@ internal sealed class WardingPearl(Treasury treasury)
     public void Struck(DamageArgs hit)
     {
         if (Wards && hit.Attacker is { } attacker && s_magic.Contains(attacker.GameType)) hit.Amount = (hit.Amount + 1) / 2;
+    }
+
+    /// <summary>An enemy is about to set Link on fire, slow him, shock him or poison him.</summary>
+    public void Giving(StatusArgs e)
+    {
+        if (Wards && e.Who == Game.Link && e.From is Sprite) e.Frames = (e.Frames + 1) / 2;
     }
 
     /// <summary>After each frame.</summary>

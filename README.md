@@ -3,13 +3,13 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.3.0 (test version)
-- Requires: Triforge 1.0.7 or newer (modding API 14.19)
+- Version: 0.3.1 (test version)
+- Requires: Triforge 1.0.9 or newer (modding API 14.32)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.3.0.tfmod`](download/NewGamePlus-0.3.0.tfmod).
+1. Download [`NewGamePlus-0.3.1.tfmod`](download/NewGamePlus-0.3.1.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
@@ -54,6 +54,7 @@ Test versions have a second page, "New Game + testing". It is not part of the re
 | --- | --- |
 | Begin New Game + number | 1 to 20: this New Game + begins the next time the file is opened, whether Ganon is beaten or not. Link gets all items, equipment and hearts of a complete first adventure, 999 rupees and four full bottles. Numbers above 5 are no harder than 5 |
 | Level of all upgrades | None to +5: replaces the levels found, each item up to its highest level. At once in a New Game +, or together with the number chosen above |
+| Enemy modifiers | Every enemy, or one chosen modifier: all enemies that appear from then on have one, in any New Game +, until the game is closed |
 
 ## Enemies
 
@@ -66,6 +67,32 @@ Test versions have a second page, "New Game + testing". It is not part of the re
 - Elite enemies are drawn in darker, redder colors.
 - The cannon soldier, a sprite that the original game contains but never places, stands at five places outdoors (Hyrule Castle and the
   road to Kakariko, once Zelda is rescued) and in four rooms of Agahnim's tower.
+
+### Modifiers
+
+From New Game +2 on, enemies can have an element, another size, or both.
+
+| | New Game +2 | +3 | +4 | +5 and later |
+| --- | --- | --- | --- | --- |
+| Enemies with an element | 30 % | 40 % | 50 % | 60 % |
+| Enemies of another size | 20 % | 30 % | 40 % | 50 % |
+
+| Modifier | Color | Effect on Link | The enemy itself |
+| --- | --- | --- | --- |
+| Burning | Red | Burns for 2.3 seconds, three quarters of a heart | Shoots a fireball every 3 seconds. Fire does nothing to it, ice twice the damage |
+| Frozen | Light blue | Half as fast for 2.5 seconds | The sword does half the damage, hammer and fire twice. Ice does nothing |
+| Electric | Yellow | Cannot move for 0.4 seconds, and once more a second later | 25 % faster |
+| Venomous | Green | Poisoned for 8 seconds, three quarters of a heart | Poison does nothing to it |
+| Magic | Violet | Loses an eighth of the original magic meter | When it is hurt, it is suddenly at another place near Link, at most once a second |
+| Giant | | 50 % more damage | 150 % size, 2 times the health, 80 % speed. The Grappling Hook pulls Link to it |
+| Tiny | | 50 % less damage | 50 % size, half the health, 140 % speed |
+
+- Which enemy has which modifier depends on its place and on the number of the New Game +. It is the same each time Link comes by, and in every game file.
+  Enemies that are not part of a room's or an area's own list, such as those that fall from the ceiling, have a new one each time.
+- Bosses have no modifiers. Freezors, Firesnakes, Chain Chomps and living statues have no element. Enemies that carry a key are not magic.
+- Enemies on walls, in water or made of several parts keep their size. So do all enemies in dark rooms, in the Lost Woods, the Skull Woods and the Misery
+  Mire's area: Triforge draws sprites of another size over darkness, fog and rain.
+- With the upgraded Moon Pearl, the effects on Link last half as long, and magic enemies take no magic.
 
 ### Soldiers
 
@@ -136,10 +163,18 @@ A page in the item menu lists the levels and their effects.
 | Gloves | 2 | Thrown objects deal 2 times the damage | 1 more time the damage |
 | Boots | 1 | A blow pushes Link half as far. On ice he stops and turns sooner: from full speed he slides about 5 pixels instead of 22 | |
 | Flippers | 1 | 20 % faster swimming, sword usable while swimming | |
-| Moon Pearl | 1 | Wards off curses and magic: the beam that turns Link into a bunny has no effect, anti-fairies take no magic, and magic shots (wizzrobes, fireballs, beams and lasers) deal half damage | |
+| Moon Pearl | 1 | Wards off curses and magic: the beam that turns Link into a bunny has no effect, anti-fairies take no magic, and magic shots (wizzrobes, fireballs, beams and lasers) deal half damage. Fire, cold, shocks and poison from enemies last half as long, and magic enemies take no magic | |
 | Magic Powder, Shovel, Flute, Bug-Catching Net, Book of Mudora | 5 together | Magic capacity raised by a sixteenth | The same |
 
 ## Changes
+
+### 0.3.1
+
+- Enemy modifiers from New Game +2 on: burning, frozen, electric, venomous, magic, giant and tiny. See "Modifiers".
+- Moon Pearl: the upgrade also halves the time of the modifiers' effects on Link, and keeps magic enemies from taking magic.
+- Soldiers' strikes are fitted to their size.
+- Requires Triforge 1.0.9 or newer, for the modding API's elements, status effects and sizes. Older versions of Triforge do not load the mod.
+- Test version only: the test page can give every enemy a modifier, or all of them the same one.
 
 ### 0.3.0
 
@@ -253,7 +288,7 @@ A page in the item menu lists the levels and their effects.
 
 ## Known limits
 
-- Tested in the real game on Linux with Triforge 1.0.7, in part with 1.0.9 and 1.10.0. Without other mods: all rooms and outdoor areas, every
+- Tested in the real game on Linux with Triforge 1.0.7, since 0.3.1 with 1.0.9 and in part with 1.10.0. Without other mods: all rooms and outdoor areas, every
   boss, every item place, and the story from Link's bed to the credits.
 - Together with Living World 2.1.2, Enhanced Inventory 1.2.2, Open Dungeons 2.0.21, Item Map and Checklist 1.1.6, Keep the Shovel 1.1.1,
   Keybind Manager 0.4.3 and Music Packs 1.2.1: all joined rooms, the outdoor areas of the Dark World's time, the persons' gifts, four bosses,

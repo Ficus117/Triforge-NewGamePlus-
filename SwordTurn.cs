@@ -11,8 +11,18 @@ internal sealed class SwordTurn(SoldierSquad squad) : Tactic
 {
     private const int Warning = 30, Recovery = 14, LongestWay = 110, LongestStrike = 60;    // (frames)
     private const int SwordFrom = 44, KnifeFrom = 36, SpearFrom = 72, Touching = 11, Body = 16;    // (pixels)
+    private const int FromSide = 14, FromAbove = 9, FromBelow = 25;    // (his weapon's end, from his feet)
+    private const int TouchesHigher = 10;    // (a small body meets Link's higher up than at his feet)
     private const int Walk = 22, Lunge = 34, Charge = 40, StepBack = 22;                  // (1/16 pixel a frame)
     private const int LongestAim = 104;
+
+    // A giant stands farther off, a tiny one nearer.
+    private static int Off(Fighter me, int pixels) => pixels + Grown(me, FromSide);
+
+    private static int Grown(Fighter me, int pixels) => (int)Math.Round((me.Sprite.ActiveScale - 1) * pixels);
+
+    // What his weapon's end is nearer to him. (Triforge draws a giant's weapon larger, and has it hurt Link where it would be at the game's size.)
+    private static int Shrunk(Fighter me, int pixels) => me.Sprite.ActiveScale < 1 ? Grown(me, pixels) : 0;
 
     private enum Step { TakePlace, Warn, Strike, Stay }
 
@@ -65,18 +75,20 @@ internal sealed class SwordTurn(SoldierSquad squad) : Tactic
             var (ax, ay) = turn.Facing.Step();
             place = LineTo(me, turn.Facing);
             there = (ax == 0 ? Math.Abs(me.Sprite.X - place.X) : Math.Abs(me.Sprite.Y - place.Y)) <= 3 &&
-                dx * ax + dy * ay < 0 && far is >= SpearFrom / 2 and <= LongestAim;
+                dx * ax + dy * ay < 0 && far >= SpearFrom / 2 && far <= LongestAim;
         }
         else if (me.Is(EnemyId.GreenKnifeSoldier) && me.Target is Actor link)
         {
             var (ax, ay) = link.Facing.Step();
-            there = dx * ax + dy * ay < -far * 0.7 && far <= KnifeFrom + 12;
-            place = (x - ax * KnifeFrom, y - ay * KnifeFrom);
+            int from = Off(me, KnifeFrom);
+            there = dx * ax + dy * ay < -far * 0.7 && far <= from + 12;
+            place = (x - ax * from, y - ay * from);
         }
         else
         {
-            there = far <= SwordFrom + 12;
-            place = far == 0 ? (x, y - SwordFrom) : (x + dx * SwordFrom / far, y + dy * SwordFrom / far);
+            int from = Off(me, SwordFrom);
+            there = far <= from + 12;
+            place = far == 0 ? (x, y - from) : (x + dx * from / far, y + dy * from / far);
         }
         if (there && me.CanSeeTarget)
         {
@@ -91,7 +103,7 @@ internal sealed class SwordTurn(SoldierSquad squad) : Tactic
     private static (int X, int Y) LineTo(Fighter me, Facing way)
     {
         var (ax, ay) = way.Step();
-        var (hx, hy) = Held(way);
+        var (hx, hy) = Held(me, way);
         int x = me.Target.X - ax * SpearFrom, y = SoldierSquad.FootOf(me.Target) - ay * SpearFrom;
         return me.Sprite.CanStandAt(x + hx, y + hy) ? (x + hx, y + hy) : (x, y);
     }
@@ -120,7 +132,7 @@ internal sealed class SwordTurn(SoldierSquad squad) : Tactic
             squad.Warns(me);
         }
         int far = SoldierSquad.Reach(me);
-        if (far < SwordFrom && turn.Time < Warning - 8) Away(me, StepBack / 2);
+        if (far < Off(me, SwordFrom) && turn.Time < Warning - 8) Away(me, StepBack / 2);
         else me.Stand();
         if (turn.Time < Warning) return;
         if (far > LongestAim || !me.CanSeeTarget) { squad.TurnOver(me); return; }
@@ -136,11 +148,13 @@ internal sealed class SwordTurn(SoldierSquad squad) : Tactic
         turn.From = (me.Sprite.X, me.Sprite.Y);
         var (ax, ay) = turn.Facing.Step();
         bool spear = SoldierSquad.HasSpear(me), knife = me.Is(EnemyId.GreenKnifeSoldier);
-        var (dx, dy) = From(me, turn.Facing, turn.Facing == Facing.Down ? 15 : 20, Held(turn.Facing));
+        int length = turn.Facing switch { Facing.Down => 15 + Shrunk(me, FromAbove), Facing.Up => 20 + Shrunk(me, FromBelow), _ => 20 + Shrunk(me, FromSide) };
+        int touching = Touching + Grown(me, Touching);
+        var (dx, dy) = From(me, turn.Facing, length, Held(me, turn.Facing));
         // (a knife is that short; and in a narrow passage a weapon at one's side goes past Link: then he runs against him)
         bool beside = !me.Sprite.CanStandAt(me.Sprite.X + (int)dx, me.Sprite.Y + (int)dy) || spear && Math.Abs(ax == 0 ? dx : dy) > 4;
-        if (knife || beside) (dx, dy) = From(me, turn.Facing, Touching, (0, 0));
-        turn.Nearest = knife || beside ? 0 : Touching;
+        if (knife || beside) (dx, dy) = From(me, turn.Facing, touching, (0, Shrunk(me, TouchesHigher)));
+        turn.Nearest = knife || beside ? 0 : touching;
         if (spear) (dx, dy) = (dx * Math.Abs(ax), dy * Math.Abs(ay));
         double far = Math.Sqrt(dx * dx + dy * dy);
         if (far < 1) (dx, dy, far) = (ax, ay, 1);
@@ -157,7 +171,11 @@ internal sealed class SwordTurn(SoldierSquad squad) : Tactic
     }
 
     // Where a soldier has to be to have his weapon's end in line with Link, who has it at one side: from right over, under or beside him.
-    private static (int X, int Y) Held(Facing facing) => facing switch { Facing.Down => (9, 0), Facing.Up => (-5, 0), _ => (0, -4) };
+    private static (int X, int Y) Held(Fighter me, Facing facing)
+    {
+        var (x, y) = facing switch { Facing.Down => (9, 0), Facing.Up => (-5, 0), _ => (0, -4) };
+        return (x + Shrunk(me, x), y + Shrunk(me, y));
+    }
 
     private static void Strike(Fighter me, Turn turn)
     {
