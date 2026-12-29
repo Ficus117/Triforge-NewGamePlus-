@@ -11,7 +11,7 @@ internal sealed class Gates(Adventure adventure, ModSettings settings)
     private const string DarkWorldSetting = "DarkWorldOpen";
     private const ushort OnPortal = 0x10;    // (Link's tiles: a corner of him is on a warp tile)
 
-    private bool _corrected;    // a fault of the game's is corrected for New Game +
+    private GameFaults _corrected;    // the game's own ways that the mod changes now
     private bool _told;    // he stands on the portal still, and knows why nothing happens
 
     /// <summary>The Dark World is open as soon as Zelda is safe; else once Agahnim is beaten.</summary>
@@ -32,24 +32,35 @@ internal sealed class Gates(Adventure adventure, ModSettings settings)
         Game.Story.SetRule(StoryRule.SaveOnDeath, () => adventure.IsPlus || Game.Story.OriginalRuleHolds(StoryRule.SaveOnDeath));
         Game.Story.SetRule(StoryRule.GanonsTower, () => Game.Story.OriginalRuleHolds(StoryRule.GanonsTower) &&
             (!adventure.IsPlus || Game.Story.Progress >= StoryProgress.AgahnimBeaten));
-        adventure.Changed += () =>
-        {
-            var rules = Game.Rules.World;
-            if (adventure.IsPlus && (rules.Corrected & GameFaults.MothulaFearsGoldenSword) == 0)
-            {
-                rules.Corrected |= GameFaults.MothulaFearsGoldenSword;
-                _corrected = true;
-            }
-            else if (!adventure.IsPlus && _corrected)
-            {
-                rules.Corrected &= ~GameFaults.MothulaFearsGoldenSword;
-                _corrected = false;
-            }
-        };
     }
 
-    /// <summary>Before a frame: the portals to a Dark World that is shut do nothing, as after a portal has just been taken.</summary>
+    // (another mod's choice is left as it is)
+    private void Correct(GameFaults fault, bool isCorrected)
+    {
+        var rules = Game.Rules.World;
+        if (isCorrected && (rules.Corrected & fault) == 0)
+        {
+            rules.Corrected |= fault;
+            _corrected |= fault;
+        }
+        else if (!isCorrected && (_corrected & fault) != 0)
+        {
+            rules.Corrected &= ~fault;
+            _corrected &= ~fault;
+        }
+    }
+
+    /// <summary>Before a frame.</summary>
     public void FrameStarting()
+    {
+        Correct(GameFaults.MothulaFearsGoldenSword, adventure.IsPlus);
+        // Zelda is not in her cell, and the priest lies dying, once Link has the Master Sword: not before he draws it again
+        Correct(GameFaults.MasterSwordEndsEscape, adventure.IsPlus && !adventure.HasDrawnMasterSword);
+        ShutPortals();
+    }
+
+    // The portals to a Dark World that is shut do nothing, as after a portal has just been taken.
+    private void ShutPortals()
     {
         if (!IsDarkWorldShut || Game.World.IsIndoors || Game.World.IsDarkWorld) return;
         Game.Memory.link_triggered_by_whirlpool_sprite = 1;

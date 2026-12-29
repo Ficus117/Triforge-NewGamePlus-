@@ -3,8 +3,8 @@ using Triforge.Api;
 namespace NewGamePlus;
 
 /// <summary>
-/// The people and things that go by what Link has: King Zora leaves once Link has the flippers, the Sanctuary's priest
-/// lies dying once he has the Master Sword... In a new adventure they must not know it yet. They look at the game file
+/// The people and things that go by what Link has: King Zora leaves once Link has the flippers, the lost old man once he
+/// has the mirror... In a new adventure they must not know it yet. They look at the game file
 /// themselves, so it does not show Link's things while they look: in the frame the game sets them up in, or as long as
 /// Link is near them. What was hidden is back before the frame is over.
 /// </summary>
@@ -27,7 +27,7 @@ internal sealed class Givers(Adventure adventure, Treasury treasury)
 
     private readonly Unaware[] _all =
     [
-        new(SpriteId.KingZora, FileField.Flippers, 0, false, Gave(treasury, SpriteId.KingZora, ReceiptId.Flippers)),
+        new(SpriteId.KingZora, FileField.Flippers, 0, false, () => treasury.WasFound(Treasury.PlaceOf(SpriteId.KingZora, ReceiptId.Flippers)) || treasury.IsComplete(Treasure.Flippers)),    // (he asks 500 rupees)
         new(SpriteId.SickKid, FileField.BugNet, 0, false, Gave(treasury, SpriteId.SickKid, ReceiptId.BugNet)),
         new(SpriteId.DashItem, FileField.Book, 0, false, Gave(treasury, SpriteId.DashItem, ReceiptId.BookOfMudora)),
         new(SpriteId.LostOldMan, FileField.Mirror, 0, false, Gave(treasury, SpriteId.LostOldMan, ReceiptId.MagicMirror)),
@@ -35,13 +35,12 @@ internal sealed class Givers(Adventure adventure, Treasury treasury)
         new(SpriteId.MedallionTablet, FileField.Bombos, 0, false, Gave(treasury, SpriteId.MedallionTablet, ReceiptId.Bombos)),
         new(SpriteId.Elder, FileField.Boots, 0, true, Gave(treasury, SpriteId.Elder, ReceiptId.PegasusBoots)),
         new(SpriteId.Catfish, FileField.Quake, 0, true, Gave(treasury, SpriteId.Catfish, ReceiptId.Quake)),
-        .. new[] { SpriteId.UncleAndPriest, SpriteId.Zelda }.Select(type => new Unaware(type, FileField.Sword, SwordOfTheUncle, false, () => adventure.HasDrawnMasterSword)),
         // the mushroom, which Link's powder was made of, and the powder the witch makes of it
         new(SpriteId.Mushroom, FileField.MushroomOrPowder, 0, false, Gave(treasury, SpriteId.Mushroom, ReceiptId.Mushroom)),
         new(SpriteId.Witch, FileField.MushroomOrPowder, Mushroom, true, () =>
             !treasury.WasFound(Treasury.PlaceOf(SpriteId.Mushroom, ReceiptId.Mushroom)) || (Game.World.Rooms[RoomId.PotionShop].Flags & WitchHasMushroom) != 0),
         new(SpriteId.PotionShop, FileField.MushroomOrPowder, Mushroom, false, Gave(treasury, SpriteId.PotionShop, ReceiptId.MagicPowder)),
-        new(SpriteId.MagicBat, FileField.MagicUse, HalfMagic, true, () => treasury.WasFound(BatsGift)),
+        new(SpriteId.MagicBat, FileField.MagicUse, HalfMagic, true, () => treasury.WasFound(BatsGift) || Game.File[FileField.MagicUse] == QuarterMagic && treasury.IsComplete(Treasure.Magic)),
         // the boy who lost his flute, the animals around him and his father: no shovel yet, then no flute, then no bird
         .. new[] { SpriteId.FluteKid, SpriteId.HauntedGroveOstrich, SpriteId.HauntedGroveRabbit, SpriteId.HauntedGroveBird, SpriteId.KakarikoAdult }.SelectMany(type => new Unaware[]
         {
@@ -75,8 +74,8 @@ internal sealed class Givers(Adventure adventure, Treasury treasury)
     // What does not show in this frame, with what it is.
     private readonly Dictionary<FileField, int> _hidden = new();
 
-    /// <summary>The smiths ask no longer whether the sword is good enough: they work on it once in each adventure, at once.</summary>
-    public bool? SmithsGive() => !adventure.IsPlus || Game.File[FileField.Sword] < 3 ? null
+    /// <summary>The smiths ask no longer whether the sword is good enough: they work on it once in each adventure, at once, until it has all its levels.</summary>
+    public bool? SmithsGive() => !adventure.IsPlus || Game.File[FileField.Sword] < 3 || treasury.IsComplete(Treasure.Sword) ? null
         : !treasury.WasFound(Treasury.PlaceOf(SpriteId.Smithy, ReceiptId.TemperedSword));
 
     // Not as Link falls, saves and quits, or as a file is chosen: the game writes and reads its file in those frames, and it
@@ -92,6 +91,9 @@ internal sealed class Givers(Adventure adventure, Treasury treasury)
         DigInGrove();
         foreach (var sprite in Game.Actors.OfType<Sprite>())
             Hide(sprite.GameType, sprite.State == SpriteState.Initializing, sprite);
+        // From one room to the next, by a door or by stairs, the game puts people there and sets them up in one frame.
+        if (Game.World.Module != GameModule.Dungeon || Game.World.IsPlaying || Game.World.Room is not { } room) return;
+        foreach (var one in Game.World.Rooms[room].Definition.Sprites) Hide((SpriteId)one.Type, true, null);
     }
 
     // The boy has lent his shovel, and Link has a flute in its place: in the grove, it is the shovel until he has dug up the boy's.

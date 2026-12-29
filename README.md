@@ -3,13 +3,13 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.2.9 (test version)
+- Version: 0.3.0 (test version)
 - Requires: Triforge 1.0.7 or newer (modding API 14.19)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.2.9.tfmod`](download/NewGamePlus-0.2.9.tfmod).
+1. Download [`NewGamePlus-0.3.0.tfmod`](download/NewGamePlus-0.3.0.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
@@ -31,6 +31,9 @@ minutes into the ending, when the names begin to roll.
 - The finished adventure is stored with the file. "Go back to the finished adventure" on the mod's options page restores it the next time
   the file is opened.
 - Beating Ganon again allows New Game +2, and so on. Difficulty increases up to New Game +5.
+- The first New Game + begins in Link's bed, in the rain. New Game +2 and all later ones begin after Zelda's rescue: she is in the sanctuary, the
+  rain is over, and the game asks where to start, in Link's house, the sanctuary or, with the Magic Mirror, the mountain cave. The chests of the
+  castle and the secret passage are closed again and can be reached.
 - The file select shows "New Game +" and its number under the file's hearts.
 - Files created by the Randomizer are not offered New Game +.
 
@@ -50,7 +53,7 @@ Test versions have a second page, "New Game + testing". It is not part of the re
 | Option | Effect |
 | --- | --- |
 | Begin New Game + number | 1 to 20: this New Game + begins the next time the file is opened, whether Ganon is beaten or not. Link gets all items, equipment and hearts of a complete first adventure, 999 rupees and four full bottles. Numbers above 5 are no harder than 5 |
-| Level of all upgrades | None to +5: replaces the levels found. At once in a New Game +, or together with the number chosen above |
+| Level of all upgrades | None to +5: replaces the levels found, each item up to its highest level. At once in a New Game +, or together with the number chosen above |
 
 ## Enemies
 
@@ -97,40 +100,58 @@ Sword, spear and knife soldiers act as a squad.
 
 ## Upgrade levels
 
-Receiving an item that Link already owns raises its level by one. The highest level is 5, and 1 for the Magic Mirror and the bottles.
-Every chest that holds an item or equipment in the original game holds its upgrade, and so does every person and place that gives one:
-the uncle, the witch, the flute boy's grove, the medallion tablets, King Zora, the ponds, the smiths and the others. Chests with rupees,
-keys, maps, compasses and supplies hold what they hold in the original game.
-Each place gives a level once per adventure. At the highest level the item is replaced by 300 rupees, and an additional bottle by a
-piece of heart. A page in the item menu lists the levels and their effects.
+Receiving an item that Link already owns raises its level by one. The first New Game + contains all levels. An upgrade that was missed can be
+found in every later one, at any place that gives the item. Every chest that holds an item or equipment in the original game holds its upgrade,
+and so does every person and place that gives one: the uncle, the witch, the flute boy's grove, the medallion tablets, King Zora, the ponds, the
+smiths and the others. Chests with rupees, keys, maps, compasses and supplies hold what they hold in the original game.
+A page in the item menu lists the levels and their effects.
 
-| Item | Level 1 | Further levels |
-| --- | --- | --- |
-| Lamp | Green Lantern: lights all around Link instead of in front of him, in dark rooms, outdoors at night and wherever Open Dungeons shows the lamp in hand. The braziers it lights burn green and stay lit | Larger light |
-| Bombs | Bombchus: move forward and explode on contact with an enemy, or half a second after reaching a wall or a cracked floor. Pressing the button again detonates a moving one. One that stops beside Link burns as long as a bomb (2.7 seconds) and can be lifted and thrown. 2 times the damage | 1 more time the damage |
-| Hookshot | Grappling Hook: pulls enemies up to 24 pixels in size to Link, and pulls Link to larger or heavier ones. A sword strike follows | 50 % more damage for that strike |
-| Boomerang | Green. From the first enemy it hits, it flies on to another one within 144 pixels before it returns. Stuns enemies that the original one does not, and all enemies for longer (5.9 seconds instead of 4.3) | One more enemy per level, longer stun (up to 8.5 seconds) |
-| Fire Rod, Ice Rod | Three shots for the magic of one | 50 % more damage |
-| Hammer | Blacksmith's Hammer: 2 times the damage, on three spaces in front of Link. Bosses are hurt by the hammer itself only | 0.5 times more damage |
-| Bombos, Ether, Quake | 50 % magic cost, 50 % more damage | Lower cost, 50 % more damage |
-| Cane of Byrna, Magic Cape | 50 % magic cost | Lower cost |
-| Cane of Somaria | The block bursts into eight projectiles instead of four, 50 % magic cost | Lower cost |
-| Magic Mirror | Also takes Link from the Light World to the Dark World | |
-| Bottles | One filling is enough for two uses, also in the bottles that are full when the upgrade comes. A small 2 on the item box marks a bottle with both left | |
-| Sword | 20 % more damage | 20 % more damage. From level 4, the beam works at any health |
-| Bow | 50 % more damage | 50 % more damage |
-| Shield | Stopped projectiles fly back at the shooter, 12 damage. Bosses are not hurt by them | 12 more damage |
-| Mail | 10 % less damage taken | 10 % less |
-| Gloves | Thrown objects deal 2 times the damage | 1 more time the damage |
-| Boots | Shorter wind-up, faster dash | Shorter and faster |
-| Flippers | 20 % faster swimming, sword usable while swimming | 20 % faster |
-| Moon Pearl | Restores 1 magic every 4 seconds | Shorter interval |
-| Magic Powder, Shovel, Flute, Bug-Catching Net, Book of Mudora | Magic capacity raised by a sixteenth | The same |
+- Items that the original game holds once have one level.
+- The Lamp has one level and lies in three chests, as in the original game: Link's house, the secret passage below the castle, and beside
+  Zelda's cell. The first one opened gives the Green Lantern, the other two give 5 rupees each.
+- Items with several versions in the original game have one level for each place that gives a version: four for the sword (the uncle, the
+  Master Sword's pedestal, the smiths, the fairy of the pyramid), two for the shield, the mail, the bow, the gloves and the boomerang.
+- The Magic Powder, the Shovel, the Flute, the Bug-Catching Net and the Book of Mudora raise the magic meter, one level each.
+- The bat that halves the magic cost halves it once more, to a quarter. After that it gives a level of the magic meter, if one is missing.
+- A place whose item has all its levels gives 300 rupees. The chests of the Lamp and of the castle's boomerang then give 5 rupees and 10 arrows,
+  as in the original game, and an additional bottle becomes a piece of heart.
 
-- The smiths, the wishing fairies, the bat that halves magic use, and the Master Sword's pedestal can each be used again once per
-  adventure.
+| Item | Levels | Level 1 | Further levels |
+| --- | --- | --- | --- |
+| Lamp | 1 | Green Lantern: lights all around Link instead of in front of him, in dark rooms, outdoors at night and wherever Open Dungeons shows the lamp in hand. The braziers it lights burn green and stay lit | |
+| Bombs | 1 | Bombchus: move forward and explode on contact with an enemy, or half a second after reaching a wall or a cracked floor. Pressing the button again detonates a moving one. One that stops beside Link burns as long as a bomb (2.7 seconds) and can be lifted and thrown. 2 times the damage | |
+| Hookshot | 1 | Grappling Hook: pulls enemies up to 24 pixels in size to Link, and pulls Link to larger or heavier ones. A sword strike follows | |
+| Boomerang | 2 | Green. From the first enemy it hits, it flies on to another one within 144 pixels before it returns. Stuns enemies that the original one does not, and all enemies for longer (5.9 seconds instead of 4.3) | One more enemy, longer stun (7.5 seconds) |
+| Fire Rod, Ice Rod | 1 each | Three shots for the magic of one | |
+| Hammer | 1 | Blacksmith's Hammer: 2 times the damage, on three spaces in front of Link. Bosses are hurt by the hammer itself only | |
+| Bombos, Ether, Quake | 1 each | 50 % magic cost, 50 % more damage | |
+| Cane of Byrna, Magic Cape | 1 each | 50 % magic cost | |
+| Cane of Somaria | 1 | The block bursts into eight projectiles instead of four, 50 % magic cost | |
+| Magic Mirror | 1 | Also takes Link from the Light World to the Dark World | |
+| Bottles | 1 | One filling is enough for two uses, also in the bottles that are full when the upgrade comes. A small 2 on the item box marks a bottle with both left | |
+| Sword | 4 | 20 % more damage | 20 % more damage each. At level 4, the beam works at any health |
+| Bow | 2 | 50 % more damage | 50 % more damage |
+| Shield | 2 | Stopped projectiles fly back at the shooter, 12 damage. Bosses are not hurt by them | 12 more damage |
+| Mail | 2 | 10 % less damage taken | 10 % less |
+| Gloves | 2 | Thrown objects deal 2 times the damage | 1 more time the damage |
+| Boots | 1 | A blow pushes Link half as far. On ice he stops and turns sooner: from full speed he slides about 5 pixels instead of 22 | |
+| Flippers | 1 | 20 % faster swimming, sword usable while swimming | |
+| Moon Pearl | 1 | Wards off curses and magic: the beam that turns Link into a bunny has no effect, anti-fairies take no magic, and magic shots (wizzrobes, fireballs, beams and lasers) deal half damage | |
+| Magic Powder, Shovel, Flute, Bug-Catching Net, Book of Mudora | 5 together | Magic capacity raised by a sixteenth | The same |
 
 ## Changes
+
+### 0.3.0
+
+- Zelda is in her cell in every New Game +. With a Master Sword or better she was missing when Link came down the castle's stairs, in the first
+  New Game + too. The priest in the sanctuary lay dying when Link brought her through the door, and the old man was missing from his cave when
+  Link came in from the next one. The game sets up the people of the next room in the moment Link walks into it, before the mod had hidden his sword.
+- New Game +2 and later ones begin after Zelda's rescue.
+- Lamp: one upgrade in an adventure. Each of its three chests gave one.
+- Upgrades: the highest level of each item is what one adventure holds, and all levels can be found in the first New Game +. In each later
+  adventure all items gained further levels, up to 5. Files with more levels than that have the new highest level.
+- Moon Pearl: a ward against curses and magic. It restored magic.
+- Pegasus Boots: less knockback and a firmer step on ice. They shortened the wind-up and raised the dash speed.
 
 ### 0.2.9
 
@@ -232,8 +253,8 @@ piece of heart. A page in the item menu lists the levels and their effects.
 
 ## Known limits
 
-- Tested in the real game on Linux with Triforge 1.0.7. Without other mods: all rooms and outdoor areas, every boss, every item place, and
-  the story from Link's bed to the credits.
+- Tested in the real game on Linux with Triforge 1.0.7, in part with 1.0.9 and 1.10.0. Without other mods: all rooms and outdoor areas, every
+  boss, every item place, and the story from Link's bed to the credits.
 - Together with Living World 2.1.2, Enhanced Inventory 1.2.2, Open Dungeons 2.0.21, Item Map and Checklist 1.1.6, Keep the Shovel 1.1.1,
   Keybind Manager 0.4.3 and Music Packs 1.2.1: all joined rooms, the outdoor areas of the Dark World's time, the persons' gifts, four bosses,
   and the story from Link's bed to Ganon.

@@ -41,7 +41,8 @@ internal sealed class Adventure(ModFileData file)
     private const int Places = 14, NotCounted = 4, TheRest = 13;
     private const int Checksum = 0x4FE;
     private const int Rooms = 0x000, RoomsEnd = 0x250;             // (a word for each room: its chests, its doors, its boss)
-    private const int AreasDone = 0x280, Pedestal = 0x80, TreasureTaken = 0x40;    // (a byte for each area outdoors)
+    private const int AreasDone = 0x280, Pedestal = 0x80, TreasureTaken = 0x40, IsChanged = 0x20;    // (a byte for each area outdoors; at the castle, changed: the way down to the passage is open)
+    private const int Sanctuary = 1;           // (a place to begin at)
 
     /// <summary>A new adventure began, or another game file is played.</summary>
     public event Action Changed;
@@ -152,9 +153,22 @@ internal sealed class Adventure(ModFileData file)
         StartRoomsAnew();
         file.Set(ItemsChecked, true);
         Game.File.Words[Deaths] = NotFinished;
+        if (plus > 1) SkipRescue();
         Game.World.Map.ForgetExplored();
         Read();
         Game.Link.Health = Game.Link.MaxHealth;
+    }
+
+    // From the second New Game + on, Zelda is in the sanctuary already, as the game file has it once the priest has spoken:
+    // the game asks where to begin, in Link's house or there.
+    private static void SkipRescue()
+    {
+        var story = Game.Story;
+        story.Progress = StoryProgress.ZeldaRescued;
+        story.Flags = StoryFlags.UncleLeftHouse | StoryFlags.UncleGiftTaken | StoryFlags.ZeldaAtSanctuary;
+        story.MapMarker = MapMarker.Kakariko;
+        story.StartingPoint = Sanctuary;
+        Game.File[AreasDone + (int)AreaId.HyruleCastle] |= IsChanged;
     }
 
     // The finished adventure's file, kept as it is.

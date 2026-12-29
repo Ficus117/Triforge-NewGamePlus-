@@ -20,7 +20,10 @@ internal sealed class Crossroads(Adventure adventure, Gates gates, ModFileData f
         if (!adventure.IsFinished || Adventure.IsRandomized) return;
         string next = Adventure.NameOf(adventure.Plus + 1);
         Game.Ui.Screens.Open(new ModMenu(next, "Ganon is beaten, and Hyrule is at peace. Or is it?")
-            .Text("Wake up once more in Link's bed on that rainy night, with everything you carry now. " +
+            .Text(adventure.IsPlus
+                ? "Zelda is safe in the sanctuary, and Agahnim is in his tower once more. You keep everything you carry now. " +
+                  "Hyrule's enemies are stronger again, and every upgrade you missed still waits for you."
+                : "Wake up once more in Link's bed on that rainy night, with everything you carry now. " +
                   "Hyrule has changed: its enemies are stronger, and so are the treasures that wait for you.")
             .Button("Go on with this adventure", () => Game.Ui.CloseMenus(), "Everything stays as it is. You will be asked again the next time you open this file.")
             .Button($"Begin {next}", () => { adventure.BeginNext(); Game.Ui.CloseMenus(); },

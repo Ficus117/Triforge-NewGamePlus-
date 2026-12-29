@@ -9,7 +9,7 @@ internal sealed class Might
     private const int BeamAlways = 4;           // the sword's level from which its beam flies whatever Link's hearts
     private const int GameMagic = 128, MagicPerLevel = GameMagic / 16;
     private const int MostHearts = 40;
-    private const float GameSwimming = 15 / 16f, GameDashing = 4;
+    private const float GameSwimming = 15 / 16f;
 
     // The magic the game's items take with the full meter, by its rows (ItemFunctions.MagicCosts).
     private const int Medallions = 1, Somaria = 4, Byrna = 8;
@@ -20,7 +20,6 @@ internal sealed class Might
     private readonly Grapple _grapple;
     private readonly ItemButtons _buttons;
     private bool _applied;    // the game's rules are changed (New Game + is played)
-    private int _rest;        // frames until the Moon Pearl gives the next bit of magic
 
     public Might(Treasury treasury, Adventure adventure, Grapple grapple, ItemButtons buttons)
     {
@@ -56,9 +55,9 @@ internal sealed class Might
         Treasure.Gloves => $"Throws strike {Times(level + 1)} as hard.",
         Treasure.Mail => $"Enemies hurt you {level * 10} % less.",
         Treasure.Shield => "The shots it stops fly back.",
-        Treasure.Boots => "You dash sooner and faster.",
+        Treasure.Boots => "You stand firm, on ice too.",
         Treasure.Flippers => "You swim faster, sword in hand.",
-        Treasure.MoonPearl => "Your magic slowly comes back by itself.",
+        Treasure.MoonPearl => "It wards off curses and magic.",
         Treasure.Lamp => "It lights all around you. Its torches never go out.",
         Treasure.Boomerang => $"It flies on to {(level == 1 ? "another foe" : $"{level} more foes")}, and stuns longer.",
         Treasure.Bombs => $"They run, and strike {Times(level + 1)} as hard.",
@@ -91,7 +90,7 @@ internal sealed class Might
             _applied = false;
             (items.MagicCosts, items.CapeDepletion, items.ByrnaDepletion) = (null, null, null);
             (items.SwordBeamAtAnyHealth, items.SwordWhileSwimming) = (false, false);
-            (link.Speeds.Dashing, link.Speeds.Swimming) = (null, null);
+            link.Speeds.Swimming = null;
             return;
         }
         _applied = true;
@@ -102,7 +101,6 @@ internal sealed class Might
         items.ByrnaDepletion = byrna == 0 ? null : [(byte)Less(4, byrna), (byte)Less(2, byrna), 1];
         items.SwordBeamAtAnyHealth = _treasury[Treasure.Sword] >= BeamAlways;
         items.SwordWhileSwimming = _treasury[Treasure.Flippers] > 0;
-        link.Speeds.Dashing = _treasury[Treasure.Boots] is > 0 and var boots ? GameDashing + 0.3f * boots : null;
         link.Speeds.Swimming = _treasury[Treasure.Flippers] is > 0 and var flippers ? GameSwimming * (1 + 0.2f * flippers) : null;
     }
 
@@ -127,19 +125,6 @@ internal sealed class Might
     public void FrameStarting()
     {
         if (_adventure.IsPlus) Game.Items.Functions.MagicCosts = Costs();
-    }
-
-    public void Update()
-    {
-        if (!_adventure.IsPlus || !Game.World.IsPlaying) return;
-        var link = Game.Link;
-        if (_treasury[Treasure.Boots] is > 0 and var boots && link.State == LinkState.StartDash)
-            link.DashCharge = Math.Min(link.DashCharge, 29 - 5 * boots);
-        if (_treasury[Treasure.MoonPearl] is > 0 and var pearl && link.Magic < link.Limits.MaxMagic && !link.IsCapeOn && --_rest <= 0)
-        {
-            _rest = 240 / pearl;
-            link.Magic++;
-        }
     }
 
     /// <summary>Link strikes an enemy: harder, by the level of what he strikes with.</summary>

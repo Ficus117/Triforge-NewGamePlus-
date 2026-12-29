@@ -7,7 +7,7 @@ public sealed class NewGamePlusMod : Mod
 {
     public override string Id => "NewGamePlus";
     public override string Name => "New Game +";
-    public override Version Version => new(0, 2, 9);
+    public override Version Version => new(0, 3, 0);
     public override string Author => "Ficus117";
     public override string Description =>
         "Restarts a finished game file from the beginning with all items, equipment and hearts kept. Enemies have more health, speed and " +
@@ -36,6 +36,8 @@ public sealed class NewGamePlusMod : Mod
         var hearts = new YellowHearts(adventure);
         var cannoneers = new Cannoneers(adventure, context.Log);
         var parry = new Parry(treasury);
+        var boots = new SureFeet(treasury);
+        var pearl = new WardingPearl(treasury);
         var gates = new Gates(adventure, context.Settings);
         var bombchus = new Bombchus(treasury, context.LoadImage("Content/bombchu.png", 16, 16));
         var hammer = new SmithHammer(treasury, context.LoadImage("Content/spark.png"));
@@ -105,7 +107,9 @@ public sealed class NewGamePlusMod : Mod
             elites.Strikes(hit);
             bosses.Strikes(hit);
             might.Struck(hit);
+            pearl.Struck(hit);
         });
+        Game.Events.Player.PushedBack.Subscribe(boots.PushedBack);
         Game.Events.Player.ShieldStopped.Subscribe(parry.ShieldStopped);
         buttons.When(ItemButtons.Flute, gates.UsingFlute);
         buttons.When(ItemButtons.Bombs, bombchus.Using);
@@ -121,6 +125,7 @@ public sealed class NewGamePlusMod : Mod
             givers.FrameStarting();
             gates.FrameStarting();
             might.FrameStarting();
+            pearl.FrameStarting();
             mirror.FrameStarting();
         });
         Game.Events.Frame.Ended.Subscribe(_ =>
@@ -132,7 +137,8 @@ public sealed class NewGamePlusMod : Mod
             hearts.Update();
             bosses.Update();
             Revival.Update();
-            might.Update();
+            boots.Update();
+            pearl.Update();
             parry.Update();
             bombchus.Update();
             hammer.Update();

@@ -4,11 +4,11 @@ namespace NewGamePlus;
 
 /// <summary>
 /// The treasures' levels. What Link finds and has already is not given again (the game would put the uncle's sword in
-/// place of the Golden Sword): it gains a level, once at each place in each adventure.
+/// place of the Golden Sword): it gains a level, until it has as many as one adventure gives. New Game + gives them all;
+/// what Link misses there he finds in a later one, and rupees in place of the rest.
 /// </summary>
 internal sealed class Treasury(ModFileData file, Adventure adventure)
 {
-    private const int Highest = 5;
     private const string FirstBombs = "Bombs";    // (they are found in many places: the first of each adventure count)
 
     // What the fairies of the ponds make better: of the best there is, they give the same back.
@@ -23,10 +23,23 @@ internal sealed class Treasury(ModFileData file, Adventure adventure)
     /// <summary>A treasure has gained a level.</summary>
     public event Action Changed;
 
-    /// <summary>The mirror and the bottles do all they can at their first level.</summary>
-    public static int HighestOf(Treasure treasure) => treasure is Treasure.Mirror or Treasure.Bottles ? 1 : Highest;
+    /// <summary>
+    /// The levels one adventure gives: one for each of the game's kinds of it (the uncle's sword, the pedestal's, the
+    /// smiths', the fairy's), or for each of the five things that are worth magic.
+    /// </summary>
+    public static int HighestOf(Treasure treasure) => treasure switch
+    {
+        Treasure.Magic => 5,
+        Treasure.Sword => 4,
+        Treasure.Shield or Treasure.Mail or Treasure.Bow or Treasure.Gloves or Treasure.Boomerang => 2,
+        _ => 1,
+    };
 
-    public int this[Treasure treasure] => adventure.IsPlus ? _levels.GetValueOrDefault(treasure.ToString()) : 0;
+    // (up to 0.2.9 every adventure gave more of them)
+    public int this[Treasure treasure] => adventure.IsPlus ? Math.Min(_levels.GetValueOrDefault(treasure.ToString()), HighestOf(treasure)) : 0;
+
+    /// <summary>It has all its levels.</summary>
+    public bool IsComplete(Treasure treasure) => this[treasure] >= HighestOf(treasure);
 
     public void Read()
     {
@@ -39,15 +52,19 @@ internal sealed class Treasury(ModFileData file, Adventure adventure)
     public void Giving(ItemGivingArgs e)
     {
         if (!adventure.IsPlus || e.ModItem != null || e.GivesNothing) return;
-        TakeBackSubstitute(e);
         if (e.Item == ReceiptId.Mushroom) { Find(PlaceOf(SpriteId.Mushroom, e.Item), e.Item); return; }    // (for the witch: Givers)
         if (_fairyGivesBack && e.Source.SpriteType == SpriteId.FairyPond) { GivingBack(e); return; }
         if (Gift.IsBombs(e.Item)) { GivingBombs(e); return; }
         if (Gift.IsBottleTooMany(e.Item)) { GivingBottle(e); return; }
-        if (Gift.Of(e.Item) is not { IsOwned: true } gift) return;
-        if (!Find(PlaceOf(e.Source, e.Item), e.Item)) { e.Item = ReceiptId.TwentyRupees; return; }
-        if (this[gift.Treasure] >= HighestOf(gift.Treasure)) { e.Item = ReceiptId.ThreeHundredRupees; return; }
-        GiveLevel(e, gift);
+        var item = BeforeSubstitution(e);
+        if (Gift.Of(item) is not { IsOwned: true } gift) return;
+        bool isFirst = Find(PlaceOf(e.Source, item), item);
+        if (isFirst && !IsComplete(gift.Treasure))
+        {
+            e.Item = item;
+            GiveLevel(e, gift);
+        }
+        else if (item == e.Item) e.Item = isFirst ? ReceiptId.ThreeHundredRupees : ReceiptId.TwentyRupees;
     }
 
     // What a chest gives in place of these three, when Link has one already: rupees and arrows. The game exchanges them
@@ -57,12 +74,9 @@ internal sealed class Treasury(ModFileData file, Adventure adventure)
         [ReceiptId.Lamp] = ReceiptId.FiveRupees, [ReceiptId.Boomerang] = ReceiptId.TenArrows, [ReceiptId.MagicBoomerang] = ReceiptId.ThreeHundredRupees,
     };
 
-    private static void TakeBackSubstitute(ItemGivingArgs e)
-    {
-        if (e.Source is not { Kind: ItemSourceKind.Chest, Room: { } room } || !s_substitutes.ContainsValue(e.Item)) return;
-        if (room.Chests.ElementAtOrDefault(e.Source.ChestIndex) is { } chest && s_substitutes.TryGetValue(chest.Item, out var substitute) && substitute == e.Item)
-            e.Item = chest.Item;
-    }
+    private static ReceiptId BeforeSubstitution(ItemGivingArgs e) =>
+        e.Source is { Kind: ItemSourceKind.Chest, Room: { } room } && room.Chests.ElementAtOrDefault(e.Source.ChestIndex) is { } chest &&
+        s_substitutes.TryGetValue(chest.Item, out var substitute) && substitute == e.Item ? chest.Item : e.Item;
 
     /// <summary>
     /// The fairy of a pond says that she gives back what Link threw in: she has nothing better. And the smiths, with their
@@ -84,14 +98,14 @@ internal sealed class Treasury(ModFileData file, Adventure adventure)
     private void GivingBack(ItemGivingArgs e)
     {
         _fairyGivesBack = false;
-        if (!s_bestOfFairies.Contains(e.Item) || Gift.Of(e.Item) is not { } gift || this[gift.Treasure] >= HighestOf(gift.Treasure) || !Find(PlaceOf(e.Source, e.Item), e.Item)) return;
+        if (!s_bestOfFairies.Contains(e.Item) || Gift.Of(e.Item) is not { } gift || IsComplete(gift.Treasure) || !Find(PlaceOf(e.Source, e.Item), e.Item)) return;
         Game.File[gift.Field] = gift.Value;
         GiveLevel(e, gift);
     }
 
     private void GivingBombs(ItemGivingArgs e)
     {
-        if (this[Treasure.Bombs] >= Highest || !Find(FirstBombs, e.Item)) return;
+        if (IsComplete(Treasure.Bombs) || !Find(FirstBombs, e.Item)) return;
         Game.Link.Bombs += e.Item == ReceiptId.TenBombs ? 10 : 3;
         GiveLevel(e, Treasure.Bombs, e.Item);
     }
@@ -99,7 +113,7 @@ internal sealed class Treasury(ModFileData file, Adventure adventure)
     // The first one too many has all four hold twice as much, the others are worth a piece of heart.
     private void GivingBottle(ItemGivingArgs e)
     {
-        if (this[Treasure.Bottles] < HighestOf(Treasure.Bottles)) GiveLevel(e, Treasure.Bottles, e.Item);
+        if (!IsComplete(Treasure.Bottles)) GiveLevel(e, Treasure.Bottles, e.Item);
         else e.Item = ReceiptId.PieceOfHeart;
     }
 
@@ -108,7 +122,7 @@ internal sealed class Treasury(ModFileData file, Adventure adventure)
     {
         if (!_found.Add(place)) return;
         file.Set("Found", _found);
-        if (isMore && this[Treasure.Magic] < Highest) Raise(Treasure.Magic);
+        if (isMore && !IsComplete(Treasure.Magic)) Raise(Treasure.Magic);
     }
 
     // The treasure held up is Link's own, a level higher.

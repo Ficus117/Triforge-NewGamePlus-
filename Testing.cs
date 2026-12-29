@@ -71,7 +71,7 @@ internal sealed class Testing(Adventure adventure, Treasury treasury, ModFileDat
             "complete first adventure. Nothing is written before you save, and \"Go back to the finished adventure\" on the mod's other page brings back what was before.",
             number => number == 0 ? "Off" : $"{number}", () => IsPlaying && !Adventure.IsRandomized)
         .Slider("Level of all upgrades", AsTheyAre, Highest, LevelNow, SetLevel, 1,
-            "In a New Game + it counts at once. With a number chosen above, it counts when that New Game + begins. The levels Link found are replaced.",
+            "In a New Game + it counts at once. With a number chosen above, it counts when that New Game + begins. The levels Link found are replaced, each item up to its highest.",
             level => level == AsTheyAre ? "As found" : level == 0 ? "None" : $"+{level}", () => IsPlaying && (adventure.IsPlus || NumberChosen > 0));
 
     private void Choose(int number)
