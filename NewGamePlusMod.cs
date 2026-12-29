@@ -7,7 +7,7 @@ public sealed class NewGamePlusMod : Mod
 {
     public override string Id => "NewGamePlus";
     public override string Name => "New Game +";
-    public override Version Version => new(0, 2, 2);
+    public override Version Version => new(0, 2, 3);
     public override string Author => "Ficus117";
     public override string Description =>
         "Restarts a finished game file from the beginning with all items, equipment and hearts kept. Enemies have more health, speed and " +
@@ -47,6 +47,7 @@ public sealed class NewGamePlusMod : Mod
         var mirror = new MirrorBothWays(treasury, gates);
         var bottles = new DoubleBottles(treasury, context.FileData, context.LoadImage("Content/two.png"));
         var crossroads = new Crossroads(adventure, gates, context.FileData, context.Settings);
+        var testing = new Testing(adventure, treasury, context.FileData, context.Settings);    // (to be taken out before the release: Testing)
         Letters.Add();
         gates.SetRules();
         adventure.Changed += treasury.Read;
@@ -57,6 +58,7 @@ public sealed class NewGamePlusMod : Mod
         {
             adventure.Repair();
             adventure.Read();
+            testing.FileOpened();
             crossroads.FileOpened();
         });
         Game.Events.Game.ModuleChanged.Subscribe(change =>
@@ -73,9 +75,11 @@ public sealed class NewGamePlusMod : Mod
             hammer.Forget();
             grapple.Forget();
             shots.Forget();
+            boomerang.Forget();
             adventure.Read();
         });
         context.AddMenu("New Game +", crossroads.Page);
+        context.AddMenu("New Game + testing", testing.Page);
         Game.Items.Inventory.AddPage(new TreasurePage(adventure, treasury));
         var fileSelect = new FileSelect(context.FileData);
         Game.Events.World.RoomEntered.Subscribe(_ => bosses.End());

@@ -8,5 +8,5 @@
     "bosses",
     "items"
   ],
-  "changes": "0.2.2: braziers lit by the Green Lantern burn green themselves, without a second flame over the yellow one. The Green Lantern and the Green Boomerang are green when received, in the item box and in the menus. The Green Lantern lights all around Link in the joined rooms of Open Dungeons, by day and in lit rooms with that mod, and at night with Living World. Fixed: a joined room of Open Dungeons with a lit brazier was broken after opening the file again without a restart."
+  "changes": "0.2.3: the Green Boomerang flies on from the enemy it hits to another one before it returns, one more with each level, and stuns for longer. Test version only: a page in the options begins any New Game + in any file, and sets the level of the upgrades."
 }

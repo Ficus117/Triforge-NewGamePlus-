@@ -1,0 +1,68 @@
+using Triforge.Api;
+
+namespace NewGamePlus;
+
+/// <summary>
+/// Not for the released mod: a page in the options to begin any New Game + in any file, and to set the upgrades' level.
+/// To take it out: this file, and the three lines with "testing" in <see cref="NewGamePlusMod"/>.
+/// </summary>
+internal sealed class Testing(Adventure adventure, Treasury treasury, ModFileData file, ModSettings settings)
+{
+    private const string InFile = "TestFile", Number = "TestPlus", Level = "TestLevel";    // (chosen, for when the file is opened)
+    private const int Most = 20, Highest = 5, AsTheyAre = -1;
+
+    private bool IsPlaying => file.File > 0;
+    private int NumberChosen => settings.Get(InFile, 0) == file.File ? settings.Get(Number, 0) : 0;
+
+    /// <summary>A game file is opened: before the mod's own question.</summary>
+    public void FileOpened()
+    {
+        if (Game.Replay.IsRewinding || NumberChosen is not (> 0 and var number)) return;
+        int level = settings.Get(Level, AsTheyAre);
+        Choose(0);
+        adventure.Begin(number);
+        if (level != AsTheyAre) SetLevels(level);
+    }
+
+    public ModMenu Page() => new ModMenu("New Game + testing", "Only in test versions of the mod.")
+        .Text(() => !IsPlaying ? "Open a game file first: these are for the file that is played."
+            : NumberChosen > 0 ? $"{Adventure.NameOf(NumberChosen)} begins the next time you open this file. Now: {adventure.Name ?? "the first adventure"}."
+            : $"This file is in {adventure.Name ?? "its first adventure"}.")
+        .Slider("Begin New Game + number", 0, Most, () => NumberChosen, Choose, 1,
+            "The next time you open this file, this New Game + begins, whether Ganon is beaten or not. Items, hearts and upgrades stay. " +
+            "Nothing is written before you save, and \"Go back to the finished adventure\" on the mod's other page brings back what was before.",
+            number => number == 0 ? "Off" : $"{number}", () => IsPlaying && !Adventure.IsRandomized)
+        .Slider("Level of all upgrades", AsTheyAre, Highest, LevelNow, SetLevel, 1,
+            "In a New Game + it counts at once. With a number chosen above, it counts when that New Game + begins. The levels Link found are replaced.",
+            level => level == AsTheyAre ? "As found" : level == 0 ? "None" : $"+{level}", () => IsPlaying && (adventure.IsPlus || NumberChosen > 0));
+
+    private void Choose(int number)
+    {
+        if (number > 0)
+        {
+            settings.Set(InFile, file.File);
+            settings.Set(Number, number);
+            return;
+        }
+        foreach (string key in new[] { InFile, Number, Level }) settings.Remove(key);
+    }
+
+    private void SetLevel(int level)
+    {
+        if (NumberChosen > 0) settings.Set(Level, level);
+        else if (level != AsTheyAre) SetLevels(level);
+    }
+
+    private int LevelNow()
+    {
+        if (NumberChosen > 0) return settings.Get(Level, AsTheyAre);
+        int highest = Enum.GetValues<Treasure>().Max(t => treasury[t]);
+        return Enum.GetValues<Treasure>().All(t => treasury[t] == Math.Min(highest, Treasury.HighestOf(t))) ? highest : AsTheyAre;
+    }
+
+    private void SetLevels(int level)
+    {
+        file.Set("Levels", Enum.GetValues<Treasure>().ToDictionary(t => t.ToString(), t => Math.Min(level, Treasury.HighestOf(t))));
+        treasury.Read();
+    }
+}

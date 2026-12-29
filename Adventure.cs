@@ -137,10 +137,13 @@ internal sealed class Adventure(ModFileData file)
     /// The next adventure begins: called as a game file is opened, before the game loads its place, so that Link
     /// wakes in his bed. Nothing is written until the game saves: whoever leaves before that has the finished file.
     /// </summary>
-    public void BeginNext()
+    public void BeginNext() => Begin(Plus + 1);
+
+    /// <summary>The same with any number, in a file that need not be finished.</summary>
+    public void Begin(int plus)
     {
         Keep();
-        file.Set("Plus", Plus + 1);
+        file.Set("Plus", plus);
         file.Remove("Found");
         file.Remove("Torches");
         for (int i = 0; i < Checksum; i++)

@@ -60,7 +60,7 @@ internal sealed class Might
         Treasure.Flippers => "You swim faster, sword in hand.",
         Treasure.MoonPearl => "Your magic slowly comes back by itself.",
         Treasure.Lamp => "It lights all around you. Its torches never go out.",
-        Treasure.Boomerang => "It stuns foes it could not before.",
+        Treasure.Boomerang => $"It flies on to {(level == 1 ? "another foe" : $"{level} more foes")}, and stuns longer.",
         Treasure.Bombs => $"They run, and strike {Times(level + 1)} as hard.",
         Treasure.Mirror => "It takes you to the Dark World too.",
         Treasure.Bottles => "Each holds enough for two.",

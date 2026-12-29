@@ -3,13 +3,13 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.2.2 (test version)
+- Version: 0.2.3 (test version)
 - Requires: Triforge 1.0.7 or newer (modding API 14.19)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.2.2.tfmod`](download/NewGamePlus-0.2.2.tfmod).
+1. Download [`NewGamePlus-0.2.3.tfmod`](download/NewGamePlus-0.2.3.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
@@ -44,6 +44,13 @@ minutes into the ending, when the names begin to roll.
 | --- | --- | --- |
 | Early Dark World | On | On: the portals to the Dark World work once Zelda is rescued. Off: they work once Agahnim is beaten |
 | Go back to the finished adventure | Off | Restores the finished adventure the next time the file is opened |
+
+Test versions have a second page, "New Game + testing". It is not part of the released mod.
+
+| Option | Effect |
+| --- | --- |
+| Begin New Game + number | 1 to 20: this New Game + begins the next time the file is opened, whether Ganon is beaten or not. Numbers above 5 are no harder than 5 |
+| Level of all upgrades | None to +5: replaces the levels found. At once in a New Game +, or together with the number chosen above |
 
 ## Enemies
 
@@ -87,7 +94,7 @@ piece of heart. A page in the item menu lists the levels and their effects.
 | Lamp | Green Lantern: lights all around Link instead of in front of him, in dark rooms, outdoors at night and wherever Open Dungeons shows the lamp in hand. The braziers it lights burn green and stay lit | Larger light |
 | Bombs | Bombchus: move forward, explode on contact with an enemy, or half a second after reaching a wall. Pressing the button again detonates a moving one. 2 times the damage | 1 more time the damage |
 | Hookshot | Grappling Hook: pulls enemies up to 24 pixels in size to Link, and pulls Link to larger or heavier ones. A sword strike follows | 50 % more damage for that strike |
-| Boomerang | Green. Stuns enemies that the original one does not | Longer stun |
+| Boomerang | Green. From the first enemy it hits, it flies on to another one within 144 pixels before it returns. Stuns enemies that the original one does not, and all enemies for longer (5.9 seconds instead of 4.3) | One more enemy per level, longer stun (up to 8.5 seconds) |
 | Fire Rod, Ice Rod | Three shots for the magic of one | 50 % more damage |
 | Hammer | Blacksmith's Hammer: 2 times the damage, on three spaces in front of Link. Bosses are hurt by the hammer itself only | 0.5 times more damage |
 | Bombos, Ether, Quake | 50 % magic cost, 50 % more damage | Lower cost, 50 % more damage |
@@ -109,6 +116,15 @@ piece of heart. A page in the item menu lists the levels and their effects.
   adventure.
 
 ## Changes
+
+### 0.2.3
+
+- Boomerang: from the enemy it hits, it flies on to the nearest other enemy in sight before it returns, one more with each level. In one adventure
+  the castle's boomerang gives the first level and the wishing pond at the waterfall the second.
+- Boomerang: enemies that the original one stuns are stunned for longer too. Only the others were.
+- Boomerang: it no longer turns back at the unseen point that a soldier's gaze sends ahead, and no longer stuns enemies that are hidden in the
+  ground or in water.
+- Test version only: a page in the options begins any New Game + in any file, and sets the level of the upgrades.
 
 ### 0.2.2
 
