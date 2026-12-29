@@ -8,5 +8,5 @@
     "bosses",
     "items"
   ],
-  "changes": "0.2.7: the game no longer freezes after the smiths temper the sword in a New Game +. 0.2.6: a New Game + begun with the test page gives Link all items, equipment and hearts of a complete first adventure."
+  "changes": "0.2.8: Link with more than 20 hearts stands up again after a fairy revives him, a boss's health bar and time limit go on after it, and bottles that are full when their upgrade comes hold two uses. 0.2.7: the game no longer freezes after the smiths temper the sword in a New Game +."
 }

@@ -105,7 +105,8 @@ internal sealed class BossFights
             _kept = null;
             PutBack(kept);
         }
-        if (IsOn && Game.World.Module is not (GameModule.Dungeon or GameModule.Interface)) End();    // (Agahnim's and Ganon's end in a scene)
+        // Agahnim's and Ganon's end in a scene. Link's death ends none yet: a fairy may bring him back to it.
+        if (IsOn && Game.World.Module is not (GameModule.Dungeon or GameModule.Interface or GameModule.GameOver)) End();
         if (!_adventure.IsPlus || !Game.World.IsPlaying) return;
         bool any = false;
         foreach (var boss in Game.Actors.Bosses)
@@ -203,7 +204,7 @@ internal sealed class BossFights
     /// <summary>At the foot of the picture: the boss's name, its health, and the time before it enrages.</summary>
     public void Draw(UiPainter p)
     {
-        if (!IsOn || !_adventure.IsPlus) return;
+        if (!IsOn || !_adventure.IsPlus || Game.World.Module == GameModule.GameOver) return;
         var view = p.GameView;
         float s = view.Width / 640f;    // (as wide on any screen)
         int width = (int)(360 * s), height = (int)(12 * s), left = view.Center.X - width / 2, top = view.Bottom - (int)(30 * s);

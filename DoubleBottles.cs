@@ -16,10 +16,20 @@ internal sealed class DoubleBottles(Treasury treasury, ModFileData file, ModImag
 
     private bool IsEquippedDoubled => treasury[Treasure.Bottles] > 0 && Game.Items.EquippedBottle is { } bottle && _doubled.Contains(bottle.Number - 1);
 
+    /// <summary>Another file or adventure, or the level is another: when it comes, what the bottles hold already is enough for two as well.</summary>
     public void Read()
     {
-        _doubled = file.Get(Kept, new HashSet<int>());
         for (int i = 0; i < Bottles; i++) _held[i] = Game.Items.Bottles[i].Content;
+        if (treasury[Treasure.Bottles] == 0)
+        {
+            file.Remove(Kept);
+            _doubled = new();
+            return;
+        }
+        _doubled = file.Get<HashSet<int>>(Kept, null);
+        if (_doubled != null) return;
+        _doubled = Enumerable.Range(0, Bottles).Where(i => IsFull(_held[i])).ToHashSet();
+        file.Set(Kept, _doubled);
     }
 
     private static bool IsFull(BottleContent content) => content is >= BottleContent.RedPotion and <= BottleContent.GoodBee;

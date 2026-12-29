@@ -3,13 +3,13 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.2.7 (test version)
+- Version: 0.2.8 (test version)
 - Requires: Triforge 1.0.7 or newer (modding API 14.19)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.2.7.tfmod`](download/NewGamePlus-0.2.7.tfmod).
+1. Download [`NewGamePlus-0.2.8.tfmod`](download/NewGamePlus-0.2.8.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
@@ -116,7 +116,7 @@ piece of heart. A page in the item menu lists the levels and their effects.
 | Cane of Byrna, Magic Cape | 50 % magic cost | Lower cost |
 | Cane of Somaria | The block bursts into eight projectiles instead of four, 50 % magic cost | Lower cost |
 | Magic Mirror | Also takes Link from the Light World to the Dark World | |
-| Bottles | One filling is enough for two uses. A small 2 on the item box marks a bottle with both left | |
+| Bottles | One filling is enough for two uses, also in the bottles that are full when the upgrade comes. A small 2 on the item box marks a bottle with both left | |
 | Sword | 20 % more damage | 20 % more damage. From level 4, the beam works at any health |
 | Bow | 50 % more damage | 50 % more damage |
 | Shield | Stopped projectiles fly back at the shooter, 12 damage. Bosses are not hurt by them | 12 more damage |
@@ -131,6 +131,15 @@ piece of heart. A page in the item menu lists the levels and their effects.
   adventure.
 
 ## Changes
+
+### 0.2.8
+
+- Fairies: a Link with more than 20 hearts whom a fairy revives stands on his feet again. He stayed in the air and could not be controlled until
+  something hit him. Triforge ends the revival when it counts seven hearts, and its count for Link with more than 20 hearts is a different number.
+- Bosses: health bar and time limit go on after a fairy has revived Link. The bar was full again and the time began anew, although the boss had
+  kept the damage it had taken. Rage goes on too.
+- Bottles: bottles that are full when the upgrade comes hold two uses. They held one until they were filled again. Files that have the upgrade
+  and have never filled a bottle since get the second use when they are opened.
 
 ### 0.2.7
 
