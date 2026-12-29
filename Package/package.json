@@ -8,5 +8,5 @@
     "bosses",
     "items"
   ],
-  "changes": "0.2.8: Link with more than 20 hearts stands up again after a fairy revives him, a boss's health bar and time limit go on after it, and bottles that are full when their upgrade comes hold two uses. 0.2.7: the game no longer freezes after the smiths temper the sword in a New Game +."
+  "changes": "0.2.9: bombchus that stop beside Link burn as long as a bomb and can be lifted and thrown, stop on cracked floor, and no longer get stuck on blocks beside their way. 0.2.8: Link with more than 20 hearts stands up again after a fairy revives him, a boss's health bar and time limit go on after it, and bottles that are full when their upgrade comes hold two uses. 0.2.7: the game no longer freezes after the smiths temper the sword in a New Game +."
 }

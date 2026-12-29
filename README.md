@@ -3,13 +3,13 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.2.8 (test version)
+- Version: 0.2.9 (test version)
 - Requires: Triforge 1.0.7 or newer (modding API 14.19)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.2.8.tfmod`](download/NewGamePlus-0.2.8.tfmod).
+1. Download [`NewGamePlus-0.2.9.tfmod`](download/NewGamePlus-0.2.9.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
@@ -107,7 +107,7 @@ piece of heart. A page in the item menu lists the levels and their effects.
 | Item | Level 1 | Further levels |
 | --- | --- | --- |
 | Lamp | Green Lantern: lights all around Link instead of in front of him, in dark rooms, outdoors at night and wherever Open Dungeons shows the lamp in hand. The braziers it lights burn green and stay lit | Larger light |
-| Bombs | Bombchus: move forward, explode on contact with an enemy, or half a second after reaching a wall. Pressing the button again detonates a moving one. 2 times the damage | 1 more time the damage |
+| Bombs | Bombchus: move forward and explode on contact with an enemy, or half a second after reaching a wall or a cracked floor. Pressing the button again detonates a moving one. One that stops beside Link burns as long as a bomb (2.7 seconds) and can be lifted and thrown. 2 times the damage | 1 more time the damage |
 | Hookshot | Grappling Hook: pulls enemies up to 24 pixels in size to Link, and pulls Link to larger or heavier ones. A sword strike follows | 50 % more damage for that strike |
 | Boomerang | Green. From the first enemy it hits, it flies on to another one within 144 pixels before it returns. Stuns enemies that the original one does not, and all enemies for longer (5.9 seconds instead of 4.3) | One more enemy per level, longer stun (up to 8.5 seconds) |
 | Fire Rod, Ice Rod | Three shots for the magic of one | 50 % more damage |
@@ -131,6 +131,16 @@ piece of heart. A page in the item menu lists the levels and their effects.
   adventure.
 
 ## Changes
+
+### 0.2.9
+
+- Bombchus: one that stops within 40 pixels of Link, at a wall, rail or ledge, burns as long as a bomb and can be lifted and thrown over it. It
+  went off after half a second, too soon to be thrown. The cracked floor behind the low wall in Thieves' Town could not be opened with a New
+  Game +'s bombs.
+- Bombchus: lifting one sets its time to that of a new bomb.
+- Bombchus: they stop on cracked floor and go off there. They ran on, and had to be detonated at the right moment.
+- Bombchus: sent left or right, they run wherever Link can walk in his row. They stopped at blocks and walls that stood a step below him.
+- Bombchus: sent down, they stop closer to the wall below. Some cracked walls stayed shut, depending on the distance.
 
 ### 0.2.8
 
