@@ -82,8 +82,8 @@ internal sealed class Crypt
         _bridgeEast = Add(new Plate(this, new Area(32, 70, 2, 2)));
         _millPlate = Add(new Plate(this, new Area(112, 61, 1, 1)));
         _slabsPlate = Add(new Plate(this, new Area(21, 80, 2, 2)));
-        Add(new Post(this, 26, 63, () => _bridgeWest.IsDown));
-        Add(new Post(this, 34, 68, () => _bridgeEast.IsDown));
+        Add(new Post(this, 26, 63, () => _bridgeWest.IsDown || Has("SwordCoffin")));
+        Add(new Post(this, 34, 68, () => _bridgeEast.IsDown || Has("SwordCoffin")));
         Add(new Post(this, 107, 72, () => true));
         Add(new Post(this, 100, 74, () => true));
         Belt = Add(new Belt(this));
@@ -303,8 +303,10 @@ internal sealed class Crypt
         bool isIn = _adventure.IsPlus && Game.World.Module is GameModule.Dungeon or GameModule.Interface && CryptPlan.IsPart(Game.World.LoadedRoom) && Game.World.BigRoom != null;
         if (!isIn)
         {
-            if (_here == _grave && !Game.World.IsIndoors) Leave();
-            if (Game.World.Module is not (GameModule.Dungeon or GameModule.Interface)) _isIn = false;
+            if (Game.World.Module is GameModule.Dungeon or GameModule.Interface && Game.World.IsIndoors) return;
+            if (Game.World.Module == GameModule.GameOver) return;    // a fairy may yet help him: the fight goes on
+            if (_here != null) Leave();
+            _isIn = false;
             return;
         }
         if (!_isIn)
