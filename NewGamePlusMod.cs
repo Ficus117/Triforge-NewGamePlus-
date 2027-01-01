@@ -51,6 +51,7 @@ public sealed class NewGamePlusMod : Mod
         var bottles = new DoubleBottles(treasury, context.FileData, context.LoadImage("Content/two.png"));
         var crossroads = new Crossroads(adventure, gates, context.FileData, context.Settings);
         var testing = new Testing(adventure, treasury, modifiers, context.FileData, context.Settings);    // (to be taken out before the release: Testing)
+        var trialHeart = context.RegisterSprite(new TrialHeart());    // (for the trials: each is made with it)
         Letters.Add();
         gates.SetRules();
         treasury.Changed += bottles.Read;
@@ -87,6 +88,7 @@ public sealed class NewGamePlusMod : Mod
         });
         context.AddMenu("New Game +", crossroads.Page);
         context.AddMenu("New Game + testing", testing.Page);
+        context.AddMenu("New Game + testing: trials", testing.TrialsPage);
         Game.Items.Inventory.AddPage(new TreasurePage(adventure, treasury));
         var fileSelect = new FileSelect(context.FileData);
         Game.Events.World.RoomEntered.Subscribe(_ => bosses.End());

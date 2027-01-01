@@ -77,6 +77,11 @@ internal sealed class Testing(Adventure adventure, Treasury treasury, Modifiers 
             "For the enemies that appear from now on, in any New Game +, until the game is closed. Every enemy: each one has a modifier. Or all have the one chosen.",
             i => i == 0 ? "As in the adventure" : i == 1 ? "Every enemy" : modifiers.All[i - 2].Name, () => IsPlaying);
 
+    /// <summary>A button for each of the trials: Link gets its pendant and stands in its first room.</summary>
+    public ModMenu TrialsPage() => Trial.All.Aggregate(new ModMenu("New Game + trials", "Only in test versions of the mod. In a New Game +, outdoors."),
+        (page, trial) => page.Button(trial.Dungeon.Name, () => { DungeonPrize.Pendant((int)trial.Pendant).Give(); trial.Enter(); },
+            "Gives its pendant and goes to its first room.", () => IsPlaying && adventure.IsPlus && !Game.World.IsIndoors));
+
     private string NameOf(int choice) => choice switch { 0 => null, 1 => Modifiers.AnyForTests, _ => modifiers.All[choice - 2].Id };
 
     private int ModifierNow => Enumerable.Range(0, modifiers.All.Count + 2).First(i => NameOf(i) == modifiers.OnlyForTests);

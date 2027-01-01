@@ -8,7 +8,7 @@ internal sealed class Might
 {
     private const int BeamAlways = 4;           // the sword's level from which its beam flies whatever Link's hearts
     private const int GameMagic = 128, MagicPerLevel = GameMagic / 16;
-    private const int MostHearts = 40;
+    public const int MostHearts = 40;
     private const float GameSwimming = 15 / 16f;
 
     // The magic the game's items take with the full meter, by its rows (ItemFunctions.MagicCosts).

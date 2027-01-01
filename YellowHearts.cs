@@ -34,7 +34,7 @@ internal sealed class YellowHearts(Adventure adventure)
     public void Forget() => _tint.TakeOff();
 
     // The game's reds as yellows, the light ones lighter; its white and its black stay.
-    private static uint Yellow(uint color)
+    public static uint Yellow(uint color)
     {
         int r = Recolor.Red(color), g = Recolor.Green(color), b = Recolor.Blue(color);
         return r > g + 24 && r > b + 24 ? Recolor.Rgb(Math.Min(255, r + 24), Math.Max(g, r * 21 / 25), b / 2) : color;

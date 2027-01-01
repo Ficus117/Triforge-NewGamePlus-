@@ -67,6 +67,19 @@ internal sealed class Adventure(ModFileData file)
     /// <summary>A finished adventure is kept, to go back to it.</summary>
     public bool HasLast => file.Has("Finished");
 
+    private const string Deeds = "TrialDeeds";
+
+    /// <summary>
+    /// Something done for good in one of the trials: the boss beaten, a bell rung. Kept with the game file, and gone with the next
+    /// adventure. What Triforge keeps by itself needs no deed: chests, keys, the doors of the game's kind.
+    /// </summary>
+    public bool HasDone(string deed) => file.Get(Deeds, Array.Empty<string>()).Contains(deed);
+
+    public void Do(string deed)
+    {
+        if (!HasDone(deed)) file.Set(Deeds, file.Get(Deeds, Array.Empty<string>()).Append(deed).ToArray());
+    }
+
     /// <summary>"New Game +", "New Game +2"...; null in the first adventure.</summary>
     public string Name => NameOf(Plus);
 
@@ -147,6 +160,7 @@ internal sealed class Adventure(ModFileData file)
         file.Set("Plus", plus);
         file.Remove("Found");
         file.Remove("Torches");
+        file.Remove(Deeds);
         for (int i = 0; i < Checksum; i++)
             if (!s_kept.Any(k => i >= k.First && i <= k.Last))
                 Game.File[i] = 0;
@@ -180,6 +194,7 @@ internal sealed class Adventure(ModFileData file)
         file.Set("FinishedRooms", AddedRooms.Keep());
         file.Set("FinishedHealth", Game.Link.MaxHealth);
         file.Set("FinishedPlus", Plus);
+        file.Set("Finished" + Deeds, file.Get(Deeds, Array.Empty<string>()));
         file.Set("FinishedLevels", new Dictionary<string, int>(file.Get("Levels", new Dictionary<string, int>())));
     }
 
@@ -192,7 +207,8 @@ internal sealed class Adventure(ModFileData file)
         int health = file.Get("FinishedHealth", 0);
         file.Set("Plus", file.Get("FinishedPlus", 0));
         file.Set("Levels", file.Get("FinishedLevels", new Dictionary<string, int>()));
-        foreach (string key in new[] { "Finished", "FinishedRooms", "FinishedHealth", "FinishedPlus", "FinishedLevels", "Found", "Torches" }) file.Remove(key);
+        file.Set(Deeds, file.Get("Finished" + Deeds, Array.Empty<string>()));
+        foreach (string key in new[] { "Finished" + Deeds, "Finished", "FinishedRooms", "FinishedHealth", "FinishedPlus", "FinishedLevels", "Found", "Torches" }) file.Remove(key);
         Read();
         Counters.TakeFromFile(health);
     }
