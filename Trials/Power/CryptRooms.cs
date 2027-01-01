@@ -7,7 +7,6 @@ internal static class CryptRooms
 {
     private const RoomId Look = (RoomId)0x57;    // a room of the Skull Woods
     private const int Part = 64;                 // (tiles of 8 pixels)
-    private const AreaId Cemetery = (AreaId)0x54;
 
     // The game draws the way out in the lowest wall of the middle part: the door, and the edge where Link leaves.
     private static readonly Area s_way = new(2 * 79 - 1, 187, 6, 5);
@@ -36,7 +35,7 @@ internal static class CryptRooms
         }
         Game.World.Rooms.SetBigRoom(CryptPlan.First, CryptPlan.Across, CryptPlan.Down);
         var first = Game.World.Rooms[CryptPlan.Part(2, 2)];
-        trial.SetEntrance(first, 15, 26, MusicTrack.DarkWorldDungeon, Cemetery, 25, 15);
+        trial.SetEntrance(first, 15, 26, MusicTrack.DarkWorldDungeon, Tomb.Place, Tomb.X, Tomb.Y + 2);
         for (int i = 0; i < CryptPlan.Across * CryptPlan.Down; i++) Game.World.Rooms[CryptPlan.Part(i % CryptPlan.Across, i / CryptPlan.Across)].Exit = first.Exit;
         for (int i = 0; i < CryptPlan.Across * CryptPlan.Down; i++)
             Game.World.Tiles.RecolorInRoom(CryptPlan.Part(i % CryptPlan.Across, i / CryptPlan.Across), 0, 0, 8 * Part, 8 * Part, Cold);

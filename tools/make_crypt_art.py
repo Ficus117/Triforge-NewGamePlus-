@@ -316,7 +316,24 @@ def hole():
     return c
 
 
+def grave(k):
+    """0: the stone over the crypt's stair, with the hollow for the pendant; 1: the same with the pendant's light in it; 2: the stair."""
+    c = Cell(32, 32)
+    if k == 2:
+        c.box(0, 12, 32, 20, LINE); c.box(2, 14, 28, 18, DARK)
+        for i, y in enumerate((16, 20, 24, 28)): c.box(4 - i, y, 24 + 2 * i, 2, [STONE[2], STONE[2], STONE[1], STONE[0]][i]); c.box(4 - i, y + 2, 24 + 2 * i, 1, LINE)
+        c.box(0, 12, 2, 20, STONE[1]); c.box(30, 12, 2, 20, STONE[2]); c.box(0, 11, 32, 2, STONE[1])
+        return c
+    c.oval(3, 1, 26, 22, STONE[1]); c.box(3, 12, 26, 15, STONE[1]); c.oval(5, 2, 20, 12, STONE[0]); c.oval(6, 4, 20, 14, STONE[1])
+    c.box(3, 12, 2, 15, STONE[0]); c.box(27, 12, 2, 15, STONE[2]); c.box(1, 26, 30, 5, STONE[2]); c.box(1, 26, 30, 2, STONE[0])
+    glow = [LINE, (56, 120, 248, 255)][k]
+    c.poly((16, 7), (21, 12), (16, 18), (11, 12), c=glow); c.poly((16, 9), (19, 12), (16, 16), (13, 12), c=DARK if k == 0 else (184, 224, 255, 255))
+    c.box(9, 21, 14, 1, STONE[2]); c.box(11, 23, 10, 1, STONE[2])
+    return c.outlined()
+
+
 def main():
+    sheet("grave", [grave(i) for i in range(3)], 3)
     sheet("skeletons", [skeleton(b, way, step) for b in (PALE, RED, BLUE) for way in range(3) for step in range(3)], 9)
     sheet("bow", [bow(0), bow(1)], 2)
     sheet("heap", [heap(24, 18, PALE), heap(24, 18, RED)], 2)

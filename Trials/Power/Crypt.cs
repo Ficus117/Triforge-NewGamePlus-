@@ -27,6 +27,7 @@ internal sealed class Crypt
     private readonly Wheel _wheel;
     private readonly KeyDrop _keyDrop;
     private readonly CryptDark _dark;
+    private readonly Tomb _tomb;
     private readonly List<Fixture> _fixtures = [];
     private readonly List<Gate> _gates = [];
     private readonly List<Coffin> _coffins = [];
@@ -52,6 +53,7 @@ internal sealed class Crypt
         _wheel = context.RegisterSprite(new Wheel(Pictures.Wheel));
         _keyDrop = context.RegisterSprite(new KeyDrop(this, Pictures.Keys));
         _dark = new CryptDark(treasury, context.LoadImage("Content/light.png"), context.LoadImage("Content/dark.png"));
+        _tomb = new Tomb(_trial, adventure, Pictures.Grave);
         CryptRooms.Make(_trial, context);
 
         _stairGate = Add(new Gate(this, StairDone, CryptPlan.StairWay with { Y = 79, Height = 1 }, Pictures.Gate));
@@ -267,10 +269,12 @@ internal sealed class Crypt
         _isIn = false;
         _here = null;
         _comingBack.Clear();
+        _tomb.Forget();
     }
 
     public void Update()
     {
+        _tomb.Update();
         bool isIn = _adventure.IsPlus && Game.World.Module is GameModule.Dungeon or GameModule.Interface && CryptPlan.IsPart(Game.World.LoadedRoom) && Game.World.BigRoom != null;
         if (!isIn)
         {

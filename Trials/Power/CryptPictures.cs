@@ -24,6 +24,8 @@ internal sealed class CryptPictures(ModContext context)
     public ModImage Wheel { get; } = Of(context, "wheel", 24, 24);
     public ModImage Keys { get; } = Of(context, "keys", 16, 16);
 
+    public ModImage Grave { get; } = Of(context, "grave", 32, 32);
+
     public ModImage Captain(Rank rank) => Of(_context, $"captain-{rank.ToString().ToLowerInvariant()}", 48, 48);
 
     private static ModImage Of(ModContext context, string name, int width, int height) => context.LoadImage($"Content/power/{name}.png", width, height);
