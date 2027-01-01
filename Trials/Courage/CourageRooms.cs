@@ -77,9 +77,9 @@ internal static class CourageRooms
         reef.Add(new SkyFoes((SpriteId.BlueArcher, 9, 6), (SpriteId.BlueArcher, 20, 6), (SpriteId.BlueArcher, 12, 24), (SpriteId.RedJavelinSoldier, 22, 16)));
 
         // the leap in the fog
-        leap.Add(new Tablet(13, 19, "East, then north. The bell waits where the sun goes down."));
-        leap.Add(new Weathervane(17, 19));
-        leap.Add(new Updraft(15, 20));
+        leap.Add(new Tablet(16, 18, "East, then north. The bell waits where the sun goes down."));
+        leap.Add(new Weathervane(13, 20));
+        leap.Add(new Updraft(17, 20));
         leap.Add(new Weathervane(28, 18));
         leap.Add(new Updraft(26, 19));
         leap.Add(new Weathervane(28, 8));

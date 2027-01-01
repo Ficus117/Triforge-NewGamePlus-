@@ -3,13 +3,13 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.3.4 (test version)
+- Version: 0.3.5 (test version)
 - Requires: Triforge 1.14.0 or newer (modding API 14.45)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.3.4.tfmod`](download/NewGamePlus-0.3.4.tfmod).
+1. Download [`NewGamePlus-0.3.5.tfmod`](download/NewGamePlus-0.3.5.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
@@ -123,6 +123,34 @@ Sword, spear and knife soldiers act as a squad.
 - An enraged boss moves at 150 % speed and deals 200 % damage. This increases twice more, 30 seconds apart. Blind keeps the original
   speed and shoots more often instead.
 
+## Trial of Courage
+
+An optional dungeon. Ganon can be fought without it.
+
+- Entrance: the Wind Stone on the west side of Death Mountain's summit, near the Tower of Hera. With the Pendant of Courage, pressing A at the stone
+  lifts Link into the sky.
+- 14 rooms on islands and clouds. Required items: a bow or another weapon that reaches far, the Lamp or another source of fire, bombs.
+- Wind blows through each room in one direction. It pushes Link, arrows, bombs and light enemies. Boulders and crates stop it.
+- A weathervane turns the wind: a strike on its right arm a quarter turn to the right, on its left arm a quarter turn to the left. Arrows,
+  the Boomerang, the Hookshot and the rods turn it too.
+- Updrafts lift Link. In the air he glides with the wind and can steer.
+- Crate yards: each turn of the wind slides all crates until something stops them. A crate that falls off the island sets the yard back to its
+  start. Three yards open the way to a bridge, a small key and a bell.
+- A fall costs no health outside the boss's room. It leads to the clouds below, where an updraft returns Link to the court once the
+  enemies are beaten. A fall from the first island leads back to Death Mountain.
+- Two bells, one in the east and one in the west, lower the wall of wind in the court. Two small keys, the Big Key, the map and the compass.
+- Big chest: the Gale Feather, an item for Y. Link leaps about 60 pixels, about 95 with a strong wind behind him and about 25 against it. It works everywhere.
+- Boss: Galemaw, a storm serpent. The fight has three parts, one for each third of its health.
+  1. It breathes out and blows Link away with balls of lightning, then breathes in. A bomb that it swallows leaves it open to strikes for 4 seconds.
+  2. Its body lies across the island. The crest on its head is on the far side, and only a leap with the Gale Feather leads over the body.
+     The near half of the island is struck by lightning 2.5 seconds after the body comes to rest.
+  3. It circles the island. Link leaps onto its back, which is three tiles wide, and walks to the crest. Before each bolt, the half of the back that it runs along
+     glows for 1 second. After 5 seconds Galemaw throws Link back to the island.
+- A fall in the boss's room costs two hearts, whatever mail Link wears, and sets him back on the island. The fight goes on.
+- The boss takes 64 points of damage, at most 8 at a time, and a fifth more in each further New Game +. Time limit 3 minutes, 10 seconds less for
+  each further New Game +. After it the boss is 20 % faster, and deals 50 % more damage. This increases twice more, 30 seconds apart.
+- Prize: a yellow heart container. A boss fight broken off by a game over starts again.
+
 ## Trial of Power
 
 An optional dungeon. Ganon can be fought without it.
@@ -218,6 +246,12 @@ A page in the item menu lists the levels and their effects.
 | Magic Powder, Shovel, Flute, Bug-Catching Net, Book of Mudora | 5 together | Magic capacity raised by a sixteenth | The same |
 
 ## Changes
+
+### 0.3.5
+
+- New optional dungeon: Trial of Courage, in the sky over Death Mountain. See "Trial of Courage".
+- New item: Gale Feather, from the trial's big chest.
+- Test version only: the page "New Game + testing: trials" leads to all three trials.
 
 ### 0.3.4
 
