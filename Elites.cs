@@ -48,7 +48,7 @@ internal sealed class Elites
     /// <summary>One appeared: the game sets it up in its next frame.</summary>
     public void Appeared(SpriteArgs e)
     {
-        if (_adventure.IsPlus && e.Sprite.Kind == ActorKind.Enemy) _new.Add(e.Sprite);
+        if (_adventure.IsPlus && e.Sprite.Kind == ActorKind.Enemy && e.Sprite.ModType is not Power.Bones) _new.Add(e.Sprite);
     }
 
     /// <summary>Each frame: their colors, and health for those the game has set up. The weakest take two strikes of the Golden Sword, a soldier three.</summary>
@@ -61,7 +61,7 @@ internal sealed class Elites
         _modifiers.Update();
         foreach (var enemy in Game.Actors.Enemies)
         {
-            if (enemy.Kind != ActorKind.Enemy || IsCannonball(enemy)) continue;    // (not a boss)
+            if (enemy.Kind != ActorKind.Enemy || IsCannonball(enemy) || enemy.ModType is Power.Bones) continue;    // (not a boss)
             if (enemy.GameType != SpriteId.ArmosStatue) _tint.PutOn(enemy, 1 + _modifiers.ColorOf(enemy));    // (those pass for statues)
             if (_newcomers.IsNew(enemy) && !_new.Contains(enemy)) _new.Add(enemy);
         }

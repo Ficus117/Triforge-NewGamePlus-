@@ -1,0 +1,353 @@
+using Triforge.Api;
+
+namespace NewGamePlus.Power;
+
+/// <summary>A thing of the crypt that stays at its place: a gate, a switch in the floor, a coffin.</summary>
+internal abstract class Fixture(Area area)
+{
+    protected const int Tile = CryptPlan.Tile;
+
+    public Area Area { get; } = area;
+    public int Left => CryptPlan.Left + Area.X * Tile;
+    public int Top => CryptPlan.Top + Area.Y * Tile;
+
+    /// <summary>Nothing walks or flies through it now.</summary>
+    public virtual bool IsSolid => false;
+
+    /// <summary>Link has come into the crypt, or a saved state was loaded.</summary>
+    public virtual void Begin() => Settle();
+    public virtual void Update() { }
+    public virtual void Draw() { }
+
+    protected bool IsOnScreen => Game.World.IsOnScreen(Left - 2 * Tile, Top - 4 * Tile, (Area.Width + 4) * Tile, (Area.Height + 6) * Tile);
+
+    /// <summary>What its floor does to Link, as it is now.</summary>
+    protected virtual void Settle() { }
+
+    protected void Behave(Area area, TileBehavior behavior)
+    {
+        if (Game.World.BigRoom is not { } big) return;
+        for (int y = 2 * area.Y; y < 2 * area.Bottom; y++)
+        for (int x = 2 * area.X; x < 2 * area.Right; x++)
+            big[CryptPlan.Part(x / 64, y / 64)]?.SetTileBehavior(x % 64, y % 64, behavior);
+    }
+
+    /// <summary>The middle of a sprite's body is over it.</summary>
+    public bool IsUnder(Sprite s) => Area.Contains((s.X + 8 - CryptPlan.Left) / (double)Tile, (s.Y + 10 - CryptPlan.Top) / (double)Tile);
+
+    protected bool IsUnderLink => Area.Contains((Game.Link.X + 8 - CryptPlan.Left) / (double)Tile, (Game.Link.Y + 18 - CryptPlan.Top) / (double)Tile);
+
+    protected static readonly PictureStyle Flat = new() { FootY = -2000 };
+}
+
+/// <summary>A portcullis of ribs in a way. Once it stays open, it does so for the rest of the adventure.</summary>
+internal sealed class Gate(Crypt crypt, string id, Area area, ModImage picture, GateLock takes = GateLock.None) : Fixture(area)
+{
+    private const int Frames = 4, FrameTime = 4, Shut = (Frames - 1) * FrameTime;
+
+    private int _shift = Shut;    // (0: open)
+    private bool _isOpen;
+
+    public GateLock Takes => takes;
+    public string Id => id;
+    public bool IsOpen => _isOpen;
+    public override bool IsSolid => !_isOpen;
+
+    public override void Begin()
+    {
+        _isOpen = crypt.Has(id);
+        _shift = _isOpen ? 0 : Shut;
+        base.Begin();
+    }
+
+    protected override void Settle() => Behave(Area, _isOpen ? TileBehavior.Floor : TileBehavior.Solid);
+
+    /// <summary>Opens or shuts it, if it does not stay open.</summary>
+    public void Set(bool open)
+    {
+        if (open == _isOpen || !open && (crypt.Has(id) || IsUnderLink)) return;
+        _isOpen = open;
+        Settle();
+        Game.Sound.PlayEffect(open ? SoundEffect.DoorOpen : SoundEffect.DoorShut);
+    }
+
+    /// <summary>Open from now on.</summary>
+    public void OpenForGood()
+    {
+        if (crypt.Has(id)) return;
+        crypt.Keep(id);
+        Set(true);
+    }
+
+    public override void Update()
+    {
+        _shift = Math.Clamp(_shift + (_isOpen ? -1 : 1), 0, Shut);
+        if (takes == GateLock.None || _isOpen || !IsPushed) return;
+        if (takes == GateLock.Small)
+        {
+            if (crypt.Dungeon.Keys <= 0) return;
+            crypt.Dungeon.Keys--;
+        }
+        else if (!crypt.Dungeon.HasBigKey) return;
+        Game.Sound.PlayEffect(SoundEffect.KeyClink);
+        OpenForGood();
+    }
+
+    // Link walks against it.
+    private bool IsPushed
+    {
+        get
+        {
+            if (!Game.World.IsPlaying || Game.Link.IsCarrying || !Game.Link.IsWalking) return false;
+            var (dx, dy) = Game.Link.Facing.Step();
+            return Area.Contains((Game.Link.X + 8 + 12 * dx - CryptPlan.Left) / (double)Tile, (Game.Link.Y + 16 + 12 * dy - CryptPlan.Top) / (double)Tile);
+        }
+    }
+
+    public override void Draw()
+    {
+        if (!IsOnScreen || _shift == 0) return;
+        int frame = _shift / FrameTime;
+        bool isAcross = Area.Width >= Area.Height;
+        // over the way: a row of posts, drawn once for each of its two tiles
+        for (int i = 0; i < 2; i++)
+        {
+            int x = Left + (isAcross ? i * Tile : (Area.Width - 1) * Tile / 2), y = Top + (isAcross ? (Area.Height - 1) * Tile / 2 : i * Tile);
+            Game.Graphics.DrawWorldStanding(picture, frame, x, y - 8, y + 14);
+        }
+        if (takes == GateLock.None) return;
+        int middleX = Left + Area.Width * Tile / 2 - 8, middleY = Top + Area.Height * Tile / 2 - 10;
+        if (frame == Frames - 1) Game.Graphics.DrawWorldStanding(crypt.Pictures.Locks, takes == GateLock.Small ? 0 : 1, middleX, middleY, Top + Area.Height * Tile + 1);
+    }
+}
+
+internal enum GateLock { None, Small, Big }
+
+/// <summary>A switch in the floor: Link's weight holds it down, or a heap of bones. Nothing else is heavy enough.</summary>
+internal sealed class Plate(Crypt crypt, Area area) : Fixture(area)
+{
+    public bool IsDown { get; private set; }
+
+    public override void Update()
+    {
+        bool isDown = IsUnderLink && Game.Link.Z <= 0 || Bones.All.Any(s => Bones.Lies(s) && IsUnder(s));
+        if (isDown && !IsDown) Game.Sound.PlayEffect(SoundEffect.Switch);
+        IsDown = isDown;
+    }
+
+    public override void Draw()
+    {
+        if (!IsOnScreen) return;
+        int size = crypt.Pictures.Plate.FrameWidth;
+        Game.Graphics.DrawWorld(crypt.Pictures.Plate, IsDown ? 1 : 0, Left + (Area.Width * Tile - size) / 2.0, Top + (Area.Height * Tile - size) / 2.0, Flat);
+    }
+}
+
+/// <summary>A stone coffin. Bones thrown into it stay there, and its lid shuts over them.</summary>
+internal class Coffin(Crypt crypt, string id, int x, int y, Rank? owner) : Fixture(new Area(x, y, 2, 2))
+{
+    private const int LidTime = 24;
+    private int _lid;
+
+    public string Id => id;
+    public Rank? Owner => owner;
+    public virtual bool IsShut => crypt.Has(id);
+    public override bool IsSolid => true;
+
+    public override void Begin()
+    {
+        _lid = IsShut ? LidTime : 0;
+        base.Begin();
+    }
+
+    protected override void Settle() => Behave(Area, TileBehavior.Solid);
+
+    /// <summary>It takes these bones: its owner's, or anybody's when it is nobody's.</summary>
+    public virtual bool Takes(Sprite s) => !IsShut && (owner == null ? s.ModType is Skeleton : s.ModType is Captain captain && captain.Rank == owner);
+
+    public bool IsReached(Sprite s) => new Box(Left - 6, Top - 6, 2 * Tile + 12, 2 * Tile + 12).Overlaps(new Box(s.X + 2, s.Y + 2, 12, 12));
+
+    public virtual void Shut()
+    {
+        crypt.Keep(id);
+        Game.Sound.PlayEffect(SoundEffect.HeavyPush);
+    }
+
+    public override void Update()
+    {
+        if (!IsShut || _lid >= LidTime || ++_lid < LidTime) return;
+        Game.Sound.PlayEffect(SoundEffect.Crash);
+        Game.Effects.Tremor();
+        crypt.Laid(this);
+    }
+
+    public override void Draw()
+    {
+        if (!IsOnScreen) return;
+        int frame = _lid == 0 ? 0 : _lid < LidTime ? 1 : 2, mark = owner is { } rank ? 1 + (int)rank : 0;
+        Game.Graphics.DrawWorldStanding(crypt.Pictures.Coffin, 3 * mark + frame, Left, Top - 8, Top + 30);
+    }
+}
+
+/// <summary>A post of bone that the Hookshot holds on to. Behind a grate it does not, until the grate opens.</summary>
+internal sealed class Post(Crypt crypt, int x, int y, Func<bool> isFree) : Fixture(new Area(x, y, 1, 1))
+{
+    // what the game's blocks do: solid, and something for the Hookshot to hold
+    private const TileBehavior Hold = (TileBehavior)0x27;
+    private bool _isFree;
+
+    public override bool IsSolid => true;
+
+    public override void Begin()
+    {
+        _isFree = isFree();
+        base.Begin();
+    }
+
+    protected override void Settle() => Behave(Area, _isFree ? Hold : TileBehavior.Solid);
+
+    public override void Update()
+    {
+        if (_isFree == isFree()) return;
+        _isFree = !_isFree;
+        Settle();
+        Game.Sound.PlayEffect(_isFree ? SoundEffect.DoorOpen : SoundEffect.DoorShut);
+    }
+
+    public override void Draw()
+    {
+        if (IsOnScreen) Game.Graphics.DrawWorldStanding(crypt.Pictures.Post, _isFree ? 1 : 0, Left, Top - 8, Top + 14);
+    }
+}
+
+/// <summary>A switch of crystal: every blow turns the belt around.</summary>
+internal sealed class Crystal(Crypt crypt, int x, int y) : Fixture(new Area(x, y, 1, 1))
+{
+    private int _rests;
+
+    public override bool IsSolid => true;
+    protected override void Settle() => Behave(Area, TileBehavior.Solid);
+
+    public override void Update()
+    {
+        if (_rests > 0) _rests--;
+        var body = new Box(Left - 2, Top - 4, Tile + 4, Tile + 6);
+        if (!Game.World.Blows.Any(blow => blow.Area.Overlaps(body))) return;
+        if (_rests == 0)
+        {
+            crypt.Belt.Turn();
+            Game.Sound.PlayEffect(SoundEffect.Switch);
+        }
+        _rests = 20;
+    }
+
+    public override void Draw()
+    {
+        if (IsOnScreen) Game.Graphics.DrawWorldStanding(crypt.Pictures.Crystal, crypt.Belt.IsBack ? 1 : 0, Left, Top - 8, Top + 14);
+    }
+}
+
+/// <summary>The belt of the Bone Mill. It carries what lies on it through the wall, to the switch or back to the hole.</summary>
+internal sealed class Belt(Crypt crypt) : Fixture(CryptPlan.Belt)
+{
+    private const double Speed = 0.8;    // (pixels a frame)
+    private const int Arrow = 8;
+
+    private double _moved;
+    private double _rest;
+
+    /// <summary>It runs to the west.</summary>
+    public bool IsBack { get; private set; }
+
+    public void Turn() => IsBack = !IsBack;
+
+    public override void Begin()
+    {
+        IsBack = false;
+        base.Begin();
+    }
+
+    // low hole: bones only
+    protected override void Settle() => Behave(CryptPlan.BeltHole, TileBehavior.Solid);
+
+    public override void Update()
+    {
+        _moved += IsBack ? -Speed : Speed;
+        _rest += IsBack ? -Speed : Speed;
+        int step = (int)_rest;
+        _rest -= step;
+        if (step == 0) return;
+        foreach (var s in Bones.All)
+        {
+            var st = Bones.Of(s);
+            if (st.Mode != BonesMode.Lies || !IsUnder(s)) continue;
+            s.X += step;
+            crypt.Landed(s, st);
+        }
+        if (IsUnderLink && Game.World.IsPlaying && Game.Link.CanStandAt(Game.Link.X + step, Game.Link.Y)) Game.Link.X += step;
+    }
+
+    public override void Draw()
+    {
+        if (!IsOnScreen) return;
+        int shift = ((int)Math.Floor(_moved) % Tile + Tile) % Tile;
+        for (int i = 0; i < Area.Width; i++)
+            Game.Graphics.DrawWorld(crypt.Pictures.Belt, (IsBack ? Arrow : 0) + shift / 2, Left + i * Tile, Top, Flat);
+        // the wall over its hole
+        Game.Graphics.DrawWorldInFront(crypt.Pictures.BeltHole, 0, CryptPlan.Left + CryptPlan.BeltHole.X * Tile, CryptPlan.Top + CryptPlan.BeltHole.Y * Tile - Tile);
+    }
+}
+
+/// <summary>Old slabs over the pit: they carry Link, or bones, never both. What has fallen grows back after a while.</summary>
+internal sealed class Span(Crypt crypt, Area area) : Fixture(area)
+{
+    private const int Cracks = 22, Gone = 240;
+    private int _clock;    // 0 whole; below Cracks it breaks, from there on it is gone
+
+    public bool IsWhole => _clock < Cracks;
+
+    public override void Begin()
+    {
+        _clock = 0;
+        base.Begin();
+    }
+
+    protected override void Settle() => Behave(Area, IsWhole ? TileBehavior.Floor : TileBehavior.Pit);
+
+    /// <summary>It breaks now.</summary>
+    public void Break()
+    {
+        if (_clock != 0) return;
+        _clock = 1;
+        Game.Sound.PlayEffect(SoundEffect.Break);
+    }
+
+    public override void Update()
+    {
+        if (_clock == 0)
+        {
+            bool isHeavy = Game.Link.IsCarrying || Bones.All.Any(s => !(Bones.Of(s).Mode is BonesMode.Flies or BonesMode.Carried) && IsUnder(s));
+            if (IsUnderLink && isHeavy && Game.Link.Z <= 0) Break();
+            return;
+        }
+        _clock++;
+        if (_clock == Cracks)
+        {
+            Settle();
+            Game.Sound.PlayEffect(SoundEffect.Shatter);
+            foreach (var s in Bones.All.Where(IsUnder).ToList()) crypt.Landed(s, Bones.Of(s));
+        }
+        if (_clock < Gone) return;
+        _clock = 0;
+        Settle();
+    }
+
+    public override void Draw()
+    {
+        if (!IsOnScreen || !IsWhole) return;
+        int shake = _clock / 2 % 2;
+        for (int y = 0; y < Area.Height; y++)
+        for (int x = 0; x < Area.Width; x++)
+            Game.Graphics.DrawWorld(crypt.Pictures.Slab, _clock > 0 ? 2 : (x + y) % 2, Left + x * Tile + shake, Top + y * Tile, Flat);
+    }
+}

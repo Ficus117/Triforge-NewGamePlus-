@@ -3,13 +3,13 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.3.2 (test version)
-- Requires: Triforge 1.0.9 or newer (modding API 14.32)
+- Version: 0.3.4 (test version)
+- Requires: Triforge 1.14.0 or newer (modding API 14.45)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.3.2.tfmod`](download/NewGamePlus-0.3.2.tfmod).
+1. Download [`NewGamePlus-0.3.4.tfmod`](download/NewGamePlus-0.3.4.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
@@ -123,6 +123,52 @@ Sword, spear and knife soldiers act as a squad.
 - An enraged boss moves at 150 % speed and deals 200 % damage. This increases twice more, 30 seconds apart. Blind keeps the original
   speed and shoots more often instead.
 
+## Trial of Power
+
+An optional dungeon. Ganon can be fought without it.
+
+- Entrance: the rock pile in the northeast pen of the Dark World's cemetery. A dash breaks it and shows the king's gravestone. With the Pendant
+  of Power, pushing the stone opens the stair.
+- 13 rooms on one floor, joined without screen changes, so that Link can carry bones from one end to the other.
+- Skeletons: a beaten skeleton lies as a heap of bones for 5 seconds, then rises. Link can lift the heap, carry it and throw it. A heap weighs
+  switches down, rides the belt, bowls other skeletons over, and is laid to rest in an open coffin. A bomb ends it too.
+- Captains of the Sword, the Bow and the Hammer: a captain lies for 10 seconds. He takes 12 strikes the first time, 6 the second time and 3
+  from then on. Each one belongs in his own coffin in the hall. The coffins give two small keys and the Big Key.
+- Hookshot posts at the chasm of the sword captain: each opens while the switch on its side is down, and both stay open once he is at rest.
+- Big chest: King's Grip, a level of the gloves. Link lifts stunned enemies and throws them.
+- Boss: Stalgrath, the Buried King.
+  1. His hands: 6 strikes while one is stuck in the floor, then it is carried into one of two coffins within 8 seconds.
+  2. Blue fire, and skeletons that come to his aid. Two heaps thrown at the skull bring it down for 5 seconds, for at most 4 strikes. Three times.
+  3. The skull alone: 8 strikes, then it is thrown into the open grave within 8 seconds.
+- The boss counts strikes, not damage. Medallions have no effect on him. Time limit 3 minutes, 10 seconds less for each further New Game +.
+  After it he attacks faster, and bones lie for 6 seconds.
+- From New Game +2 on, skeletons rise half a second sooner for each adventure (at least 3 seconds), captains one second (at least 6 seconds).
+- Prize: a yellow heart container. A boss fight broken off by a game over or a loaded saved state starts again; a fairy lets it go on.
+
+## Trial of Wisdom
+
+An optional dungeon. Ganon can be fought without it.
+
+- Entrance: the door between the two levers in the dam of the Light World's swamp. It opens to the Pendant of Wisdom.
+- 11 rooms. Required items: Flippers, Ice Rod, Fire Rod.
+- Three basins hold 5, 3 and 4 units and share 6 units of water. A lever pours one basin into another until the first is empty or the second
+  is full. Ledges, doors and levers in a basin are reached only when its water stands at their height.
+- The Ice Rod on a basin's brazier freezes the surface. The ice stays at its height, and no more water fits in than it covers. The Fire Rod
+  melts it. Gauges show the three levels and the ice in the hall and in each basin.
+- The bell in the hall returns the water to where it was at first. No position of the water is a dead end.
+- Water, ice, opened doors and chests are kept with the game file, and are set back in each new adventure.
+- One small key, the Big Key, the map, the compass and the Tide Pearl, which makes the seal in the hall answer to the water.
+- Enemies: water enemies in full basins, Stalfos on dry ones, none on ice. The drowned guard holds the Big Key and comes in three waves.
+- Boss: Nautyrax, a nautilus in a room of three pools and two levers.
+  1. It shoots ink, which darkens the view for 3 seconds, and spins out of its pool at Link. A lever empties a pool into the one that is dry.
+     In a dry pool Nautyrax lies open to strikes for 5 seconds.
+  2. Below two thirds of its health it leaps into the next pool when Link empties its own, if that one holds water.
+  3. Below one third it pulls the levers itself. The lever glows for 1 second before. The Ice Rod freezes a pool for 10 seconds: its water
+     stays, and Nautyrax cannot enter it.
+- A strike takes at most 8 of its 300 health, and each further New Game + adds 60, up to New Game +5. Time limit 2 minutes 30 seconds. After it the
+  boss is 50 % faster, deals twice the damage and lies open for 3 seconds.
+- Prize: a yellow heart container. A boss fight broken off by a game over starts again.
+
 ## Hearts
 
 - Heart containers and pieces of heart are yellow in New Game +, and raise Link's hearts to at most 40.
@@ -172,6 +218,19 @@ A page in the item menu lists the levels and their effects.
 | Magic Powder, Shovel, Flute, Bug-Catching Net, Book of Mudora | 5 together | Magic capacity raised by a sixteenth | The same |
 
 ## Changes
+
+### 0.3.4
+
+- New optional dungeon: Trial of Wisdom, in the dam of the Light World's swamp. See "Trial of Wisdom".
+- Test version only: the page "New Game + testing: trials" leads to it too.
+
+### 0.3.3
+
+- New optional dungeon: Trial of Power, in the Dark World's cemetery. See "Trial of Power".
+- New upgrade: King's Grip, from the trial's big chest.
+- Requires Triforge 1.14.0 or newer, for the modding API's tiles in joined rooms, graves and camera. Older versions of Triforge do not load
+  the mod.
+- Test version only: the page "New Game + testing: trials" gives the pendant and goes to the trial's first room.
 
 ### 0.3.2
 

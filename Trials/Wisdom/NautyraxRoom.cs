@@ -469,7 +469,7 @@ internal sealed class NautyraxRoom : PlainRoom
     {
         if (!IsHere || !_isOn || Game.World.Module == GameModule.GameOver) return;
         int seconds = Math.Max(0, (RageAfter - _frames + Second - 1) / Second);
-        BossFights.DrawBar(painter, "Nautyrax", (float)Math.Clamp(_health / Most, 0, 1), seconds, IsRage ? 1 : 0);
+        BossFights.DrawBar(painter, "Nautyrax", Math.Clamp(_health / Most, 0, 1), IsRage ? 1 : 0, seconds);
     }
 
     /// <summary>The blot goes with the picture of the game.</summary>
