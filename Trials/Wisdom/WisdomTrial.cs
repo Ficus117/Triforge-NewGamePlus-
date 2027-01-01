@@ -24,22 +24,16 @@ internal sealed class WisdomTrial
         var trial = new Trial(context, adventure, heart, Pendant.Wisdom);
         _waters = new Waters(context.FileData, () => adventure.Plus);
         _temple = new Temple(context, trial);
-        // (the game counts keys, maps and compasses only for the dungeons it knows)
-        Func<bool> Gives(ReceiptId item, Action<ModDungeon> count) => () =>
-        {
-            if (!Game.Link.Receive(item)) return false;
-            count(trial.Dungeon);
-            return true;
-        };
+        Func<bool> Gives(ReceiptId item) => () => Game.Link.Receive(item);    // (CountKeys counts it)
 
         var stair = new StairRoom(_temple, trial.At(7, 4), () => Passage.Go(_back, SoundEffect.StairsUp));
         var cisterns = new CisternRoom(_temple, trial.At(7, 3));
         var hall = new HallRoom(_temple, trial.At(7, 2), _waters, () => _drainEntrance);
-        var west = new WestBasin(context, _temple, trial.At(6, 2), _waters, new TrialChest(_temple, "Map", Gives(ReceiptId.Map, dungeon => dungeon.HasMap = true)));
+        var west = new WestBasin(context, _temple, trial.At(6, 2), _waters, new TrialChest(_temple, "Map", Gives(ReceiptId.Map)));
         var north = new NorthBasin(context, _temple, trial.At(7, 1), _waters);
-        var east = new EastBasin(context, _temple, trial.At(8, 2), _waters, new TrialChest(_temple, "Compass", Gives(ReceiptId.Compass, dungeon => dungeon.HasCompass = true)));
-        var ice = new IceRoom(context, _temple, trial.At(8, 1), new TrialChest(_temple, "SmallKey", Gives(ReceiptId.SmallKey, dungeon => dungeon.Keys++)));
-        var guard = new GuardRoom(_temple, trial.At(6, 1), new TrialChest(_temple, "BigKey", Gives(ReceiptId.BigKey, dungeon => dungeon.HasBigKey = true)));
+        var east = new EastBasin(context, _temple, trial.At(8, 2), _waters, new TrialChest(_temple, "Compass", Gives(ReceiptId.Compass)));
+        var ice = new IceRoom(context, _temple, trial.At(8, 1), new TrialChest(_temple, "SmallKey", Gives(ReceiptId.SmallKey)));
+        var guard = new GuardRoom(_temple, trial.At(6, 1), new TrialChest(_temple, "BigKey", Gives(ReceiptId.BigKey)));
         var study = new StudyRoom(_temple, trial.At(9, 2), HallRoom.Pearl, GivePearl);
         var drain = new DrainRoom(_temple, trial.At(7, 5));
         var boss = _boss = new NautyraxRoom(context, _temple, trial.At(7, 6), trial, () => adventure.Hardness, () => Passage.Go(_back, SoundEffect.StairsUp));
@@ -101,6 +95,7 @@ internal sealed class WisdomTrial
     }
 
     // The keys go by what was done in this adventure: the next one begins without them, and the last one has them again.
+    // (Triforge 1.14 does not count what Link gets in a mod's dungeon, 1.15 does.)
     private void CountKeys()
     {
         var dungeon = _temple.Dungeon;
@@ -119,7 +114,9 @@ internal sealed class WisdomTrial
         _door.Update();
         if (Here is { } room)
         {
+            Game.Memory.quadrant_fullsize_x = 0;    // (one screen wide: a wide picture has the room in its middle, also when he came by a portal)
             room.Update();
+            CountKeys();
             room.Draw();
             _boss.DrawInk();
         }

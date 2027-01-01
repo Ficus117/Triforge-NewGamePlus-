@@ -12,6 +12,7 @@ internal sealed class CisternRoom : PoolRoom
     private const string Poured = "Cisterns";
 
     private readonly Ledge _lever;
+    private readonly Foes _foes;
 
     public CisternRoom(Temple temple, RoomId id) : base(temple, id, Across, Full)
     {
@@ -20,15 +21,26 @@ internal sealed class CisternRoom : PoolRoom
         Pools.AddRange([left, right]);
         _lever = AddLever(left, Full, 48, Pour);
         ToHall = AddDoor(right, Full, 176);
+        _foes = new Foes(this);
     }
 
     public Way ToHall { get; }
+
+    // Two in the water, until it is let out.
+    public override void Entered()
+    {
+        base.Entered();
+        _foes.Forget();
+        if (Temple.HasDone(Poured)) return;
+        foreach (int x in new[] { Side + 28, Side + Wide - 28 }) _foes.Call(EnemyId.Hover, x, LineOf(Full) + 40);
+    }
 
     private void Pour()
     {
         Game.Sound.PlayEffect(SoundEffect.Switch);
         if (Temple.HasDone(Poured)) return;
         Temple.Do(Poured);
+        _foes.Dismiss();
         Flow();
     }
 

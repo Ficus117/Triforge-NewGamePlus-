@@ -99,7 +99,7 @@ internal abstract class BasinRoom : PoolRoom
         }
     }
 
-    private const int GaugeWidth = 8, GaugeUnit = 5, GaugesX = 198, GaugesFoot = 84;
+    private const int GaugeWidth = 8, GaugeUnit = 5, GaugesX = 198, GaugesFoot = 212;
     private readonly ModImage[] _gauges = new ModImage[3];
     private readonly (int, int?)[] _told = new (int, int?)[3];
 }

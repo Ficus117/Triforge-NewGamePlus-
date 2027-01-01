@@ -58,7 +58,8 @@ internal abstract class TrialRoom
     /// <summary>The game gets it: an empty room in the colors of the dam, this picture over it.</summary>
     public void Build()
     {
-        var room = new RoomDefinition { Layout = RoomLayout.OneRoom, Bounds = new RoomArea(0, 0, Width, Height) };
+        var room = new RoomDefinition { Layout = RoomLayout.TwoColumns, Bounds = new RoomArea(0, 0, Width, Height) };
+        // (the rooms are one screen wide: as a column of its own, a wide picture has it in the middle)
         room.CopyLookFrom(Game.World.Rooms[RoomId.Dam].Original);
         room.SpriteGraphics = Game.World.Rooms[(RoomId)0x26].Original.SpriteGraphics;    // (the Swamp Palace's enemies)
         room.Collision = RoomCollision.One;
@@ -159,7 +160,6 @@ internal abstract class TrialRoom
                 Temple.Hint(way.Lock == Lock.SmallKey ? "It is locked. A small\nkey opens it." : "It is locked. Only the\nbig key opens it.");
                 continue;
             }
-            if (way.Lock == Lock.SmallKey) dungeon.Keys--;
             Temple.Do(way.Deed);
             Game.Sound.PlayEffect(SoundEffect.KeyClink);
             Game.Sound.PlayEffect(SoundEffect.DoorOpen);
