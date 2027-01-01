@@ -7,10 +7,11 @@ namespace NewGamePlus;
 internal sealed class Flight
 {
     private const double LiftSpeed = 2.6, Highest = 46, Steering = 0.8, WindShare = 1.3, GlideFall = -0.12, Gravity = 0.15, ToAnotherRoom = 110, DropFrom = 100;
-    private const int Side = 32, Longest = 300, ComesDown = 7;
+    private const int Side = 32, ThrowFrames = 48, Longest = 300, ComesDown = 7;
 
     private readonly TrialOfCourage _trial;
-    private readonly LinkMove _glide, _drop;
+    private readonly LinkMove _glide, _drop, _throw;
+    private (double X, double Y) _thrown;
     private bool _drops;
     private Updraft _from;
     private (SkyRoom Room, int X, int Y)? _up;
@@ -35,6 +36,11 @@ internal sealed class Flight
         };
         _drop.Moving = move => (move.Pose, move.PoseStep, move.SpeedX, move.SpeedY) = (BodyPose.HoldingUpBothHands, 0, 0, 0);
         _drop.Ended = (_, _) => Game.Sound.PlayEffect(SoundEffect.Land);
+        _throw = context.AddMove("throw");
+        _throw.Untouchable = true;
+        _throw.WhileDashing = true;
+        _throw.Started = move => move.Rise = Gravity * ThrowFrames / 2;
+        _throw.Moving = move => (move.Pose, move.PoseStep, move.SpeedX, move.SpeedY) = (BodyPose.Recoiling, 0, _thrown.X, _thrown.Y);
         _glide.Moving = Move;
         _glide.Ended = (_, how) =>
         {
@@ -54,6 +60,15 @@ internal sealed class Flight
     {
         (_from, _up) = (null, where);
         _glide.Start();
+    }
+
+    /// <summary>He is thrown to a place of this room, pixels.</summary>
+    public void Throw(int x, int y)
+    {
+        var (fromX, fromY) = SkyRoom.Link;
+        _thrown = ((x - fromX) / (double)ThrowFrames, (y - fromY) / (double)ThrowFrames);
+        Game.Link.CurrentMove?.End();
+        _throw.Start();
     }
 
     /// <summary>He fell: into this room, at these cells, out of the air.</summary>

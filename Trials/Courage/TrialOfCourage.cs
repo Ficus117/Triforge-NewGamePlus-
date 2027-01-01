@@ -31,12 +31,20 @@ internal sealed class TrialOfCourage
         Feather = new GaleFeather(context, () => Here != null && Wind.ReachesLink ? (Wind.X, Wind.Y) : (0, 0));
         context.RegisterItem(Feather);
         _stone = new WindStone(Trial, adventure);
-        CourageRooms.Make(this);
+        var galemaw = CourageRooms.Make(this, adventure);
+        Game.Ui.Hud.Add("NewGamePlus.Galemaw", "Galemaw's health", galemaw.DrawBar);
         foreach (var room in Rooms) Build(room);
         Trial.SetEntrance(Game.World.Rooms[Start.Id], 15, 24, MusicTrack.DeathMountain, WindStone.Area, WindStone.TileX, WindStone.TileY);
         Game.Events.Input.Read.Subscribe(ButtonA.InputRead, HandlerOrder.Last);
         Game.Events.World.RoomEntered.Subscribe(_ => Enter());
         Game.Events.World.RoomReady.Subscribe(_ => Ready());
+        Game.Events.Game.StateLoaded.Subscribe(_ =>
+        {
+            if (Here is not { } room) return;
+            Enter();
+            _isReady = true;
+            Wind.Rise();
+        });
         Game.Events.Player.FallHurting.Subscribe(fall =>
         {
             if (Here != null) fall.Amount = 16;

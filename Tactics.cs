@@ -23,6 +23,13 @@ internal sealed class Tactics
     {
         var memory = Game.Memory;
         if (memory.link_disable_sprite_damage == 0 || moldorm.Floor != Game.Link.Floor || !moldorm.HitBox.Overlaps(Game.Link.HitBox)) return;
+        EndCharms();
+    }
+
+    /// <summary>The cape and the ring of Byrna end at once.</summary>
+    public static void EndCharms()
+    {
+        var memory = Game.Memory;
         var ring = Game.Actors.OfType<Ancilla>().FirstOrDefault(a => a.Id == AncillaId.ByrnaSpark);
         if (ring == null && !Game.Link.IsCapeOn) return;
         ring?.Remove();

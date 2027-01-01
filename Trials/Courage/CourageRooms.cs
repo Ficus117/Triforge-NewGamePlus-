@@ -14,7 +14,7 @@ internal static class CourageRooms
         return isOverHole ? (x, y < 15 ? 13 : 17) : (x, y);
     }
 
-    public static void Make(TrialOfCourage trial)
+    public static Galemaw Make(TrialOfCourage trial, Adventure adventure)
     {
         var wind = trial.Wind;
         SkyRoom New(SkyRoom room)
@@ -131,6 +131,10 @@ internal static class CourageRooms
         stair.Add(new SkyFoes((SpriteId.Keese, 20, 14), (SpriteId.Keese, 19, 8)));
         roost.Add(new SkyFoes((SpriteId.Fairy, 12, 12), (SpriteId.Fairy, 19, 12), (SpriteId.Bombs4, 12, 20), (SpriteId.Arrows10, 19, 20), (SpriteId.FullMagic, 12, 16)));
         roost.Add(new Gate(15, 6, 2, 2, GateKind.BigLocked, "Gate"));
+        var galemaw = eye.Add(new Galemaw(adventure));
+        eye.Add(new Gate(15, 30, 2, 2, GateKind.Wind, null) { IsOpenNow = () => !galemaw.IsOn });
+        eye.Add(new Updraft(15, 11) { Blows = () => trial.Trial.IsWon && !trial.Trial.HasHeartLeft, Up = () => (landing, 15, 24) });
         trial.Trial.Dungeon.BossRoom = trial.Trial.At(eye.Column, eye.Row);
+        return galemaw;
     }
 }

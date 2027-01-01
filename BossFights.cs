@@ -260,20 +260,26 @@ internal sealed class BossFights
     public void Draw(UiPainter p)
     {
         if (!IsOn || !_adventure.IsPlus || Game.World.Module == GameModule.GameOver) return;
+        DrawBar(p, _fight.Name, Left(), (TimeLimit - _frames + FramesPerSecond - 1) / FramesPerSecond, _rage);
+    }
+
+    /// <summary>The same for a boss of the mod's own: what is left of it (0 to 1), the seconds before it enrages, how angry it is.</summary>
+    public static void DrawBar(UiPainter p, string name, float left, int seconds, int rage)
+    {
         var view = p.GameView;
         float s = view.Width / 640f;    // (as wide on any screen)
-        int width = (int)(360 * s), height = (int)(12 * s), left = view.Center.X - width / 2, top = view.Bottom - (int)(30 * s);
+        int width = (int)(360 * s), height = (int)(12 * s), x = view.Center.X - width / 2, top = view.Bottom - (int)(30 * s);
         float zoom = s / p.S;
-        var red = _rage > 0 ? new Color(255, 84, 40) : new Color(206, 38, 38);
-        p.Round(new Rectangle(left - (int)(3 * s), top - (int)(3 * s), width + (int)(6 * s), height + (int)(6 * s)), new Color(12, 8, 8) * 0.85f, 5 * s);
-        p.RoundFrame(new Rectangle(left - (int)(3 * s), top - (int)(3 * s), width + (int)(6 * s), height + (int)(6 * s)), UiTheme.Gold, 5 * s);
-        p.Fill(new Rectangle(left, top, (int)(width * Left()), height), red);
+        var red = rage > 0 ? new Color(255, 84, 40) : new Color(206, 38, 38);
+        p.Round(new Rectangle(x - (int)(3 * s), top - (int)(3 * s), width + (int)(6 * s), height + (int)(6 * s)), new Color(12, 8, 8) * 0.85f, 5 * s);
+        p.RoundFrame(new Rectangle(x - (int)(3 * s), top - (int)(3 * s), width + (int)(6 * s), height + (int)(6 * s)), UiTheme.Gold, 5 * s);
+        p.Fill(new Rectangle(x, top, (int)(width * left), height), red);
         float line = p.LineHeight(UiTextSize.Small) * zoom, over = top - 6 * s - line;
-        Shadowed(p, _fight.Name, left, over, Color.White, zoom, s);
-        int seconds = Math.Max(0, (TimeLimit - _frames + FramesPerSecond - 1) / FramesPerSecond);
-        string time = _rage > 0 ? "Enraged" + new string('!', _rage) : $"{seconds / 60}:{seconds % 60:00}";
-        var color = _rage > 0 ? red : seconds <= 15 ? UiTheme.Gold : Color.White;
-        Shadowed(p, time, left + width - p.Measure(time, UiTextSize.Small).X * zoom, over, color, zoom, s);
+        Shadowed(p, name, x, over, Color.White, zoom, s);
+        seconds = Math.Max(0, seconds);
+        string time = rage > 0 ? "Enraged" + new string('!', rage) : $"{seconds / 60}:{seconds % 60:00}";
+        var color = rage > 0 ? red : seconds <= 15 ? UiTheme.Gold : Color.White;
+        Shadowed(p, time, x + width - p.Measure(time, UiTextSize.Small).X * zoom, over, color, zoom, s);
     }
 
     private static void Shadowed(UiPainter p, string text, float x, float y, Color color, float zoom, float s)

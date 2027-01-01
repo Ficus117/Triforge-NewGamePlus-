@@ -83,5 +83,5 @@ internal sealed class SkyRoom(TrialOfCourage trial, string name, int column, int
 
     /// <summary>A picture lying on the ground.</summary>
     public void Lay(ModImage picture, int x, int y, double opacity = 1) =>
-        Game.Graphics.DrawWorld(picture, 0, WorldX(x), WorldY(y), new PictureStyle { Priority = 2, Opacity = opacity, FootY = -64 });
+        Game.Graphics.DrawWorld(picture, 0, WorldX(x), WorldY(y), new PictureStyle { Priority = 2, Opacity = opacity, FootY = -2000 - y });
 }
