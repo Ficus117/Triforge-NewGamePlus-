@@ -203,8 +203,7 @@ internal sealed class Gate(int cellX, int cellY, int cellsWide, int cellsHigh, G
         }
         if (_wasOpen || kind is not (GateKind.Locked or GateKind.BigLocked) || !IsTouched) return;
         var dungeon = Room.Trial.Trial.Dungeon;
-        if (kind == GateKind.Locked && dungeon.Keys > 0) dungeon.Keys--;
-        else if (kind == GateKind.Locked || !dungeon.HasBigKey) return;
+        if (kind == GateKind.Locked ? dungeon.Keys == 0 : !dungeon.HasBigKey) return;
         Game.Sound.PlayEffect(SoundEffect.KeyClink);
         Room.Do(deed);
     }

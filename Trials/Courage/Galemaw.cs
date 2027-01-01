@@ -1,3 +1,4 @@
+using System.Globalization;
 using Triforge.Api;
 using Triforge.Presentation.Ui;
 
@@ -49,16 +50,36 @@ internal sealed class Galemaw(Adventure adventure) : SkyThing
     /// <summary>It is fought now: the way back is shut.</summary>
     public bool IsOn => _doing is not Doing.Waiting && !Room.HasDone(Beaten);
 
+    /// <summary>The camera is farther away for the fight. It comes back at its end, or when Link is no longer there.</summary>
+    public bool IsFar { get; private set; }
+
+    public void Look(bool isFar)
+    {
+        IsFar = isFar;
+        Game.Camera.ZoomTo(isFar ? 0.75 : 1, 60);
+    }
+
     /// <summary>For the tests.</summary>
     public string State => $"{_doing} {_time} health {_health:0.#}/{Full:0.#} rage {_rage} rider {_rider} head {_body.X:0},{_body.Y:0}";
 
     public override void Enter()
     {
-        (_doing, _time, _clock, _rage, _ride, _glow, _taken, _health, _rider, _isFloor) = (Doing.Waiting, 0, 0, 0, 0, 0, 0, Full, null, false);
+        (_doing, _time, _clock, _rage, _ride, _glow, _taken, _health, _rider, _isFloor, _isNear) = (Doing.Waiting, 0, 0, 0, 0, 0, 0, Full, null, false, false);
         _balls.Clear();
         _bolts.Clear();
         _body.Half = 20;
         _body.Put(-300, 100, 0);
+    }
+
+    // A saved state has what is left of him and the time he has been fought: he comes back from afar with both.
+    public override string Keep() => IsOn ? FormattableString.Invariant($"{_health};{_clock}") : "";
+
+    public override void Recall(string kept)
+    {
+        if (kept.Split(';') is not [var health, var clock]) return;
+        (_health, _clock, _side) = (double.Parse(health, CultureInfo.InvariantCulture), int.Parse(clock, CultureInfo.InvariantCulture), Way.North);
+        Look(true);
+        Become(Doing.Coming);
     }
 
     public override void Arrive()
@@ -79,7 +100,7 @@ internal sealed class Galemaw(Adventure adventure) : SkyThing
         {
             if (y > MiddleY + 90) return;
             Game.Sound.PlayMusic(MusicTrack.Boss);
-            Game.Camera.ZoomTo(0.75, 60);
+            Look(true);
             _side = Way.North;
             Become(Doing.Coming);
             Game.Sound.PlayEffect(SoundEffect.Thunder);
@@ -469,7 +490,7 @@ internal sealed class Galemaw(Adventure adventure) : SkyThing
         if (_time < Dying) return;
         SetFloor(false);
         Room.Do(Beaten);
-        Game.Camera.ZoomTo(1, 60);
+        Look(false);
         Game.Sound.PlayMusic(MusicTrack.BossBeaten);
         GiveHeart();
     }
@@ -520,6 +541,6 @@ internal sealed class Galemaw(Adventure adventure) : SkyThing
     public void DrawBar(UiPainter p)
     {
         if (!IsOn || Room.Trial.Here != Room || Game.World.Module == GameModule.GameOver) return;
-        BossFights.DrawBar(p, "Galemaw", (float)Math.Clamp(_health / Full, 0, 1), (TimeLimit - _clock + FramesPerSecond - 1) / FramesPerSecond, _rage);
+        BossFights.DrawBar(p, "Galemaw", Math.Clamp(_health / Full, 0, 1), _rage, Math.Max(0, (TimeLimit - _clock + FramesPerSecond - 1) / FramesPerSecond));
     }
 }

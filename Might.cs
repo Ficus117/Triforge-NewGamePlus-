@@ -35,6 +35,7 @@ internal sealed class Might
         (Treasure.Lamp, _) => "Lamp", (Treasure.Hammer, _) => "Hammer", (Treasure.Mirror, _) => "Magic Mirror",
         (Treasure.FireRod, _) => "Fire Rod", (Treasure.IceRod, _) => "Ice Rod", (Treasure.Somaria, _) => "Cane of Somaria",
         (Treasure.Byrna, _) => "Cane of Byrna", (Treasure.Cape, _) => "Magic Cape", (Treasure.MoonPearl, _) => "Moon Pearl", (Treasure.Magic, _) => "Magic Meter",
+        (Treasure.KingsGrip, _) => "King's Grip",
         _ => treasure.ToString(),
     };
 
@@ -62,6 +63,7 @@ internal sealed class Might
         Treasure.Boomerang => $"It flies on to {(level == 1 ? "another foe" : $"{level} more foes")}, and stuns longer.",
         Treasure.Bombs => $"They run, and strike {Times(level + 1)} as hard.",
         Treasure.Mirror => "It takes you to the Dark World too.",
+        Treasure.KingsGrip => "You lift stunned foes, and throw them.",
         Treasure.Bottles => "Each holds enough for two.",
         _ => "It holds more magic.",
     };

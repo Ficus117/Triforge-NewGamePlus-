@@ -6,7 +6,7 @@ namespace NewGamePlus;
 internal enum Treasure
 {
     Sword, Shield, Mail, Bow, Hammer, Hookshot, FireRod, IceRod, Somaria, Byrna, Bombos, Ether, Quake, Cape,
-    Gloves, Boots, Flippers, MoonPearl, Lamp, Boomerang, Bombs, Mirror, Bottles, Magic,
+    Gloves, Boots, Flippers, MoonPearl, Lamp, Boomerang, Bombs, Mirror, Bottles, Magic, KingsGrip,
 }
 
 /// <summary>One of the game's gifts: the treasure it is a level of, and how Link's game file tells that he has it.</summary>

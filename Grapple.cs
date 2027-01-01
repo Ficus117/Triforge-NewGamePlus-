@@ -31,7 +31,7 @@ internal sealed class Grapple(Treasury treasury)
     /// <summary>The strike Link follows the hook with.</summary>
     public bool IsStriking => _strikes > 0;
 
-    private static bool IsHeavy(Sprite foe) => foe.Kind == ActorKind.Boss || foe.IsBossPart || s_heavy.Contains(foe.GameType) || foe.ActiveScale > 1 ||
+    public static bool IsHeavy(Sprite foe) => foe.Kind == ActorKind.Boss || foe.IsBossPart || s_heavy.Contains(foe.GameType) || foe.ActiveScale > 1 ||
         foe.HitBox.Width > LargestCaught || foe.HitBox.Height > LargestCaught;
 
     /// <summary>After each frame: the hook has caught somebody, or brings him, or Link.</summary>

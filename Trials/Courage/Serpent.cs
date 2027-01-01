@@ -48,6 +48,8 @@ internal sealed class Serpent
     /// <summary>Swims toward a place, turning no more than so much a frame. True once it is near.</summary>
     public bool SwimTo(double x, double y, double speed, double turn)
     {
+        // (near the place it turns on the spot if need be, or it would circle around it for ever)
+        turn = Math.Max(turn, 2 * speed / Math.Max(1, Math.Sqrt((X - x) * (X - x) + (Y - y) * (Y - y))));
         double want = Math.Atan2(y - Y, x - X) - Heading;
         want = Math.Atan2(Math.Sin(want), Math.Cos(want));
         double heading = Heading + Math.Clamp(want, -turn, turn);

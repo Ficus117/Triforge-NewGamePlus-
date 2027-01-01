@@ -18,6 +18,10 @@ internal abstract class SkyThing
 
     /// <summary>Each frame the room is on the screen.</summary>
     public virtual void Draw() { }
+
+    /// <summary>For a saved state: what to remember of it, in a few numbers, and how it is as one is loaded. Comes after Enter.</summary>
+    public virtual string Keep() => "";
+    public virtual void Recall(string kept) { }
 }
 
 /// <summary>A room of the Trial of Courage: its islands, its wind, what stands on them.</summary>

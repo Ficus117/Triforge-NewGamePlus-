@@ -71,6 +71,24 @@ internal sealed class SailBoard : SkyThing
         foreach (var one in _crates) Solid(one.X, one.Y, true);
     }
 
+    public override string Keep() => string.Join(";", _crates.Select(one => $"{one.X},{one.Y}"));
+
+    public override void Recall(string kept)
+    {
+        var places = kept.Split(';');
+        if (IsSolved || places.Length != _crates.Count) return;
+        foreach (var one in _crates) Solid(one.X, one.Y, false);
+        for (int i = 0; i < places.Length; i++)
+        {
+            var one = _crates[i];
+            (one.X, one.Y) = (int.Parse(places[i].Split(',')[0]), int.Parse(places[i].Split(',')[1]));
+            (one.AtX, one.AtY) = (one.X * Square, one.Y * Square);
+            if (At(one.X, one.Y) == '_') one.Falling = 1;
+        }
+        foreach (var one in _crates) Solid(one.X, one.Y, true);
+        (_last, _still) = (Room.Trial.Wind.Way, 0);
+    }
+
     private void Solid(int x, int y, bool isSolid)
     {
         if (isSolid) Ground.Set(_cellX * 2 + x * 4, _cellY * 2 + y * 4, 4, 4, TileBehavior.Solid);

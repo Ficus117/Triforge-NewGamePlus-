@@ -35,12 +35,12 @@ internal sealed class TreasurePage(Adventure adventure, Treasury treasury) : Inv
             DrawTreasure(p, s_all[i], new Rectangle((int)(area.X + i / rows * (width + gap)), (int)(top + i % rows * row), (int)width, (int)row));
     }
 
-    private readonly Dictionary<(ReceiptId, bool IsRaised), (int Width, int Height, uint[] Pixels)> _pictures = new();
+    private readonly Dictionary<(Treasure, ReceiptId, bool IsRaised), (int Width, int Height, uint[] Pixels)> _pictures = new();
 
     private (int Width, int Height, uint[] Pixels) PictureOf(Treasure treasure, ReceiptId receipt, int level)
     {
-        if (!_pictures.TryGetValue((receipt, level > 0), out var picture))
-            _pictures[(receipt, level > 0)] = picture = GreenItems.PictureOf(treasure, receipt, level) is { } icon ? (icon.Width, icon.Height, icon.GetPixels()) : default;
+        if (!_pictures.TryGetValue((treasure, receipt, level > 0), out var picture))
+            _pictures[(treasure, receipt, level > 0)] = picture = GreenItems.PictureOf(treasure, receipt, level) is { } icon ? (icon.Width, icon.Height, icon.GetPixels()) : default;
         return picture;
     }
 
@@ -51,6 +51,7 @@ internal sealed class TreasurePage(Adventure adventure, Treasury treasury) : Inv
         {
             Treasure.Bombs => ReceiptId.Bomb,
             Treasure.Bottles => Game.Items.Bottles.Any(b => b.Content != BottleContent.None) ? ReceiptId.Bottle : null,
+            Treasure.KingsGrip => level > 0 ? ReceiptId.TitansMitt : null,
             _ => Gift.BestOf(treasure)?.Receipt,
         };
         int icon = (int)Math.Min(at.Height * 0.9f, 46 * p.S);

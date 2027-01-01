@@ -11,10 +11,12 @@ namespace NewGamePlus;
 internal sealed class TrialOfCourage
 {
     private const int FallFrames = 26;
+    private const string Kept = "CourageNow";
     private const int Look = 0x77;    // (the Tower of Hera: the room whose colors the game's own sprites have here)
 
     private readonly SkyBackdrop _sky = new();
     private readonly WindStone _stone;
+    private readonly Galemaw _galemaw;
     private readonly Dictionary<RoomId, SkyRoom> _byId = new();
     private readonly ModImage _fog = Fog();
     private bool _isPainted, _isReady;
@@ -31,7 +33,7 @@ internal sealed class TrialOfCourage
         Feather = new GaleFeather(context, () => Here != null && Wind.ReachesLink ? (Wind.X, Wind.Y) : (0, 0));
         context.RegisterItem(Feather);
         _stone = new WindStone(Trial, adventure);
-        var galemaw = CourageRooms.Make(this, adventure);
+        var galemaw = _galemaw = CourageRooms.Make(this, adventure);
         Game.Ui.Hud.Add("NewGamePlus.Galemaw", "Galemaw's health", galemaw.DrawBar);
         foreach (var room in Rooms) Build(room);
         Trial.SetEntrance(Game.World.Rooms[Start.Id], 15, 24, MusicTrack.DeathMountain, WindStone.Area, WindStone.TileX, WindStone.TileY);
@@ -44,6 +46,7 @@ internal sealed class TrialOfCourage
             Enter();
             _isReady = true;
             Wind.Rise();
+            Recall(room, context.FileData.Get(Kept, ""));
         });
         Game.Events.Player.FallHurting.Subscribe(fall =>
         {
@@ -100,6 +103,22 @@ internal sealed class TrialOfCourage
         Prepare(room);
     }
 
+    /// <summary>For a saved state: what changes in a room and is nowhere in the game's own memory.</summary>
+    public void Keep(ModFileData data)
+    {
+        string kept = Here is { } room ? string.Join("|", room.Things.Select(thing => thing.Keep()).Prepend($"{Flight.Keep()}").Prepend($"{(int)Wind.Way}")) : "";
+        if (data.Get(Kept, "") != kept) data.Set(Kept, kept);
+    }
+
+    private void Recall(SkyRoom room, string kept)
+    {
+        var parts = kept.Split('|');
+        if (parts.Length != room.Things.Count + 2) return;
+        Wind.Way = (Way)int.Parse(parts[0]);
+        Flight.Recall(parts[1]);
+        for (int i = 0; i < room.Things.Count; i++) room.Things[i].Recall(parts[i + 2]);
+    }
+
     private static void Prepare(SkyRoom room)
     {
         if (room.HasSolidRim)
@@ -126,16 +145,20 @@ internal sealed class TrialOfCourage
         return room.Map.IsBoulder(x >> 4, y >> 4) || room.Things.OfType<SailBoard>().Any(board => board.Stops(x, y));
     }
 
+    public Func<int> KeysHeld { get; set; } = () => 0;
+
     /// <summary>At the end of each frame.</summary>
     public void Update()
     {
         _stone.Update();
+        if (_galemaw.IsFar && Here != _galemaw.Room) _galemaw.Look(false);
         if (Here is not { } room) return;
-        if (Game.World.Module is not (GameModule.Dungeon or GameModule.Interface)) return;
+        if (Game.World.Module is not (GameModule.Dungeon or GameModule.Interface or GameModule.GameOver)) return;
         bool isPlaying = _isReady && Game.World.IsPlaying;
         if (isPlaying)
         {
             LeadTheFall(room);
+            if (Trial.Dungeon.Keys != KeysHeld()) Trial.Dungeon.Keys = KeysHeld();
             room.Blowing?.Invoke();
             foreach (var thing in room.Things) thing.Update();
         }

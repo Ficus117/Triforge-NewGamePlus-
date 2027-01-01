@@ -86,6 +86,15 @@ internal sealed class Flight
         _drops = false;
     }
 
+    /// <summary>For a saved state: where he is carried up to.</summary>
+    public string Keep() => _glide.IsRunning && _up is { } up ? $"{_trial.Rooms.IndexOf(up.Room)},{up.X},{up.Y}" : "";
+
+    public void Recall(string kept)
+    {
+        (_from, _up, _drops) = (null, null, false);
+        if (kept.Split(',').Select(one => int.TryParse(one, out int number) ? number : -1).ToArray() is [>= 0 and var room, var x, var y]) _up = (_trial.Rooms[room], x, y);
+    }
+
     private void Move(LinkMove move)
     {
         (move.Pose, move.PoseStep) = (BodyPose.HoldingUpBothHands, 0);

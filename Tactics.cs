@@ -19,7 +19,7 @@ internal sealed class Tactics
     /// Moldorm's touch throws Link back, and off his tower: the danger of the fight. It ends what protects Link from it, the
     /// cape or the ring of the cane of Byrna, and the game's own touch does the rest.
     /// </summary>
-    public void Uncover(Sprite moldorm)
+    public static void Uncover(Sprite moldorm)
     {
         var memory = Game.Memory;
         if (memory.link_disable_sprite_damage == 0 || moldorm.Floor != Game.Link.Floor || !moldorm.HitBox.Overlaps(Game.Link.HitBox)) return;

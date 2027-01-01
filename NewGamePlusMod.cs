@@ -7,7 +7,7 @@ public sealed class NewGamePlusMod : Mod
 {
     public override string Id => "NewGamePlus";
     public override string Name => "New Game +";
-    public override Version Version => new(0, 3, 2);
+    public override Version Version => new(0, 3, 4);
     public override string Author => "Ficus117";
     public override string Description =>
         "Restarts a finished game file from the beginning with all items, equipment and hearts kept. Enemies have more health, speed and " +
@@ -15,11 +15,17 @@ public sealed class NewGamePlusMod : Mod
         "Items found again gain upgrade levels, listed on a page of the item menu. To start, open a file in which Ganon is beaten.";
 
     private BossFights _bosses;
+    private Wisdom.WisdomTrial _wisdom;
 
     public override void LoadServer(ModServer server) { }    // each player's own adventure: nothing shared
 
     // What changes is put in the game file at once (Adventure). A boss's fight is for saved states: a file opened anew has none.
-    public override void OnSaving(ModFileData data) => _bosses?.Keep(data);
+    public override void OnSaving(ModFileData data)
+    {
+        _bosses?.Keep(data);
+        _wisdom?.Keep();
+        TrialOfCourage.Current?.Keep(data);
+    }
 
     public override void Load(ModContext context)
     {
@@ -38,6 +44,7 @@ public sealed class NewGamePlusMod : Mod
         var cannoneers = new Cannoneers(adventure, context.Log);
         var parry = new Parry(treasury);
         var boots = new SureFeet(treasury);
+        var grip = new KingsGrip(treasury);
         var pearl = new WardingPearl(treasury);
         var gates = new Gates(adventure, context.Settings);
         var bombchus = new Bombchus(treasury, context.LoadImage("Content/bombchu.png", 16, 16));
@@ -53,15 +60,19 @@ public sealed class NewGamePlusMod : Mod
         var testing = new Testing(adventure, treasury, modifiers, context.FileData, context.Settings);    // (to be taken out before the release: Testing)
         var trialHeart = context.RegisterSprite(new TrialHeart());    // (for the trials: each is made with it)
         var courage = new TrialOfCourage(context, adventure, trialHeart);
+        var wisdom = _wisdom = new Wisdom.WisdomTrial(context, adventure, trialHeart);
+        var crypt = new Power.Crypt(context, adventure, treasury, trialHeart);
         Letters.Add();
         gates.SetRules();
         treasury.Changed += bottles.Read;
         adventure.Changed += treasury.Read;
         adventure.Changed += lantern.Read;
         adventure.Changed += hearts.Forget;
+        adventure.Changed += wisdom.Forget;
         Game.Events.Game.FileStarted.Subscribe(_ =>
         {
             Words.Forget();
+            wisdom.Forget();
             cannoneers.MakeReady();
             adventure.Repair();
             adventure.Read();
@@ -77,6 +88,7 @@ public sealed class NewGamePlusMod : Mod
         Game.Events.Game.StateLoaded.Subscribe(_ =>
         {
             Words.Forget();
+            wisdom.Forget();
             elites.Forget();
             bosses.GoOn(context.FileData);
             parry.Forget();
@@ -87,6 +99,8 @@ public sealed class NewGamePlusMod : Mod
             boomerang.Forget();
             cannoneers.MakeReady();
             adventure.Read();
+            crypt.GoOn();
+            grip.Forget();
         });
         context.AddMenu("New Game +", crossroads.Page);
         context.AddMenu("New Game + testing", testing.Page);
@@ -94,8 +108,13 @@ public sealed class NewGamePlusMod : Mod
         Game.Items.Inventory.AddPage(new TreasurePage(adventure, treasury));
         var fileSelect = new FileSelect(context.FileData);
         Game.Events.World.RoomEntered.Subscribe(_ => bosses.End());
-        Game.Ui.Hud.Add("NewGamePlus.Boss", "Boss health", bosses.Draw);
+        Game.Ui.Hud.Add("NewGamePlus.Boss", "Boss health", p =>
+        {
+            bosses.Draw(p);
+            crypt.DrawBar(p);
+        });
         Game.Events.Player.ItemGiving.Subscribe(givers.Giving);
+        Game.Events.Player.ItemGiving.Subscribe(crypt.Giving);
         Game.Events.Player.ItemGiving.Subscribe(treasury.Giving);
         Game.Events.Player.ItemGiving.Subscribe(hearts.Giving);
         Game.Events.Sprites.Loading.Subscribe(givers.Loading);
@@ -106,6 +125,7 @@ public sealed class NewGamePlusMod : Mod
         {
             might.Striking(hit);
             bosses.Struck(hit);
+            crypt.Struck(hit);
         });
         Game.Events.Player.Damaging.Subscribe(hit =>
         {
@@ -142,8 +162,10 @@ public sealed class NewGamePlusMod : Mod
             elites.Update();
             hearts.Update();
             bosses.Update();
+            crypt.Update();
             Revival.Update();
             boots.Update();
+            grip.Update();
             pearl.Update();
             parry.Update();
             bombchus.Update();
@@ -154,6 +176,7 @@ public sealed class NewGamePlusMod : Mod
             bottles.Update();
             courage.Update();
             Words.FrameEnded();
+            wisdom.Update();
             fileSelect.Draw();
         });
         Game.Events.Frame.Ended.Subscribe(_ => lantern.Update(), HandlerOrder.Last);    // (over the light other mods make)
