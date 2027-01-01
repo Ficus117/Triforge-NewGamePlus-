@@ -8,8 +8,9 @@ namespace NewGamePlus.Wisdom;
 /// </summary>
 internal sealed class WisdomTrial
 {
-    private const int DamTileX = 21, DamTileY = 30;    // (of its area, before the dam's door)
+    private const int DamTileX = 23, DamTileY = 16;    // (of its area, before the dam's door)
 
+    private readonly ModFileData _file;
     private readonly Waters _waters;
     private readonly Temple _temple;
     private readonly DamDoor _door;
@@ -19,6 +20,7 @@ internal sealed class WisdomTrial
 
     public WisdomTrial(ModContext context, Adventure adventure, TrialHeart heart)
     {
+        _file = context.FileData;
         var trial = new Trial(context, adventure, heart, Pendant.Wisdom);
         _waters = new Waters(context.FileData, () => adventure.Plus);
         _temple = new Temple(context, trial);
@@ -66,7 +68,13 @@ internal sealed class WisdomTrial
         Game.Events.Sprites.Damaging.Subscribe(boss.Struck, HandlerOrder.Last);
         Game.Events.Player.Damaging.Subscribe(boss.Strikes);
         Game.Ui.Hud.Add("NewGamePlus.Nautyrax", "Nautyrax' health", boss.DrawHud);
-        Game.Events.World.RoomEntered.Subscribe(_ => Here?.Entered());
+        Game.Events.World.RoomEntered.Subscribe(_ =>
+        {
+            if (Here is not { } room) return;
+            // (his last heart and the mirror take him back to the way he came in by, and to the game each room's way is one)
+            if ((int)trial.Entrance <= byte.MaxValue) Game.Memory.which_entrance = (byte)trial.Entrance;
+            room.Entered();
+        });
     }
 
     private static bool GivePearl()
@@ -76,6 +84,9 @@ internal sealed class WisdomTrial
         return true;
     }
 
+    /// <summary>For a saved state.</summary>
+    public void Keep() => Grip.Keep(_file);
+
     private TrialRoom Here => _rooms.FirstOrDefault(room => room.IsHere);
 
     /// <summary>Another game file, a new adventure, a saved state.</summary>
@@ -84,7 +95,21 @@ internal sealed class WisdomTrial
         _waters.Forget();
         _temple.Forget();
         Passage.Forget();
+        Grip.Forget(_file);
+        CountKeys();
         Here?.Entered();
+    }
+
+    // The keys go by what was done in this adventure: the next one begins without them, and the last one has them again.
+    private void CountKeys()
+    {
+        var dungeon = _temple.Dungeon;
+        bool Has(string deed) => _temple.HasDone(deed);
+        int keys = Has("SmallKey") && !Has("GuardDoor") ? 1 : 0;
+        if (dungeon.Keys != keys) dungeon.Keys = keys;
+        if (dungeon.HasBigKey != Has("BigKey")) dungeon.HasBigKey = Has("BigKey");
+        if (dungeon.HasMap != Has("Map")) dungeon.HasMap = Has("Map");
+        if (dungeon.HasCompass != Has("Compass")) dungeon.HasCompass = Has("Compass");
     }
 
     public void Update()

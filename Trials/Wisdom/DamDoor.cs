@@ -63,10 +63,10 @@ internal sealed class DamDoor(Trial trial, Temple temple, Func<bool> isPlus, Fun
         bool pushes = !_isFresh && Math.Abs(x) <= Near && y <= AtWall && Game.Link.Facing == Facing.Up && isUp;
         if (_opening > 0)
         {
-            Game.Memory.flag_is_link_immobilized = 1;
+            Grip.Link();
             if (++_opening < Opens) return;
             _opening = 0;
-            Game.Memory.flag_is_link_immobilized = 0;
+            Grip.LetGo();
             temple.Do(Opened);
             Game.Sound.PlayEffect(SoundEffect.DoorOpen);
             return;

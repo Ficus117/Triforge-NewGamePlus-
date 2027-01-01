@@ -90,7 +90,18 @@ internal abstract class BasinRoom : PoolRoom
     {
         base.Draw();
         _brazier.Draw();
+        // what all three hold, as on the gauges of the hall
+        foreach (var basin in Enum.GetValues<Basin>())
+        {
+            var now = (Waters[basin], Waters.IceIn(basin));
+            if (_gauges[(int)basin] == null || _told[(int)basin] != now) (_gauges[(int)basin], _told[(int)basin]) = (Props.Gauge(basin, now.Item1, now.Item2, GaugeWidth, GaugeUnit), now);
+            Game.Graphics.DrawScreen(_gauges[(int)basin], 0, GaugesX + (int)basin * (GaugeWidth + 6), GaugesFoot - _gauges[(int)basin].FrameHeight, 3);
+        }
     }
+
+    private const int GaugeWidth = 8, GaugeUnit = 5, GaugesX = 198, GaugesFoot = 84;
+    private readonly ModImage[] _gauges = new ModImage[3];
+    private readonly (int, int?)[] _told = new (int, int?)[3];
 }
 
 internal sealed class WestBasin : BasinRoom

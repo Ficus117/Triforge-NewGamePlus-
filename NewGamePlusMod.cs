@@ -20,7 +20,11 @@ public sealed class NewGamePlusMod : Mod
     public override void LoadServer(ModServer server) { }    // each player's own adventure: nothing shared
 
     // What changes is put in the game file at once (Adventure). A boss's fight is for saved states: a file opened anew has none.
-    public override void OnSaving(ModFileData data) => _bosses?.Keep(data);
+    public override void OnSaving(ModFileData data)
+    {
+        _bosses?.Keep(data);
+        _wisdom?.Keep();
+    }
 
     public override void Load(ModContext context)
     {

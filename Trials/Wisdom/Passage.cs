@@ -29,12 +29,13 @@ internal static class Passage
             s_to = null;    // (a text, a menu: he goes again when he is still there)
             return;
         }
-        Game.Memory.flag_is_link_immobilized = 1;
+        Grip.Link();
         if (s_light > 0) Game.Memory.INIDISP_copy = (byte)--s_light;
         if (s_light > 0) return;
         Game.Memory.INIDISP_copy = Dark;
-        Game.Memory.flag_is_link_immobilized = 0;
+        Grip.LetGo();
         s_to = null;
+        Game.Memory.death_var5 = 1;    // (the game is to keep where he came into the dam from: it would take this room for the land outside)
         Game.World.EnterEntrance(to);
     }
 }

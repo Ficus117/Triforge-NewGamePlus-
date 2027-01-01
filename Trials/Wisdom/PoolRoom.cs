@@ -152,7 +152,7 @@ internal abstract class PoolRoom : TrialRoom
 
     private void Run()
     {
-        Game.Memory.flag_is_link_immobilized = 1;
+        Grip.Link();
         double before = _pool?.Shown ?? 0;
         foreach (var pool in Pools) (pool.Shown, pool.ShownLevel) = (Nearer(pool.Shown, pool.Surface), Nearer(pool.ShownLevel, pool.Level));
         if (_carries && _pool != null)
@@ -162,7 +162,7 @@ internal abstract class PoolRoom : TrialRoom
         }
         if (Pools.Any(pool => pool.Shown != pool.Surface || pool.ShownLevel != pool.Level)) return;
         _runs = false;
-        Game.Memory.flag_is_link_immobilized = 0;
+        Grip.LetGo();
         Rule();
         Settle();
     }
