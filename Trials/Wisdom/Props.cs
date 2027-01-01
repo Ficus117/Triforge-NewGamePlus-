@@ -431,4 +431,26 @@ internal static class Props
         canvas.Beam(0, canvas.Height - 10, canvas.Width, 4);
         canvas.Each(0, 0, canvas.Width, canvas.Height - 9, (x, y, old) => x is 0 or 1 || y is 0 or 1 || x >= canvas.Width - 2 ? x == 0 || y == 0 || x == canvas.Width - 1 ? Canvas.Ink : Canvas.Pale : old);
     }
+
+    /// <summary>Around a lever that something pulls from afar.</summary>
+    public static readonly ModImage Glow = Made(24, 24, canvas => canvas.Each(0, 0, 24, 24, (x, y, _) =>
+    {
+        double from = Math.Sqrt((x - 11.5) * (x - 11.5) + (y - 11.5) * (y - 11.5));
+        return from > 12 ? 0 : Canvas.WithAlpha(Canvas.Rgb(198, 99, 255), (int)(210 * (1 - from / 13)));
+    }));
+
+    /// <summary>A burst, three steps, 32 x 32.</summary>
+    public static readonly ModImage Blast = ModImage.Strip(Made(32, 32, canvas => PaintBlast(canvas, 7)), Made(32, 32, canvas => PaintBlast(canvas, 12)), Made(32, 32, canvas => PaintBlast(canvas, 15)));
+
+    private static void PaintBlast(Canvas canvas, int size) => canvas.Each(0, 0, 32, 32, (x, y, _) =>
+    {
+        double dx = x - 15.5, dy = y - 15.5, edge = size + Math.Sin(Math.Atan2(dy, dx) * 7) * 1.5, from = Math.Sqrt(dx * dx + dy * dy);
+        if (from > edge || size == 15 && from < 9) return 0;
+        return from > edge - 2 ? Canvas.Rgb(206, 66, 41) : from > edge - 5 ? Canvas.Rgb(255, 173, 57) : Canvas.Rgb(255, 247, 198);
+    });
+
+    /// <summary>The same light along the edges of the pools it joins.</summary>
+    public static readonly ModImage Line = Made(56, 3, PaintLine), WideLine = Made(64, 3, PaintLine);
+
+    private static void PaintLine(Canvas canvas) => canvas.Each(0, 0, canvas.Width, 3, (_, y, _) => y == 1 ? Canvas.Rgb(239, 181, 255) : Canvas.Rgb(165, 66, 231));
 }

@@ -14,6 +14,7 @@ internal sealed class DamDoor(Trial trial, Temple temple, Func<bool> isPlus, Fun
 
     private static readonly ModImage s_shut = Picture(false), s_open = Picture(true);
 
+    private bool _isFresh = true;    // (he just came, with the button still held: he is not to go right back in)
     private int _opening;    // frames since Link came to it with the pendant
     private const int Opens = 50;
 
@@ -46,14 +47,20 @@ internal sealed class DamDoor(Trial trial, Temple temple, Func<bool> isPlus, Fun
 
     public void Update()
     {
-        if (!IsHere || !isPlus()) { _opening = 0; return; }
+        if (!IsHere || !isPlus())
+        {
+            (_opening, _isFresh) = (0, true);
+            return;
+        }
         var rooms = Game.World.Rooms;
         int left = rooms.WorldX(RoomId.Dam, X), top = rooms.WorldY(RoomId.Dam, Y);
         bool isOpen = temple.HasDone(Opened);
         Show(isOpen ? s_open : s_shut, left, top);
         if (!Game.World.IsPlaying) return;
         int x = Game.Link.X - left - Width / 2 + LinkWidth / 2, y = Game.Link.Y - rooms.WorldY(RoomId.Dam, 0);
-        bool pushes = Math.Abs(x) <= Near && y <= AtWall && Game.Link.Facing == Facing.Up && (Game.Memory.joypad1H_last & 8) != 0;
+        bool isUp = (Game.Memory.joypad1H_last & 8) != 0;
+        _isFresh &= isUp;
+        bool pushes = !_isFresh && Math.Abs(x) <= Near && y <= AtWall && Game.Link.Facing == Facing.Up && isUp;
         if (_opening > 0)
         {
             Game.Memory.flag_is_link_immobilized = 1;

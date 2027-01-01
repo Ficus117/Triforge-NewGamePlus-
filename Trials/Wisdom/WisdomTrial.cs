@@ -14,6 +14,7 @@ internal sealed class WisdomTrial
     private readonly Temple _temple;
     private readonly DamDoor _door;
     private readonly List<TrialRoom> _rooms;
+    private readonly NautyraxRoom _boss;
     private EntranceId _back, _drainEntrance;
 
     public WisdomTrial(ModContext context, Adventure adventure, TrialHeart heart)
@@ -39,7 +40,8 @@ internal sealed class WisdomTrial
         var guard = new GuardRoom(_temple, trial.At(6, 1), new TrialChest(_temple, "BigKey", Gives(ReceiptId.BigKey, dungeon => dungeon.HasBigKey = true)));
         var study = new StudyRoom(_temple, trial.At(9, 2), HallRoom.Pearl, GivePearl);
         var drain = new DrainRoom(_temple, trial.At(7, 5));
-        _rooms = [stair, cisterns, hall, west, north, east, ice, guard, study, drain];
+        var boss = _boss = new NautyraxRoom(context, _temple, trial.At(7, 6), trial, () => adventure.Hardness, () => Passage.Go(_back, SoundEffect.StairsUp));
+        _rooms = [stair, cisterns, hall, west, north, east, ice, guard, study, drain, boss];
 
         Way.Join(stair.ToCisterns, cisterns.Door);
         Way.Join(cisterns.ToHall, hall.ToCisterns);
@@ -49,16 +51,21 @@ internal sealed class WisdomTrial
         Way.Join(north.ToIce, ice.Door);
         Way.Join(west.ToGuard, guard.Way);
         Way.Join(east.ToStudy, study.Way);
+        Way.Join(drain.ToBoss, boss.ToDrain);
         Way.Join(drain.Up, hall.Seal);
         foreach (var room in _rooms)
         {
             room.Build();
-            trial.Dungeon.AddRoom(room.Id, room == drain ? -1 : 0);
+            trial.Dungeon.AddRoom(room.Id, room == drain || room == boss ? -1 : 0);
         }
+        trial.Dungeon.BossRoom = boss.Id;
         trial.SetEntrance(Game.World.Rooms[stair.Id], 8, 11, MusicTrack.LightWorldDungeon, AreaId.Dam, DamTileX, DamTileY);
         _back = Game.World.Entrances.Add(RoomId.Dam, DamDoor.TileX, DamDoor.TileY, DungeonId.None, MusicTrack.Cave);
         _drainEntrance = Game.World.Entrances.Add(drain.Id, 8, 11, trial.Dungeon.DungeonId, MusicTrack.LightWorldDungeon);
         _door = new DamDoor(trial, _temple, () => adventure.IsPlus, () => trial.Entrance);
+        Game.Events.Sprites.Damaging.Subscribe(boss.Struck, HandlerOrder.Last);
+        Game.Events.Player.Damaging.Subscribe(boss.Strikes);
+        Game.Ui.Hud.Add("NewGamePlus.Nautyrax", "Nautyrax' health", boss.DrawHud);
         Game.Events.World.RoomEntered.Subscribe(_ => Here?.Entered());
     }
 
@@ -89,6 +96,7 @@ internal sealed class WisdomTrial
         {
             room.Update();
             room.Draw();
+            _boss.DrawInk();
         }
         Passage.Update();
     }
