@@ -193,14 +193,27 @@ internal sealed class SkyPainter
         return Area(s_cliff.X, s_cliff.Y + d / Cell, x % Cell, d % Cell);
     }
 
+    // Without the grass around the rock in the game's picture, or it would lie over the island's rim as a square.
     private void Boulders()
     {
+        const int Size2 = 2 * Cell;
+        var grass = new HashSet<uint>();
+        for (int y = 0; y < Cell; y++)
+        for (int x = 0; x < Cell; x++) grass.Add(Area(s_grass.X, s_grass.Y, x, y));
+        uint At(int x, int y) => Area(s_boulder.X + x / Cell, s_boulder.Y + y / Cell, x % Cell, y % Cell);
+        var isAround = new bool[Size2, Size2];
+        var open = new Stack<(int X, int Y)>();
+        for (int i = 0; i < Size2; i++)
+            foreach (var place in new[] { (i, 0), (i, Size2 - 1), (0, i), (Size2 - 1, i) }) open.Push(place);
+        while (open.TryPop(out var at))
+        {
+            if (at.X < 0 || at.Y < 0 || at.X >= Size2 || at.Y >= Size2 || isAround[at.X, at.Y] || !grass.Contains(At(at.X, at.Y))) continue;
+            isAround[at.X, at.Y] = true;
+            foreach (var (x, y) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }) open.Push((at.X + x, at.Y + y));
+        }
         foreach (var (cx, cy) in _map.Boulders)
-            for (int y = 0; y < 2 * Cell; y++)
-            for (int x = 0; x < 2 * Cell; x++)
-            {
-                uint color = Area(s_boulder.X + x / Cell, s_boulder.Y + y / Cell, x % Cell, y % Cell);
-                if (Recolor.Green(color) <= Recolor.Red(color) - 8 || Recolor.Red(color) < 60) _pixels[(cy * Cell + y) * Size + cx * Cell + x] = color;
-            }
+            for (int y = 0; y < Size2; y++)
+            for (int x = 0; x < Size2; x++)
+                if (!isAround[x, y]) _pixels[(cy * Cell + y) * Size + cx * Cell + x] = At(x, y);
     }
 }
