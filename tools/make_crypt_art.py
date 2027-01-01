@@ -332,7 +332,109 @@ def grave(k):
     return c.outlined()
 
 
+VIOLET = [(136, 88, 184, 255), (88, 48, 136, 255), (56, 24, 88, 255)]
+
+
+def king_skull(k):
+    """64 by 56, the crown with it: 0 shut, 1 the jaw open and the eyes alight, 2 slumped, the ember in the brow to be seen; 3 without its crown, for the last fight and Link's hands."""
+    c, (hi, mid, low) = Cell(64, 56), PALE
+    jaw = [0, 7, 3, 0][k]
+    # jaw
+    c.box(19, 41 + jaw, 26, 9, low); c.box(20, 41 + jaw, 24, 7, mid)
+    for i in range(21, 43, 4): c.box(i, 39 + jaw, 3, 4, hi)
+    if jaw: c.box(20, 38, 24, jaw + 1, DARK)
+    # the head
+    c.oval(8, 9, 48, 34, low); c.oval(8, 8, 48, 32, mid); c.oval(11, 8, 38, 22, hi); c.box(17, 32, 30, 8, mid); c.box(17, 38, 30, 2, low)
+    for i in range(19, 46, 4): c.box(i, 38, 3, 4, hi)
+    # eyes and nose
+    lit = k in (1, 3)
+    for x in (14, 37):
+        c.oval(x, 20, 13, 13, DARK)
+        if k != 2: c.oval(x + 4, 24, 5, 5, (72, 136, 255, 255)); c.box(x + 5, 25, 3, 3, (216, 240, 255, 255) if lit else (144, 192, 255, 255))
+    c.poly((32, 29), (28, 36), (36, 36), c=DARK)
+    c.line(44, 9, 41, 14, 45, 18, c=low); c.line(12, 18, 17, 20, c=low)
+    if k == 2: c.oval(26, 10, 12, 12, EMBER); c.oval(28, 12, 8, 8, (255, 208, 96, 255)); c.box(31, 14, 3, 3, (255, 255, 232, 255))
+    elif k == 3: c.oval(28, 12, 8, 8, LINE); c.oval(30, 14, 4, 4, EMBER)
+    if k != 3:
+        c.box(13, 6, 38, 6, GOLD[1]); c.box(13, 6, 38, 2, GOLD[0]); c.box(13, 11, 38, 1, GOLD[2])
+        for x in (13, 21, 29, 37, 45): c.poly((x, 6), (x + 5, 6), (x + 2, 0), c=GOLD[1]); c.line(x + 1, 5, x + 2, 1, c=GOLD[0])
+        for x in (19, 30, 41): c.box(x, 7, 4, 3, (208, 48, 72, 255))
+        if k == 2: c.oval(26, 10, 12, 12, EMBER); c.oval(28, 12, 8, 8, (255, 208, 96, 255)); c.box(31, 14, 3, 3, (255, 255, 232, 255))
+    return c.outlined()
+
+
+def king_body():
+    """176 by 96: shoulders, spine and ribs, a torn cloak behind; its lower edge is the grave's."""
+    c, (hi, mid, low) = Cell(176, 96), PALE
+    c.poly((34, 18), (142, 18), (168, 95), (8, 95), c=VIOLET[2])
+    for x in range(14, 164, 15): c.poly((x + 8, 28), (x + 13, 95), (x + 3, 95), c=VIOLET[1])
+    c.box(83, 10, 10, 85, low); c.box(84, 10, 7, 85, mid)
+    for y in range(12, 95, 7): c.box(82, y, 12, 4, hi); c.box(82, y + 3, 12, 1, low)
+    for i, y in enumerate((30, 43, 56, 69, 82)):
+        w = [46, 50, 48, 42, 34][i]
+        for side in (-1, 1):
+            a = (88 - w, y - 8, 88 + w, y + 18)
+            start, end = (180, 265) if side < 0 else (275, 360)
+            c.d.arc(a, start, end, fill=low, width=7); c.d.arc((a[0], a[1] - 1, a[2], a[3] - 1), start, end, fill=mid, width=5); c.d.arc((a[0] + 1, a[1] - 1, a[2] - 1, a[3] - 1), start, end, fill=hi, width=2)
+    for x in (18, 126):
+        c.oval(x, 10, 34, 26, GOLD[2]); c.oval(x, 9, 34, 23, GOLD[1]); c.oval(x + 4, 10, 22, 12, GOLD[0])
+        for i in (4, 14, 24): c.poly((x + i, 12), (x + i + 6, 12), (x + i + 3, 2), c=PALE[0])
+    c.box(48, 16, 80, 6, mid); c.box(48, 16, 80, 2, hi)
+    return c.outlined()
+
+
+def king_hand(k):
+    """48 by 40, the left one (on the screen): 0 open over the floor, 1 a fist, 2 stuck in the floor, 3 reaching, palm up."""
+    c, (hi, mid, low) = Cell(48, 40), PALE
+    c.box(18, 0, 5, 12, mid); c.box(25, 0, 5, 12, mid); c.box(18, 0, 2, 12, hi); c.box(25, 0, 2, 12, hi)
+    c.box(14, 9, 20, 5, GOLD[1]); c.box(14, 9, 20, 2, GOLD[0])
+    if k == 1:
+        c.oval(8, 13, 32, 24, low); c.oval(8, 12, 32, 22, mid)
+        for x in (10, 17, 24, 31): c.oval(x, 20, 8, 14, low); c.oval(x, 19, 7, 12, mid); c.oval(x + 1, 19, 4, 5, hi)
+        c.box(34, 16, 6, 10, mid)
+    else:
+        c.oval(11, 12, 26, 15, low); c.oval(11, 11, 26, 14, mid); c.oval(14, 12, 16, 7, hi)
+        long = [13, 0, 8, 15][k]
+        for i, x in enumerate((8, 16, 24, 32)):
+            e = x + [-3, -1, 1, 3][i]
+            for a, b in ((0, 0.5), (0.5, 1)):
+                c.line(x + 3 + (e - x) * a, 23 + long * a, x + 3 + (e - x) * b, 23 + long * b, c=mid, w=5)
+            c.box(x + (e - x) // 2 + 1, 23 + long // 2, 5, 2, hi); c.poly((e, 22 + long), (e + 6, 22 + long), (e + 3, 26 + long), c=hi)
+        c.line(36, 18, 43, 26 if k != 3 else 18, c=mid, w=5); c.box(41, 25 if k != 3 else 17, 4, 4, hi)
+        if k == 2: c.box(6, 33, 37, 6, (0, 0, 0, 0))
+    return c.outlined()
+
+
+def heap_of_hand():
+    c, (hi, mid, low) = Cell(40, 28), PALE
+    c.oval(3, 16, 34, 10, low)
+    for p in ((4, 22, 15, 15), (12, 24, 24, 20), (35, 22, 26, 14), (20, 25, 34, 24), (16, 12, 10, 20), (24, 10, 30, 19)): c.line(*p, c=mid, w=4); c.box(p[0] - 1, p[1] - 1, 4, 4, hi); c.box(p[2] - 1, p[3] - 1, 4, 4, hi)
+    c.box(12, 12, 17, 5, GOLD[1]); c.box(12, 12, 17, 2, GOLD[0])
+    return c.outlined()
+
+
+def king_arm():
+    c = Cell(16, 16)
+    c.oval(2, 2, 12, 12, PALE[2]); c.oval(2, 1, 12, 11, PALE[1]); c.oval(4, 2, 7, 5, PALE[0])
+    return c.outlined()
+
+
+def king_rib():
+    """A rib that stands in the floor: 24 by 40."""
+    c = Cell(24, 40)
+    c.oval(3, 32, 18, 6, STONE[2])
+    c.d.arc((-16, 2, 18, 66), 285, 360, fill=PALE[2], width=7); c.d.arc((-16, 1, 17, 66), 285, 360, fill=PALE[1], width=5); c.d.arc((-15, 1, 15, 66), 290, 355, fill=PALE[0], width=2)
+    return c.outlined()
+
+
 def main():
+    sheet("king-skull", [king_skull(i) for i in range(4)], 4)
+    sheet("king-body", [king_body()], 1)
+    Image.open(OUT + "king-body.png").crop((0, 0, 176, 80)).save(OUT + "king-body.png", optimize=True)    # (the rest is in the grave)
+    sheet("king-hand", [king_hand(i) for i in range(4)], 4)
+    sheet("king-hand-heap", [heap_of_hand()], 1)
+    sheet("king-arm", [king_arm()], 1)
+    sheet("king-rib", [king_rib()], 1)
     sheet("grave", [grave(i) for i in range(3)], 3)
     sheet("skeletons", [skeleton(b, way, step) for b in (PALE, RED, BLUE) for way in range(3) for step in range(3)], 9)
     sheet("bow", [bow(0), bow(1)], 2)

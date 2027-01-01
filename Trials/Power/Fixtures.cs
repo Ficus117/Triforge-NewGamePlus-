@@ -144,14 +144,14 @@ internal sealed class Plate(Crypt crypt, Area area) : Fixture(area)
 }
 
 /// <summary>A stone coffin. Bones thrown into it stay there, and its lid shuts over them.</summary>
-internal sealed class Coffin(Crypt crypt, string id, int x, int y, Rank? owner) : Fixture(new Area(x, y, 2, 2))
+internal class Coffin(Crypt crypt, string id, int x, int y, Rank? owner) : Fixture(new Area(x, y, 2, 2))
 {
     private const int LidTime = 24;
     private int _lid;
 
     public string Id => id;
     public Rank? Owner => owner;
-    public bool IsShut => crypt.Has(id);
+    public virtual bool IsShut => crypt.Has(id);
     public override bool IsSolid => true;
 
     public override void Begin()
@@ -163,11 +163,11 @@ internal sealed class Coffin(Crypt crypt, string id, int x, int y, Rank? owner) 
     protected override void Settle() => Behave(Area, TileBehavior.Solid);
 
     /// <summary>It takes these bones: its owner's, or anybody's when it is nobody's.</summary>
-    public bool Takes(Sprite s) => !IsShut && (owner == null ? s.ModType is Skeleton : s.ModType is Captain captain && captain.Rank == owner);
+    public virtual bool Takes(Sprite s) => !IsShut && (owner == null ? s.ModType is Skeleton : s.ModType is Captain captain && captain.Rank == owner);
 
-    public bool IsReached(Sprite s) => new Box(Left - 2, Top - 2, 2 * Tile + 4, 2 * Tile + 4).Overlaps(new Box(s.X + 2, s.Y + 2, 12, 12));
+    public bool IsReached(Sprite s) => new Box(Left - 6, Top - 6, 2 * Tile + 12, 2 * Tile + 12).Overlaps(new Box(s.X + 2, s.Y + 2, 12, 12));
 
-    public void Shut()
+    public virtual void Shut()
     {
         crypt.Keep(id);
         Game.Sound.PlayEffect(SoundEffect.HeavyPush);
@@ -250,7 +250,7 @@ internal sealed class Crystal(Crypt crypt, int x, int y) : Fixture(new Area(x, y
 /// <summary>The belt of the Bone Mill. It carries what lies on it through the wall, to the switch or back to the hole.</summary>
 internal sealed class Belt(Crypt crypt) : Fixture(CryptPlan.Belt)
 {
-    private const double Speed = 0.42;    // (pixels a frame)
+    private const double Speed = 0.8;    // (pixels a frame)
     private const int Arrow = 8;
 
     private double _moved;

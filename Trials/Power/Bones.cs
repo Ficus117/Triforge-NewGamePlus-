@@ -56,6 +56,12 @@ internal abstract class Bones : ModSpriteType
     /// <summary>A frame of its fight.</summary>
     protected abstract void Fight(Sprite s, BonesState st);
 
+    /// <summary>To touch it hurts, now.</summary>
+    protected virtual bool Touches(Sprite s, BonesState st) => true;
+
+    /// <summary>Link's blows hold it up.</summary>
+    protected virtual bool IsPushedBack => true;
+
     protected abstract void DrawStanding(Sprite s, BonesState st);
 
     protected abstract ModImage Heap { get; }
@@ -84,7 +90,7 @@ internal abstract class Bones : ModSpriteType
         switch (st.Mode)
         {
             case BonesMode.Fights:
-                if (!s.CheckContactWithLink() && s.RecoilTimer > 0) { st.Alone = 0; break; }
+                if (!(Touches(s, st) && s.CheckContactWithLink()) && s.RecoilTimer > 0 && IsPushedBack) { st.Alone = 0; break; }
                 Fight(s, st);
                 break;
             case BonesMode.Lies:
@@ -113,7 +119,7 @@ internal abstract class Bones : ModSpriteType
         StandUp(s, st);
     }
 
-    public void StandUp(Sprite s, BonesState st)
+    public virtual void StandUp(Sprite s, BonesState st)
     {
         (st.Mode, st.Taken, st.Step, st.Clock, st.Alone) = (BonesMode.Fights, 0, 0, Second / 2, 0);
         s.Untouchable = s.IgnoresProjectiles = false;
@@ -130,6 +136,12 @@ internal abstract class Bones : ModSpriteType
         s.PlaySound(SoundEffect.EnemyHit);
     }
 
+    /// <summary>What must not fall into the hole lies at its edge.</summary>
+    public static void ToFloor(Sprite s)
+    {
+        for (int i = 0; i < 80 && !Crypt.Now.CanWalk(s.X, s.Y); i++) s.Y++;
+    }
+
     /// <summary>It is in Link's hands no more; he stands there with them empty.</summary>
     public static void LetGo(Sprite s)
     {
@@ -140,8 +152,11 @@ internal abstract class Bones : ModSpriteType
         s.VelocityZ = 0;
     }
 
+    /// <summary>A blow, and not what a medallion does to all in the room.</summary>
+    protected static bool IsStrike(DamageArgs hit) => hit.Amount > 0 && hit.Weapon is not (Weapon.Bombos or Weapon.Ether or Weapon.Quake or Weapon.Powder or Weapon.Boomerang or Weapon.Hookshot);
+
     /// <summary>A blow of Link's.</summary>
-    public void Struck(Sprite s, DamageArgs hit)
+    public virtual void Struck(Sprite s, DamageArgs hit)
     {
         var st = Of(s);
         if (st.Mode != BonesMode.Fights) { hit.Amount = 0; return; }
@@ -156,7 +171,7 @@ internal abstract class Bones : ModSpriteType
         if (st.Taken >= Strength(st)) Collapse(s, st);
     }
 
-    public void Collapse(Sprite s, BonesState st)
+    public virtual void Collapse(Sprite s, BonesState st)
     {
         (st.Mode, st.Left, st.Falls) = (BonesMode.Lies, HeapTime, st.Falls + 1);
         s.Untouchable = s.IgnoresProjectiles = true;

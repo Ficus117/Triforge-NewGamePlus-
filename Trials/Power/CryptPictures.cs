@@ -26,6 +26,13 @@ internal sealed class CryptPictures(ModContext context)
 
     public ModImage Grave { get; } = Of(context, "grave", 32, 32);
 
+    public ModImage KingsSkull { get; } = Of(context, "king-skull", 64, 56);
+    public ModImage KingsBody { get; } = Of(context, "king-body", 176, 80);
+    public ModImage KingsHand { get; } = Of(context, "king-hand", 48, 40);
+    public ModImage KingsHandHeap { get; } = Of(context, "king-hand-heap", 40, 28);
+    public ModImage KingsArm { get; } = Of(context, "king-arm", 16, 16);
+    public ModImage KingsRib { get; } = Of(context, "king-rib", 24, 40);
+
     public ModImage Captain(Rank rank) => Of(_context, $"captain-{rank.ToString().ToLowerInvariant()}", 48, 48);
 
     private static ModImage Of(ModContext context, string name, int width, int height) => context.LoadImage($"Content/power/{name}.png", width, height);

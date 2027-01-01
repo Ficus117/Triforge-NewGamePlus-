@@ -117,6 +117,13 @@ internal sealed class Treasury(ModFileData file, Adventure adventure)
         else e.Item = ReceiptId.PieceOfHeart;
     }
 
+    /// <summary>What no place of the game gives, but a trial's chest: in every further adventure it is worth rupees.</summary>
+    public void GivingOwn(ItemGivingArgs e, Treasure treasure, ReceiptId shown)
+    {
+        if (IsComplete(treasure)) e.Item = ReceiptId.ThreeHundredRupees;
+        else GiveLevel(e, treasure, shown);
+    }
+
     /// <summary>The magic given at this place: a bigger meter too, if Link has all the rest already.</summary>
     public void FindMagic(string place, bool isMore)
     {

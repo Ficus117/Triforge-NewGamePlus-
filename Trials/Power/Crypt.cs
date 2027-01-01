@@ -14,7 +14,7 @@ internal sealed class Crypt
     private const int LeftBehind = 3 * Second, Far = 20 * Tile;
     private const int WallmasterEvery = 11 * Second;
 
-    private const string WardDone = "Ward", StairDone = "Stair", SlabsDone = "Slabs", OssuaryDone = "Ossuary";
+    private const string WardDone = "Ward", MillDone = "Mill", StairDone = "Stair", SlabsDone = "Slabs", OssuaryDone = "Ossuary";
     private const string FirstKey = "Key1", SecondKey = "Key2", BigKey = "BigKey";
 
     public static Crypt Now { get; private set; }
@@ -28,6 +28,8 @@ internal sealed class Crypt
     private readonly KeyDrop _keyDrop;
     private readonly CryptDark _dark;
     private readonly Tomb _tomb;
+    private readonly King _king;
+    private readonly Gate _throneGate;
     private readonly List<Fixture> _fixtures = [];
     private readonly List<Gate> _gates = [];
     private readonly List<Coffin> _coffins = [];
@@ -36,7 +38,7 @@ internal sealed class Crypt
     private readonly List<(int Chamber, int Index, int Frames)> _comingBack = [];
     private readonly Gate _stairGate, _wardGate, _millGate, _slabsGate, _graveGate;
     private readonly Plate _wardLeft, _wardRight, _bridgeWest, _bridgeEast, _millPlate, _slabsPlate;
-    private readonly Chamber _stair, _ward, _ossuary, _catacomb;
+    private readonly Chamber _stair, _ward, _ossuary, _catacomb, _grave;
     private Chamber _here;
     private bool _isIn;
     private int _clock;
@@ -58,12 +60,16 @@ internal sealed class Crypt
 
         _stairGate = Add(new Gate(this, StairDone, CryptPlan.StairWay with { Y = 79, Height = 1 }, Pictures.Gate));
         _wardGate = Add(new Gate(this, WardDone, CryptPlan.BridgeWay with { X = 42, Width = 1 }, Pictures.Gate));
-        _millGate = Add(new Gate(this, "Mill", new Area(108, 66, 2, 2), Pictures.Gate));
+        _millGate = Add(new Gate(this, MillDone, new Area(108, 66, 2, 2), Pictures.Gate));
         _slabsGate = Add(new Gate(this, SlabsDone, CryptPlan.HammerWay with { X = 18, Width = 1 }, Pictures.Gate));
         _graveGate = Add(new Gate(this, OssuaryDone, CryptPlan.GraveWay with { Y = 31, Height = 1 }, Pictures.Gate));
         Add(new Gate(this, "EastLock", CryptPlan.EastWay with { X = 92, Width = 1 }, Pictures.Gate, GateLock.Small));
         Add(new Gate(this, "DownLock", CryptPlan.DownWay with { Y = 76, Height = 1 }, Pictures.Gate, GateLock.Small));
         Add(new Gate(this, "KingsLock", CryptPlan.KingsWay with { Y = 57, Height = 1 }, Pictures.Gate, GateLock.Big));
+
+        _throneGate = Add(new Gate(this, "Throne", CryptPlan.GraveWay with { Y = 28, Height = 1 }, Pictures.Gate));
+        _king = new King(context, this);
+        foreach (var fixture in _king.Fixtures) Add(fixture);
 
         Add(new Coffin(this, "StairCoffin", 77, 85, null));
         Add(new Coffin(this, "SwordCoffin", 72, 61, Rank.Sword));
@@ -76,10 +82,10 @@ internal sealed class Crypt
         _bridgeEast = Add(new Plate(this, new Area(32, 70, 2, 2)));
         _millPlate = Add(new Plate(this, new Area(112, 61, 1, 1)));
         _slabsPlate = Add(new Plate(this, new Area(21, 80, 2, 2)));
-        Add(new Post(this, 27, 66, () => _bridgeWest.IsDown));
-        Add(new Post(this, 33, 66, () => _bridgeEast.IsDown));
+        Add(new Post(this, 26, 63, () => _bridgeWest.IsDown));
+        Add(new Post(this, 34, 68, () => _bridgeEast.IsDown));
         Add(new Post(this, 107, 72, () => true));
-        Add(new Post(this, 101, 71, () => true));
+        Add(new Post(this, 100, 74, () => true));
         Belt = Add(new Belt(this));
         Add(new Crystal(this, 102, 65));
         Add(new Crystal(this, 116, 63));
@@ -91,6 +97,7 @@ internal sealed class Crypt
             [new(73, 38), new(79, 38, Skeleton.Red), new(86, 38), new(73, 43, Skeleton.Red), new(86, 43, Skeleton.Red), new(73, 48), new(83, 47), new(87, 48)],
             EmptyOnce: OssuaryDone);
         _catacomb = new("Catacomb", CryptPlan.Catacomb, []);
+        _grave = new("Grave", CryptPlan.KingsGrave with { Height = 18 }, []);
         _chambers =
         [
             _stair, new("Hall", CryptPlan.Hall, []), _ward, new("Bridge", CryptPlan.Bridge, [new(35, 62), new(36, 70, Skeleton.Red)]),
@@ -101,7 +108,7 @@ internal sealed class Crypt
                 new(127, 72.5, Skeleton.Archer, -1), new(132.5, 72.5, Skeleton.Archer, -1), new(138, 72.5, Skeleton.Archer, -1),
             ], IsReplaced: false),
             new("BowTomb", CryptPlan.BowTomb, []), _catacomb, new("Slabs", CryptPlan.Slabs, [new(39, 79), new(39, 88)]),
-            new("HammerTomb", CryptPlan.HammerTomb, []), _ossuary, new("Grave", CryptPlan.KingsGrave, []),
+            new("HammerTomb", CryptPlan.HammerTomb, []), _ossuary, _grave,
         ];
     }
 
@@ -110,6 +117,9 @@ internal sealed class Crypt
     public Belt Belt { get; }
     public ModDungeon Dungeon => _trial.Dungeon;
     public Trial Trial => _trial;
+    /// <summary>The number of the room Link is in.</summary>
+    public int Here => Array.IndexOf(_chambers, _here);
+
     public int Hardness => Math.Max(1, _adventure.Hardness);
 
     /// <summary>Frames a skeleton lies, and a captain.</summary>
@@ -176,6 +186,12 @@ internal sealed class Crypt
             coffin.Shut();
             return true;
         }
+        if (s.ModType is Skeleton && _king.IsHit(s))
+        {
+            s.PlaySound(SoundEffect.Shatter);
+            s.Remove();
+            return true;
+        }
         if (Math.Abs(s.VelocityX) + Math.Abs(s.VelocityY) < 16) return false;
         // coming down over a switch or the belt, they stay there
         if (s.VelocityZ < 0 && _fixtures.Any(one => one is Power.Belt or Plate { IsDown: false } && one.IsUnder(s)))
@@ -183,13 +199,11 @@ internal sealed class Crypt
             s.Stop();
             return false;
         }
-        foreach (var other in Bones.All.Where(one => one != s && Bones.Fights(one) && one.HitBox.Overlaps(s.HitBox)).ToList())
+        // they bowl over the skeletons they meet, and fly on
+        foreach (var other in Bones.All.Where(one => one != s && one.ModType is Skeleton && Bones.Fights(one) && one.HitBox.Overlaps(s.HitBox)).ToList())
         {
-            var bones = (Bones)other.ModType;
-            if (other.ModType is Skeleton) bones.Collapse(other, Bones.Of(other));
-            (s.VelocityX, s.VelocityY) = (-s.VelocityX / 4, -s.VelocityY / 4);
+            ((Bones)other.ModType).Collapse(other, Bones.Of(other));
             s.PlaySound(SoundEffect.EnemyHit);
-            return false;
         }
         return false;
     }
@@ -199,11 +213,14 @@ internal sealed class Crypt
     {
         if (!IsHoleAt(s.X + 8, s.Y + 10)) return;
         s.PlaySound(SoundEffect.Fall);
-        Gone(s, st);
+        if (s.ModType is KingsSkull) _king.Buried(s);
+        else if (s.ModType is KingsHand) Bones.ToFloor(s);
+        else Gone(s, st);
     }
 
     public void Destroyed(Sprite s, BonesState st)
     {
+        if (s.ModType is KingsHand or KingsSkull) return;
         s.PlaySound(SoundEffect.Shatter);
         Gone(s, st);
     }
@@ -221,6 +238,7 @@ internal sealed class Crypt
     /// <summary>A coffin's lid has shut.</summary>
     public void Laid(Coffin coffin)
     {
+        if (coffin is HandCoffin) return;
         if (coffin.Owner == null)
         {
             _stairGate.OpenForGood();
@@ -237,7 +255,7 @@ internal sealed class Crypt
         int laid = _coffins.Count(one => one.Owner != null && one.IsShut);
         string[] keys = [FirstKey, SecondKey, BigKey];
         for (int i = 0; i < laid; i++)
-            if (!Has(keys[i])) _keyDrop.Fall(WorldX(79.5), WorldY(66), keys[i], i == 2);
+            if (!Has(keys[i])) _keyDrop.Fall(WorldX(79.5) + 20 * (i % 2), WorldY(66), keys[i], i == 2);
     }
 
     /// <summary>Link has taken a key.</summary>
@@ -247,6 +265,13 @@ internal sealed class Crypt
         Keep(key);
         if (isBig) Dungeon.HasBigKey = true;
         else Dungeon.Keys++;
+    }
+
+    /// <summary>The big chest holds the King's Grip; the game knows it as the mitts.</summary>
+    public void Giving(ItemGivingArgs e)
+    {
+        if (e.Source is { Kind: ItemSourceKind.Chest, Room: { } room } && CryptPlan.IsPart(room.Id) && e.Item == ReceiptId.TitansMitt)
+            _treasury.GivingOwn(e, Treasure.KingsGrip, ReceiptId.TitansMitt);
     }
 
     public void Struck(DamageArgs hit)
@@ -267,7 +292,7 @@ internal sealed class Crypt
     public void GoOn()
     {
         _isIn = false;
-        _here = null;
+        Leave();
         _comingBack.Clear();
         _tomb.Forget();
     }
@@ -278,6 +303,7 @@ internal sealed class Crypt
         bool isIn = _adventure.IsPlus && Game.World.Module is GameModule.Dungeon or GameModule.Interface && CryptPlan.IsPart(Game.World.LoadedRoom) && Game.World.BigRoom != null;
         if (!isIn)
         {
+            if (_here == _grave && !Game.World.IsIndoors) Leave();
             if (Game.World.Module is not (GameModule.Dungeon or GameModule.Interface)) _isIn = false;
             return;
         }
@@ -290,7 +316,14 @@ internal sealed class Crypt
         }
         if (Game.World.IsPlaying) Play();
         foreach (var fixture in _fixtures) fixture.Draw();
+        _king.Draw();
         _dark.Draw(_here == _catacomb);
+    }
+
+    private void Leave()
+    {
+        _king.Rest();
+        _here = null;
     }
 
     private void Play()
@@ -301,6 +334,7 @@ internal sealed class Crypt
         if (chamber != null && chamber != _here) Come(chamber);
         foreach (var fixture in _fixtures) fixture.Update();
         Puzzles();
+        _king.Update();
         CaptainsLeftBehind();
         ComeBack();
         if (_here == _catacomb && _clock % WallmasterEvery == 0) SendWallmaster();
@@ -310,7 +344,8 @@ internal sealed class Crypt
     {
         if (_wardLeft.IsDown && _wardRight.IsDown && !Has(WardDone)) Solve(_wardGate);
         if (_slabsPlate.IsDown && !Has(SlabsDone)) Solve(_slabsGate);
-        _millGate.Set(_millPlate.IsDown);
+        if (_millPlate.IsDown && !Has(MillDone)) Solve(_millGate);
+        _throneGate.Set(!_king.IsFighting);
         if (_here == _ossuary && !Has(OssuaryDone) && Bones.All.Where(s => s.ModType is Skeleton && _chambers[Bones.Of(s).Chamber] == _ossuary).ToList() is { } all &&
             all.Count == _ossuary.Skeletons.Length && all.All(s => !Bones.Fights(s))) Solve(_graveGate);
     }
@@ -328,6 +363,7 @@ internal sealed class Crypt
             if (s.ModType is Skeleton && Bones.Of(s).Mode != BonesMode.Carried && Bones.Of(s).Chamber != Array.IndexOf(_chambers, chamber)) s.Remove();
         foreach (var s in Game.Actors.ModSprites.Where(s => s.ModType is Wheel).ToList()) s.Remove();
         _comingBack.Clear();
+        if (_here == _grave) _king.Rest();
         _here = chamber;
         int number = Array.IndexOf(_chambers, chamber);
         if ((chamber.EmptyOnce == null || !Has(chamber.EmptyOnce)) && !Bones.All.Any(s => s.ModType is Skeleton && Bones.Of(s).Chamber == number && Bones.Of(s).Mode != BonesMode.Carried))
@@ -337,8 +373,10 @@ internal sealed class Crypt
             case "SwordTomb": WakeCaptain(Rank.Sword, 25, 42); break;
             case "BowTomb": WakeCaptain(Rank.Bow, 132, 42); break;
             case "HammerTomb": WakeCaptain(Rank.Hammer, 6, 82); break;
+            case "Grave": _king.Come(); break;
             case "Hall":
                 DropKeys();
+                SendPoes();
                 break;
             case "Mill":
                 _wheel.Roll(WorldX(108.5), WorldY(70.5), WorldX(108.5), WorldY(73.5), 1.1);
@@ -356,6 +394,19 @@ internal sealed class Crypt
         var place = _chambers[chamber].Skeletons[index];
         var s = _skeleton.Raise(WorldX(place.X), WorldY(place.Y), chamber, place.Color);
         if (s != null) Bones.Of(s).Turn = place.Turn;
+    }
+
+    /// <summary>The king calls one of his dead.</summary>
+    public void Call(int x, int y)
+    {
+        if (_skeleton.Raise(x, y, Here, Random.Shared.Next(2) == 0 ? Skeleton.Red : Skeleton.Pale) is not { } s) return;
+        Bones.Of(s).IsGuest = true;
+        s.PlaySound(SoundEffect.Rattle);
+    }
+
+    public void DrawBar(Triforge.Presentation.Ui.UiPainter p)
+    {
+        if (_isIn) _king.DrawBar(p);
     }
 
     private void ComeBack()
@@ -401,6 +452,14 @@ internal sealed class Crypt
     {
         foreach (var gibdo in Game.Actors.OfType<Sprite>().Where(s => s.GameType == SpriteId.Gibdo).ToList()) gibdo.Remove();
         foreach (var (x, y) in s_gibdos) Game.Enemies[EnemyId.Gibdo].SpawnAnyway(WorldX(x), WorldY(y));
+    }
+
+    // One for each captain at rest: what was in him is not.
+    private void SendPoes()
+    {
+        foreach (var poe in Game.Actors.OfType<Sprite>().Where(s => s.GameType == SpriteId.Poe).ToList()) poe.Remove();
+        int laid = _coffins.Count(one => one.Owner != null && one.IsShut);
+        for (int i = 0; i < laid; i++) Game.Enemies[EnemyId.Poe].SpawnAnyway(WorldX(73 + 6 * i), WorldY(70));
     }
 
     private static void SendWallmaster() => Game.Enemies[EnemyId.Wallmaster].SpawnAnyway(Game.Link.X, Game.Link.Y);

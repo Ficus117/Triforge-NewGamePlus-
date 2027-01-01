@@ -22,7 +22,7 @@ internal sealed class Captain(Crypt crypt, Rank rank, ModImage standing, ModImag
     protected override int HeapFrame(BonesState st) => (int)rank;
     protected override int HeapTime => crypt.CaptainsHeapTime;
     protected override int Strength(BonesState st) => s_strikes[Math.Min(st.Falls, s_strikes.Length - 1)];
-    protected override int Felt(Sprite s, BonesState st, DamageArgs hit) => st.Step == IsOpen ? 1 : 0;
+    protected override int Felt(Sprite s, BonesState st, DamageArgs hit) => st.Step == IsOpen && IsStrike(hit) ? 1 : 0;
 
     /// <summary>How much of his strength is left, 0 to 1.</summary>
     public double LeftOf(BonesState st) => st.Mode == BonesMode.Fights ? 1 - st.Taken / (double)Strength(st) : 0;

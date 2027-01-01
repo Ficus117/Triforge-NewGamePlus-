@@ -28,6 +28,7 @@ internal sealed class GreenItems
     public static ModImage PictureOf(Treasure treasure, ReceiptId receipt, int level)
     {
         var picture = Game.Items.ReceiptIcon(receipt);
+        if (treasure == Treasure.KingsGrip) return picture?.Recolor(Bone);
         return level > 0 && treasure is Treasure.Lamp or Treasure.Boomerang ? picture?.Recolor(Greener) : picture;
     }
 
@@ -36,6 +37,13 @@ internal sealed class GreenItems
     {
         int r = Recolor.Red(color), g = Recolor.Green(color), b = Recolor.Blue(color), most = Math.Max(r, Math.Max(g, b)), least = Math.Min(r, Math.Min(g, b));
         return most - least < 40 ? color : Recolor.Rgb(least / 2 + most / 8, most, least / 2 + most / 6);
+    }
+
+    // The king's: the mitts in the color of bones.
+    private static uint Bone(uint color)
+    {
+        int light = (3 * Recolor.Red(color) + 5 * Recolor.Green(color) + Recolor.Blue(color)) / 9;
+        return light < 40 ? color : Recolor.Rgb(Math.Min(255, light + 70), Math.Min(255, light + 55), Math.Min(255, light + 30));
     }
 
     private void Apply()
