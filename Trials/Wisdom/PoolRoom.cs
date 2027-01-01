@@ -27,6 +27,7 @@ internal abstract class PoolRoom : TrialRoom
 {
     public const int Unit = 24;
     private const int AboveTop = 72, Depth = 40, Landing = 40;
+    private const int Head = 8;    // (so much of Link is before what he stands at)
     private const int FramesPerUnit = 30, HopFrames = 22, HopsPast = 20;
 
     private readonly int _cap;
@@ -156,7 +157,7 @@ internal abstract class PoolRoom : TrialRoom
         foreach (var pool in Pools) (pool.Shown, pool.ShownLevel) = (Nearer(pool.Shown, pool.Surface), Nearer(pool.ShownLevel, pool.Level));
         if (_carries && _pool != null)
         {
-            _linkY = Math.Min(_linkY - (_pool.Shown - before) * Unit, South - LinkFeet);
+            _linkY = Math.Clamp(_linkY - (_pool.Shown - before) * Unit, LineOf(_pool.Shown) - Head, South - LinkFeet);
             Game.Link.Y = WorldY((int)Math.Round(_linkY));
         }
         if (Pools.Any(pool => pool.Shown != pool.Surface || pool.ShownLevel != pool.Level)) return;

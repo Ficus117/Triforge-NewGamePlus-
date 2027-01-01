@@ -21,16 +21,22 @@ internal sealed class WisdomTrial
         var trial = new Trial(context, adventure, heart, Pendant.Wisdom);
         _waters = new Waters(context.FileData, () => adventure.Plus);
         _temple = new Temple(context, trial);
-        Func<bool> Gives(ReceiptId item) => () => Game.Link.Receive(item);
+        // (the game counts keys, maps and compasses only for the dungeons it knows)
+        Func<bool> Gives(ReceiptId item, Action<ModDungeon> count) => () =>
+        {
+            if (!Game.Link.Receive(item)) return false;
+            count(trial.Dungeon);
+            return true;
+        };
 
         var stair = new StairRoom(_temple, trial.At(7, 4), () => Passage.Go(_back, SoundEffect.StairsUp));
         var cisterns = new CisternRoom(_temple, trial.At(7, 3));
         var hall = new HallRoom(_temple, trial.At(7, 2), _waters, () => _drainEntrance);
-        var west = new WestBasin(context, _temple, trial.At(6, 2), _waters, new TrialChest(_temple, "Map", Gives(ReceiptId.Map)));
+        var west = new WestBasin(context, _temple, trial.At(6, 2), _waters, new TrialChest(_temple, "Map", Gives(ReceiptId.Map, dungeon => dungeon.HasMap = true)));
         var north = new NorthBasin(context, _temple, trial.At(7, 1), _waters);
-        var east = new EastBasin(context, _temple, trial.At(8, 2), _waters, new TrialChest(_temple, "Compass", Gives(ReceiptId.Compass)));
-        var ice = new IceRoom(context, _temple, trial.At(8, 1), new TrialChest(_temple, "SmallKey", Gives(ReceiptId.SmallKey)));
-        var guard = new GuardRoom(_temple, trial.At(6, 1), new TrialChest(_temple, "BigKey", Gives(ReceiptId.BigKey)));
+        var east = new EastBasin(context, _temple, trial.At(8, 2), _waters, new TrialChest(_temple, "Compass", Gives(ReceiptId.Compass, dungeon => dungeon.HasCompass = true)));
+        var ice = new IceRoom(context, _temple, trial.At(8, 1), new TrialChest(_temple, "SmallKey", Gives(ReceiptId.SmallKey, dungeon => dungeon.Keys++)));
+        var guard = new GuardRoom(_temple, trial.At(6, 1), new TrialChest(_temple, "BigKey", Gives(ReceiptId.BigKey, dungeon => dungeon.HasBigKey = true)));
         var study = new StudyRoom(_temple, trial.At(9, 2), HallRoom.Pearl, GivePearl);
         var drain = new DrainRoom(_temple, trial.At(7, 5));
         _rooms = [stair, cisterns, hall, west, north, east, ice, guard, study, drain];

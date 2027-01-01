@@ -24,7 +24,7 @@ internal sealed class HallRoom : PlainRoom
         ToCisterns = AddFoot();
         Basins = [AddDoor(32), AddDoor(112), AddDoor(192)];
         Seal = new Way(this, SealX + 8, SealY + 8, Facing.Down).ComesInAt(SealX + 16, SealY + SealSize - 4);
-        foreach (var (x, from, into) in s_levers) Things.Add(new Thing(x, Floor - 20, () => BasinRoom.Pull(_waters, from, into)));
+        foreach (var (x, from, into) in s_levers) Things.Add(new Thing(x, Floor - 10, () => BasinRoom.Pull(_waters, from, into)));
         Things.Add(new Thing(BellX, BellY, Ring));
         waters.Changed += ShowWater;
     }

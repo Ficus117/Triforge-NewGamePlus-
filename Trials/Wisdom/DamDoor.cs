@@ -8,8 +8,8 @@ namespace NewGamePlus.Wisdom;
 /// </summary>
 internal sealed class DamDoor(Trial trial, Temple temple, Func<bool> isPlus, Func<EntranceId> into)
 {
-    private const int X = 256, Width = 32, Y = 32, Height = 40;    // (room pixels: from one lever to the other, to the foot of the wall)
-    private const int LinkWidth = 16, Near = 6, AtWall = 66;
+    private const int X = 256, Width = 32, Y = 32, Height = 32;    // (room pixels: from one lever to the other, to the foot of the wall)
+    private const int LinkWidth = 16, Near = 12, AtWall = 52;
     private const string Opened = "DamDoor";
 
     private static readonly ModImage s_shut = Picture(false), s_open = Picture(true);
@@ -27,15 +27,15 @@ internal sealed class DamDoor(Trial trial, Temple temple, Func<bool> isPlus, Fun
         canvas.Beam(0, 2, Width, 6);
         canvas.Post(0, 8, 5, Height - 8);
         canvas.Post(Width - 5, 8, 5, Height - 8);
-        if (open) canvas.Each(5, 22, Width - 10, Height - 22, (_, y, _) => (y - 22) % 5 == 0 ? Canvas.Ink : Canvas.Mix(Canvas.Ink, Canvas.Stone, (y - 22) / 20.0));
+        if (open) canvas.Each(5, 14, Width - 10, Height - 14, (_, y, _) => (y - 14) % 5 == 0 ? Canvas.Ink : Canvas.Mix(Canvas.Ink, Canvas.Stone, (y - 14) / 20.0));
         else
         {
             canvas.Each(5, 8, Width - 10, Height - 8, (x, _, _) => x is 15 or 16 ? Canvas.Ink : x % 5 == 0 ? Canvas.Pale : Canvas.Stone);
-            canvas.Beam(5, 12, Width - 10, 3);
-            canvas.Beam(5, Height - 6, Width - 10, 3);
+            canvas.Beam(5, 9, Width - 10, 2);
+            canvas.Beam(5, Height - 4, Width - 10, 3);
             // the pendant's shape
-            canvas.Each(8, 15, 16, 18, (x, y, old) => Math.Abs(x - 15.5) + Math.Abs(y - 23.5) is var from && from < 5 ? Canvas.Rgb(206, 49, 49) : from < 7 ? Canvas.Gold : from < 8.5 ? Canvas.Ink : old);
-            canvas[14, 21] = canvas[14, 22] = Canvas.White;
+            canvas.Each(8, 11, 16, 17, (x, y, old) => Math.Abs(x - 15.5) + Math.Abs(y - 18.5) is var from && from < 5 ? Canvas.Rgb(206, 49, 49) : from < 7 ? Canvas.Gold : from < 8.5 ? Canvas.Ink : old);
+            canvas[14, 16] = canvas[14, 17] = Canvas.White;
         }
         return canvas.Picture();
     }

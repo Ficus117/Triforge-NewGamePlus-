@@ -5,7 +5,7 @@ namespace NewGamePlus.Wisdom;
 /// <summary>The cold brazier beside a basin: a shot of ice into it freezes the surface, one of fire melts it again.</summary>
 internal sealed class Brazier
 {
-    private const int Width = 16, Height = 14, Reach = 6;    // (a shot ends at its edge)
+    private const int Width = 16, Height = 14, Reach = 14;    // (a shot ends before its edge, as far off as one step of it)
     private static SpotKind s_kind;
 
     private readonly TrialRoom _room;
