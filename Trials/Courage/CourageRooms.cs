@@ -25,7 +25,7 @@ internal static class CourageRooms
 
         var hollow = New(new SkyRoom(trial, "Hollow", 3, 6, CourageMaps.CloudHollow) { HasSolidRim = true, Catch = OnCloud, Floor = -1 });
         var nest = New(new SkyRoom(trial, "Nest", 3, 8, CourageMaps.FeatherNest) { Catch = (_, _) => (15, 19), Under = hollow, Floor = -2 });
-        var roots = New(new SkyRoom(trial, "Roots", 1, 6, CourageMaps.HangingRoots) { Catch = (_, y) => (26, Math.Clamp(y, 7, 20)), Way = Way.East, Force = Wind.Gale, Under = hollow, Floor = -1 });
+        var roots = New(new SkyRoom(trial, "Roots", 1, 6, CourageMaps.HangingRoots) { Catch = (_, y) => (26, Math.Clamp(y, 7, 20)), Way = Way.East, Force = Wind.Breeze, Under = hollow, Floor = -1 });
         var landing = New(new SkyRoom(trial, "Landing", 3, 4, CourageMaps.Landing) { Way = Way.East, Force = Wind.Breeze, Under = hollow });
         var court = New(new SkyRoom(trial, "Court", 3, 3, CourageMaps.Court) { Way = Way.West, Force = Wind.Breeze, Under = hollow });
         var ledge = New(new SkyRoom(trial, "Ledge", 4, 3, CourageMaps.LedgeWalk) { Way = Way.South, Under = hollow });
@@ -111,7 +111,7 @@ internal static class CourageRooms
         hollow.Blowing = () => isHollowFree |= ++inHollow > 60 && !Game.Actors.OfType<Sprite>().Any(one => one.IsAlive && one.Kind == ActorKind.Enemy);
         hollow.Add(new SkyChest(25, 7, () => Game.Link.Receive(ReceiptId.Compass)) { IsThere = () => isHollowFree || hollow.HasDone("Chest") });
         hollow.Add(new Updraft(15, 15) { Blows = () => isHollowFree, Up = () => (court, 15, 20) });
-        roots.Add(new Weathervane(15, 6));
+        roots.Add(new Weathervane(19, 6));
         roots.Add(new Updraft(25, 14));
         roots.Add(new Updraft(28, 19) { Up = () => (loft, 25, 15) });
         roots.Add(new Updraft(4, 16) { Up = () => (loft, 25, 15) });

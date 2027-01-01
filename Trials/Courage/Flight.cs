@@ -159,7 +159,8 @@ internal sealed class GaleFeather : ModItemType
     private static ModImage Draw()
     {
         uint white = Recolor.Rgb(240, 248, 255), blue = Recolor.Rgb(136, 192, 240), deep = Recolor.Rgb(64, 120, 200), quill = Recolor.Rgb(248, 216, 120);
-        return new Pen(16, 16).Shape(white, (13.5, 1), (14, 6), (9, 12), (4, 12), (4.5, 7), (9, 2)).Shape(blue, (14, 3), (14, 6), (9, 12), (5, 12)).Line(13, 2, 2, 14, 1, quill)
-            .Dot(12, 8, deep).Dot(10, 10, deep).Dot(7, 12, deep).Outline().Done();
+        // broad and bent, its barbs split on one side, the quill bare at its foot
+        return new Pen(16, 16).Shape(blue, (14.5, 1), (14, 7), (10, 11), (5, 12), (7, 8), (10, 4)).Shape(white, (14.5, 1), (9, 1.5), (4, 5), (2.5, 9), (5, 12), (7, 8), (10, 4))
+            .Line(4, 5, 7, 7, 1, blue).Line(7, 2.5, 9, 5, 1, blue).Line(13.5, 8, 9, 7, 1, deep).Line(11, 11, 7, 10, 1, deep).Line(13, 2, 9, 6, 1, quill).Line(9, 6, 5, 11, 1, quill).Line(5, 11, 2, 14, 1, quill).Outline().Done();
     }
 }

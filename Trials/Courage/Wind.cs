@@ -67,7 +67,7 @@ internal sealed class Wind : ModSpriteType
         foreach (var old in Game.Actors.OfType<Sprite>().Where(one => one.ModType == this).ToList()) old.Remove();
         (_restX, _restY, _dragX, _dragY) = (0, 0, 0, 0);
         _rests.Clear();
-        Spawn(Game.Link.X, Game.Link.Y, air => air.AlwaysActive = true);
+        Spawn(Game.Link.X & ~511, Game.Link.Y & ~511, air => air.AlwaysActive = true);
     }
 
     public bool IsSheltered(int x, int y)
@@ -80,7 +80,7 @@ internal sealed class Wind : ModSpriteType
 
     public override void Update(Sprite air)
     {
-        (air.X, air.Y) = (Game.Link.X, Game.Link.Y);
+        (air.X, air.Y) = (Game.Link.X & ~511, Game.Link.Y & ~511);    // (the room's corner: beside Link his own arrows would hit it)
         bool isOnFoot = Game.Link.CurrentMove == null && Game.Link.State is LinkState.Ground or LinkState.StartDash or LinkState.StopDash;
         if (isOnFoot && Force > 0 && ReachesLink) (_dragX, _dragY) = (_dragX + X, _dragY + Y);
         (_restX, _restY) = (_restX + _dragX, _restY + _dragY);
