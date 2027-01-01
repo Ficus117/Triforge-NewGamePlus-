@@ -15,6 +15,7 @@ public sealed class NewGamePlusMod : Mod
         "Items found again gain upgrade levels, listed on a page of the item menu. To start, open a file in which Ganon is beaten.";
 
     private BossFights _bosses;
+    private Wisdom.WisdomTrial _wisdom;
 
     public override void LoadServer(ModServer server) { }    // each player's own adventure: nothing shared
 
@@ -52,15 +53,18 @@ public sealed class NewGamePlusMod : Mod
         var crossroads = new Crossroads(adventure, gates, context.FileData, context.Settings);
         var testing = new Testing(adventure, treasury, modifiers, context.FileData, context.Settings);    // (to be taken out before the release: Testing)
         var trialHeart = context.RegisterSprite(new TrialHeart());    // (for the trials: each is made with it)
+        var wisdom = _wisdom = new Wisdom.WisdomTrial(context, adventure, trialHeart);
         Letters.Add();
         gates.SetRules();
         treasury.Changed += bottles.Read;
         adventure.Changed += treasury.Read;
         adventure.Changed += lantern.Read;
         adventure.Changed += hearts.Forget;
+        adventure.Changed += wisdom.Forget;
         Game.Events.Game.FileStarted.Subscribe(_ =>
         {
             Words.Forget();
+            wisdom.Forget();
             cannoneers.MakeReady();
             adventure.Repair();
             adventure.Read();
@@ -75,6 +79,7 @@ public sealed class NewGamePlusMod : Mod
         Game.Events.Game.StateLoaded.Subscribe(_ =>
         {
             Words.Forget();
+            wisdom.Forget();
             elites.Forget();
             bosses.GoOn(context.FileData);
             parry.Forget();
@@ -151,6 +156,7 @@ public sealed class NewGamePlusMod : Mod
             grapple.Update();
             bottles.Update();
             Words.FrameEnded();
+            wisdom.Update();
             fileSelect.Draw();
         });
         Game.Events.Frame.Ended.Subscribe(_ => lantern.Update(), HandlerOrder.Last);    // (over the light other mods make)
