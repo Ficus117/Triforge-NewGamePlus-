@@ -60,6 +60,7 @@ internal abstract class TrialRoom
     {
         var room = new RoomDefinition { Layout = RoomLayout.OneRoom, Bounds = new RoomArea(0, 0, Width, Height) };
         room.CopyLookFrom(Game.World.Rooms[RoomId.Dam].Original);
+        room.SpriteGraphics = Game.World.Rooms[(RoomId)0x26].Original.SpriteGraphics;    // (the Swamp Palace's enemies)
         room.Collision = RoomCollision.One;
         room.Tag1 = room.Tag2 = RoomTag.None;
         foreach (var way in Ways.Where(one => one.To != null))
@@ -102,7 +103,7 @@ internal abstract class TrialRoom
         Lay();
         foreach (var way in Ways) Set(way.X, way.Y, Way.Width, Foot + (way.Side == Facing.Up ? 8 : 0), IsOpen(way) && IsReached(way) ? TileBehavior.Floor : TileBehavior.Solid);
         LayOver();
-        foreach (var (_, place) in _chests) Set(place.X, place.Y, 16, 16, TileBehavior.Solid);
+        foreach (var (_, place) in _chests.Where(one => !one.Chest.IsHidden())) Set(place.X, place.Y, 16, 16, TileBehavior.Solid);
         for (int v = 0; v < _does.GetLength(1); v++)
             for (int u = 0; u < _does.GetLength(0); u++)
                 if (_does[u, v] is { } does)

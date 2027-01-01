@@ -420,4 +420,15 @@ internal static class Props
         double dx = x - 7.5, dy = y - 7.5, from = Math.Sqrt(dx * dx + dy * dy), light = Math.Sqrt((x - 5) * (x - 5) + (y - 5) * (y - 5));
         return from > 7.2 ? 0 : from > 6.2 ? Canvas.Ink : light < 1.6 ? Canvas.White : light < 5 ? Canvas.Rgb(165, 231, 239) : light < 8 ? Canvas.Rgb(82, 165, 222) : Canvas.Rgb(49, 90, 173);
     }));
+
+    /// <summary>Stone that stands out of the water, for Link to stand on.</summary>
+    public static readonly ModImage Island = Made(48, 40, PaintIsland), WideIsland = Made(64, 48, PaintIsland);
+
+    private static void PaintIsland(Canvas canvas)
+    {
+        canvas.Slabs(0, 0, canvas.Width, canvas.Height - 8);
+        canvas.Bricks(0, canvas.Height - 8, canvas.Width, 8, Canvas.Ink, Canvas.Deep, Canvas.Stone);
+        canvas.Beam(0, canvas.Height - 10, canvas.Width, 4);
+        canvas.Each(0, 0, canvas.Width, canvas.Height - 9, (x, y, old) => x is 0 or 1 || y is 0 or 1 || x >= canvas.Width - 2 ? x == 0 || y == 0 || x == canvas.Width - 1 ? Canvas.Ink : Canvas.Pale : old);
+    }
 }

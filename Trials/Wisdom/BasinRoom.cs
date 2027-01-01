@@ -8,6 +8,8 @@ internal abstract class BasinRoom : PoolRoom
     private const int Across = 256, BrazierX = 40;
 
     private readonly Brazier _brazier;
+    private readonly Foes _foes;
+    private bool _isQuiet;    // (its enemies are beaten: until Link leaves the temple)
 
     protected BasinRoom(ModContext context, Temple temple, RoomId id, Basin basin, Waters waters) : base(temple, id, Across, Waters.CapOf(basin))
     {
@@ -15,12 +17,32 @@ internal abstract class BasinRoom : PoolRoom
         Pool = new Pool(Side, Across - 2 * Side, Waters.CapOf(basin), () => waters[basin], () => waters.IceIn(basin));
         Pools.Add(Pool);
         _brazier = new Brazier(context, this, BrazierX, South + 8, () => waters.IceIn(basin) != null, Freeze, Melt);
+        _foes = new Foes(this);
         waters.Changed += Flow;
+        waters.Changed += () => { if (IsHere) _foes.Dismiss(); };
+        temple.Left += () => _isQuiet = false;
     }
 
     protected Basin Basin { get; }
     protected Waters Waters { get; }
     protected Pool Pool { get; }
+
+    // In deep water they swim, on the dry floor they walk. Ice and shallow water have none.
+    public override void Entered()
+    {
+        base.Entered();
+        _foes.Forget();
+        if (_isQuiet || Pool.Ice != null || Pool.Level == 1) return;
+        var (foe, y) = Pool.Level == 0 ? (EnemyId.Stalfos, Floor + 12) : (EnemyId.Hover, LineOf(Pool.Level) + 24);
+        _foes.Call(foe, 64, y);
+        _foes.Call(foe, 176, y);
+    }
+
+    public override void Update()
+    {
+        base.Update();
+        _isQuiet |= _foes.AreBeaten;
+    }
 
     private void Freeze()
     {

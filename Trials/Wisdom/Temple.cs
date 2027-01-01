@@ -16,6 +16,7 @@ internal sealed class Temple
     private readonly Dictionary<string, bool> _done = [];    // (the file is asked once)
     private double _hopSpeed;
     private int _hopFrames, _hintWait;
+    private bool _wasIn;
 
     public Temple(ModContext context, Trial trial)
     {
@@ -28,6 +29,9 @@ internal sealed class Temple
         _hop.Over = LinkOver.Floors | LinkOver.Ledges | LinkOver.Walls;
         _hop.Started = move => (move.SpeedX, move.SpeedY, move.Gravity, move.Rise) = (0, _hopSpeed, .2, .1 * _hopFrames);
     }
+
+    /// <summary>Link is outside of it.</summary>
+    public event Action Left;
 
     public ModDungeon Dungeon => _trial.Dungeon;
 
@@ -66,6 +70,8 @@ internal sealed class Temple
 
     public void Update()
     {
+        if (_wasIn && !_trial.IsHere) Left?.Invoke();
+        _wasIn = _trial.IsHere;
         if (_hintWait > 0 && Game.World.IsPlaying) _hintWait--;
     }
 

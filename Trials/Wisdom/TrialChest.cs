@@ -9,6 +9,9 @@ internal sealed class TrialChest(Temple temple, string deed, Func<bool> give)
     private int _x, _y;
     private Func<bool> _isAtIt;
 
+    /// <summary>It is not there yet, while this says so.</summary>
+    public Func<bool> IsHidden { get; set; } = () => false;
+
     public bool IsOpened => temple.HasDone(deed);
 
     /// <summary>Where it stands, 16 x 16, and whether Link can get at it.</summary>
@@ -22,10 +25,13 @@ internal sealed class TrialChest(Temple temple, string deed, Func<bool> give)
 
     private void Open()
     {
-        if (IsOpened || !_isAtIt() || !give()) return;
+        if (IsOpened || IsHidden() || !_isAtIt() || !give()) return;
         temple.Do(deed);
         Game.Sound.PlayEffect(SoundEffect.ChestOpen);
     }
 
-    public void Draw() => Temple.Draw(IsOpened ? Props.OpenChest : Props.ClosedChest, Game.World.Rooms.WorldX(_room.Id, _x), Game.World.Rooms.WorldY(_room.Id, _y));
+    public void Draw()
+    {
+        if (!IsHidden()) Temple.Draw(IsOpened ? Props.OpenChest : Props.ClosedChest, Game.World.Rooms.WorldX(_room.Id, _x), Game.World.Rooms.WorldY(_room.Id, _y));
+    }
 }
