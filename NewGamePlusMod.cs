@@ -52,6 +52,7 @@ public sealed class NewGamePlusMod : Mod
         var crossroads = new Crossroads(adventure, gates, context.FileData, context.Settings);
         var testing = new Testing(adventure, treasury, modifiers, context.FileData, context.Settings);    // (to be taken out before the release: Testing)
         var trialHeart = context.RegisterSprite(new TrialHeart());    // (for the trials: each is made with it)
+        var courage = new TrialOfCourage(context, adventure, trialHeart);
         Letters.Add();
         gates.SetRules();
         treasury.Changed += bottles.Read;
@@ -66,6 +67,7 @@ public sealed class NewGamePlusMod : Mod
             adventure.Read();
             testing.FileOpened();
             crossroads.FileOpened();
+            courage.Paint();
         });
         Game.Events.Game.ModuleChanged.Subscribe(change =>
         {
@@ -150,6 +152,7 @@ public sealed class NewGamePlusMod : Mod
             shots.Update();
             grapple.Update();
             bottles.Update();
+            courage.Update();
             Words.FrameEnded();
             fileSelect.Draw();
         });

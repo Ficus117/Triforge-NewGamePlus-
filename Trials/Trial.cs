@@ -89,6 +89,21 @@ internal sealed class Trial
     /// <summary>Takes Link in, from outdoors.</summary>
     public void Enter() => Game.World.EnterEntrance(Entrance);
 
+    /// <summary>
+    /// Takes him from one of its rooms into another, onto a tile, without a door. Triforge makes an entrance for it that is the
+    /// Desert Palace's: it gets this dungeon and its music, or the keys would be lost on the way.
+    /// </summary>
+    public void Move(RoomId room, int tileX, int tileY)
+    {
+        Game.World.Rooms.Enter(room, tileX, tileY);
+        var way = Game.World.Entrances[(EntranceId)Game.Memory.which_entrance];
+        if (way == null) return;
+        (way.Dungeon, way.Music) = (Dungeon.DungeonId, Game.World.Entrances[Entrance].Music);
+    }
+
+    /// <summary>After <see cref="Move"/>, once he is there: after his last heart he comes in where the trial begins.</summary>
+    public void Settle() => Game.Memory.which_entrance = (byte)Entrance;
+
     /// <summary>Takes him out again, from any of its rooms, by the way out of the room he is in (or else to where he came in).</summary>
     public void Leave()
     {
