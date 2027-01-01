@@ -3,13 +3,13 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.3.1 (test version)
+- Version: 0.3.2 (test version)
 - Requires: Triforge 1.0.9 or newer (modding API 14.32)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.3.1.tfmod`](download/NewGamePlus-0.3.1.tfmod).
+1. Download [`NewGamePlus-0.3.2.tfmod`](download/NewGamePlus-0.3.2.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
@@ -113,6 +113,11 @@ Sword, spear and knife soldiers act as a squad.
 ## Bosses
 
 - Bosses take 1.5 to 15 times as many strikes, depending on the boss. Each further adventure adds a fifth.
+- A silver arrow does three times the damage of a Golden Sword strike to a boss. In the original game it does 6 to 12 times as much. Each Bow
+  upgrade adds 50 %. Ganon and all other enemies take the original damage.
+- Blind: each head comes off after 12 strikes, in the original game after 3.
+- Moldorm: the touch of the head ends the Magic Cape and the Cane of Byrna, and throws Link back.
+- Agahnim, first fight: attacks twice as fast and shoots twice most times he appears. The second shot can always be returned.
 - A bar shows the boss's remaining health and the time until it enrages.
 - The time limit is 90 to 180 seconds, depending on the boss, and 10 seconds shorter in each further adventure.
 - An enraged boss moves at 150 % speed and deals 200 % damage. This increases twice more, 30 seconds apart. Blind keeps the original
@@ -167,6 +172,20 @@ A page in the item menu lists the levels and their effects.
 | Magic Powder, Shovel, Flute, Bug-Catching Net, Book of Mudora | 5 together | Magic capacity raised by a sixteenth | The same |
 
 ## Changes
+
+### 0.3.2
+
+- Silver arrows: three times the damage of a Golden Sword strike to bosses. One arrow beat an Armos Knight or a Lanmola. An Armos Knight now
+  takes 3, a Lanmola 4, Moldorm 6, the Helmasaur King 8 after his mask, Arrghus 10, an eye of Vitreous 2 and its body 14.
+- Blind: takes 4 times the strikes of the original game. The game counts strikes on him and ignores his health, so the higher toughness had no
+  effect, and his health bar stayed full until the end. The bar now shows the heads and strikes that are left. Sword upgrades lower the number.
+- Moldorm: his touch ends the Magic Cape and the Cane of Byrna. Under either of them he could not throw Link off the platform.
+- Agahnim, first fight: faster attacks, two shots in most of them, and no wait after a shot is gone. The number of strikes is the same.
+- Arrghus: 14 times the strikes instead of 10, the puffs 4 times instead of 2. Time limit 120 seconds instead of 90.
+- Kholdstare: 5 times the strikes instead of 3, the shell 4 times instead of 2.
+- Trinexx: the fire and ice heads take 7 times the strikes instead of 4, the last form 12 times instead of 8.
+- Health bar: measures the strikes a boss still takes. It rose when Kholdstare split and when a strike did more damage than a part of a boss
+  had left, and it forgot beaten parts in saved states.
 
 ### 0.3.1
 

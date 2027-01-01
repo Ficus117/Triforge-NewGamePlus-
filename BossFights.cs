@@ -23,17 +23,17 @@ internal sealed class BossFights
         [BossId.Moldorm] = new("Moldorm", 12, 90),
         [BossId.Agahnim] = new("Agahnim", 2.5, 120),
         [BossId.HelmasaurKing] = new("Helmasaur King", 12, 120),
-        [BossId.Arrghus] = new("Arrghus", 10, 90),
-        [BossId.Arrghi] = new("Arrghus", 2, 90),
+        [BossId.Arrghus] = new("Arrghus", 14, 120),
+        [BossId.Arrghi] = new("Arrghus", 4, 120),
         [BossId.Mothula] = new("Mothula", 15, 90),
         [BossId.Blind] = new("Blind", 4, 120),
-        [BossId.Kholdstare] = new("Kholdstare", 3, 120),
-        [BossId.KholdstareShell] = new("Kholdstare", 2, 120),
+        [BossId.Kholdstare] = new("Kholdstare", 5, 120),
+        [BossId.KholdstareShell] = new("Kholdstare", 4, 120),
         [BossId.Vitreous] = new("Vitreous", 5, 120),
         [BossId.VitreousEye] = new("Vitreous", 1.5, 120),
-        [BossId.TrinexxRockHead] = new("Trinexx", 8, 150),
-        [BossId.TrinexxFireHead] = new("Trinexx", 4, 150),
-        [BossId.TrinexxIceHead] = new("Trinexx", 4, 150),
+        [BossId.TrinexxRockHead] = new("Trinexx", 12, 150),
+        [BossId.TrinexxFireHead] = new("Trinexx", 7, 150),
+        [BossId.TrinexxIceHead] = new("Trinexx", 7, 150),
         [BossId.Ganon] = new("Ganon", 2.5, 180),
         [BossId.GanonInvincible] = new("Ganon", 1, 180),
     };
@@ -41,13 +41,20 @@ internal sealed class BossFights
     private const int FramesPerSecond = 60, Angrier = 30, MostRage = 3;    // (seconds from one rage to the next)
     private const int NeverHurt = 255;
     private const string Kept = "Fight";
+    private const int Gone = -1;    // (in place of a slot: all the parts that are beaten)
     private const double Fine = 1000;    // (what a part has not felt yet is kept as a whole number)
+    private const int ArrowInStrikes = 3, GoldenSword = 4;    // (what a silver arrow does to a boss, and the class of the sword's damage)
+
+    private const int KholdstaresPieces = 3, PieceHealth = 64, Splitting = 2;    // (they come once its shell is gone)
 
     private readonly Adventure _adventure;
+    private readonly BlindsHeads _heads;
+    private readonly Tactics _tactics = new();
     private readonly Tint _glow;
     private readonly Dictionary<Sprite, Part> _parts = new();
     private readonly Rage _anger = new();
     private int _frames, _alone, _rage;
+    private double _gone;           // what the parts beaten before the state just loaded had
     private bool _saidLastWords;    // (Agahnim's)
     private Fight _fight;
     private int[] _kept;            // the fight of the state just loaded, until the next frame
@@ -56,12 +63,17 @@ internal sealed class BossFights
     private sealed class Part
     {
         public int Full;
-        public double Owed;
+        public double Owed, Tougher;
+        public double Weight => Full * Tougher;
+        public bool IsCore;    // (Kholdstare inside its shell: it is never struck, and one of its three pieces takes its slot)
+
+        public Part(Sprite boss, int full) => (Full, Tougher, IsCore) = (full, BossFights.Tougher(boss), BossFights.IsCore(boss));
     }
 
-    public BossFights(Adventure adventure)
+    public BossFights(Adventure adventure, Might might)
     {
         _adventure = adventure;
+        _heads = new BlindsHeads(might);
         _glow = new Tint(Glowing);
     }
 
@@ -78,6 +90,7 @@ internal sealed class BossFights
         }
         var fight = s_fights.First(one => one.Value == _fight).Key;
         file.Set(Kept, _parts.Where(one => one.Key.Exists).SelectMany(one => new[] { one.Key.Slot, one.Value.Full, (int)(one.Value.Owed * Fine) })
+            .Concat(new[] { Gone, (int)Math.Round(_gone + _parts.Where(one => !one.Key.Exists).Sum(one => one.Value.Weight)), 0 })
             .Prepend(_saidLastWords ? 1 : 0).Prepend(_frames).Prepend((int)fight).ToArray());
     }
 
@@ -93,8 +106,9 @@ internal sealed class BossFights
         if (!s_fights.TryGetValue((BossId)kept[0], out _fight)) return;
         (_frames, _saidLastWords) = (kept[1], kept[2] != 0);
         for (int i = 3; i + 2 < kept.Length; i += 3)
-            if (Game.Actors.Bosses.FirstOrDefault(boss => boss.Slot == kept[i]) is { } boss)
-                _parts[boss] = new Part { Full = kept[i + 1], Owed = kept[i + 2] / Fine };
+            if (kept[i] == Gone) _gone = kept[i + 1];
+            else if (Game.Actors.Bosses.FirstOrDefault(boss => boss.Slot == kept[i]) is { } boss)
+                _parts[boss] = new Part(boss, kept[i + 1]) { Owed = kept[i + 2] / Fine };
     }
 
     /// <summary>Each frame Link plays: is there a boss, how long has it been, is it angry.</summary>
@@ -116,8 +130,12 @@ internal sealed class BossFights
             if (!any && _frames == 0) _fight = fight;
             any = true;
             if (boss.Health is 0 or NeverHurt && boss.GameType != (SpriteId)BossId.Ganon) continue;
-            if (!_parts.TryGetValue(boss, out var part)) _parts[boss] = part = new Part();
+            if (!_parts.TryGetValue(boss, out var part)) _parts[boss] = part = new Part(boss, 0);
+            part.IsCore = IsCore(boss);
             part.Full = Math.Max(part.Full, boss.Health);
+            if (boss.GameType == (SpriteId)BossId.Blind) part.Owed = _heads.Strike(boss, part.Owed, part.Tougher * Harder);
+            else if (boss.GameType == (SpriteId)BossId.Moldorm) _tactics.Uncover(boss);
+            else if (IsFirstAgahnim(boss)) _tactics.Hurry(boss);
         }
         if (!any)
         {
@@ -151,27 +169,49 @@ internal sealed class BossFights
         _anger.Calm();
         _glow.TakeOff();
         _parts.Clear();
+        _gone = 0;
         (_frames, _alone, _rage, _saidLastWords) = (0, 0, 0, false);
     }
 
     /// <summary>A strike on a boss: it feels a part of it, and the rest is not lost.</summary>
     public void Struck(DamageArgs hit)
     {
-        if (!_adventure.IsPlus || hit.Sprite == null || !s_fights.TryGetValue((BossId)(int)hit.Sprite.GameType, out var fight) || IsDebris(hit.Sprite)) return;
-        if (!_parts.TryGetValue(hit.Sprite, out var part)) _parts[hit.Sprite] = part = new Part { Full = hit.Sprite.Health };
-        part.Owed += Felt(fight, hit.Amount);
-        hit.Amount = (int)part.Owed;
-        part.Owed -= hit.Amount;
+        if (!_adventure.IsPlus || hit.Sprite == null || !s_fights.ContainsKey((BossId)(int)hit.Sprite.GameType) || IsDebris(hit.Sprite)) return;
+        if (!_parts.TryGetValue(hit.Sprite, out var part)) _parts[hit.Sprite] = part = new Part(hit.Sprite, hit.Sprite.Health);
+        part.Owed += Felt(part, hit.Weapon == Weapon.SilverArrow ? hit.Amount * ArrowShare((int)hit.Sprite.GameType) : hit.Amount);
+        int felt = (int)part.Owed;
+        part.Owed -= felt;
+        hit.Amount = Math.Min(felt, hit.Sprite.Health);    // (past nothing, the game's health starts again from 255)
     }
 
-    private double Felt(Fight fight, int amount) => amount * 5 / (fight.Tougher * (4 + _adventure.Hardness));
+    // A silver arrow does 6 to 12 times what the Golden Sword does to the bosses it hurts. Here it is worth three strikes of that
+    // sword, and more with a stronger bow. Ganon's fight has its own use for it.
+    private static double ArrowShare(int boss)
+    {
+        if ((BossId)boss is BossId.Ganon or BossId.GanonInvincible) return 1;
+        int InTheGame(int weapon) => Game.Items.Functions.OriginalWeaponDamage(weapon * 8 + (Game.Memory.Get_enemy_damage_data(boss * 16 + weapon) & 7));
+        int arrow = InTheGame((int)Weapon.SilverArrow);
+        return arrow == 0 ? 1 : (double)ArrowInStrikes * InTheGame(GoldenSword) / arrow;
+    }
+
+    private double Felt(Part part, double amount) => amount / (part.Tougher * Harder);
+
+    // By the number of the New Game +: a fifth more each time.
+    private double Harder => (4 + _adventure.Hardness) / 5.0;
+
+    private static double Tougher(Sprite boss) => s_fights[(BossId)(int)boss.GameType].Tougher;
+
+    private static bool IsCore(Sprite boss) => boss.GameType == (SpriteId)BossId.Kholdstare && (boss.AiState == Splitting ||
+        Game.Actors.Bosses.Any(one => one.IsAlive && one.GameType == (SpriteId)BossId.KholdstareShell));
+
+    private static bool IsFirstAgahnim(Sprite boss) => boss.GameType == (SpriteId)BossId.Agahnim && Game.Memory.is_in_dark_world == 0;
 
     /// <summary>Agahnim says his last words when a strike would have been his last in the first adventure: only his last one counts.</summary>
     public void TextShowing(MessageShowingArgs e)
     {
         if (!_adventure.IsPlus || e.Message.Id != MessageId.AgahnimDefeated || !IsOn) return;
         e.Skip = _saidLastWords || _parts.Any(one => one.Key.IsAlive && one.Key.GameType == (SpriteId)BossId.Agahnim &&
-            one.Key.Health > one.Value.Owed + Felt(s_fights[BossId.Agahnim], one.Key.PendingDamage));
+            one.Key.Health > one.Value.Owed + Felt(one.Value, one.Key.PendingDamage));
         _saidLastWords |= !e.Skip;
     }
 
@@ -189,14 +229,29 @@ internal sealed class BossFights
         return Recolor.Rgb(Math.Min(255, 70 + beat + r * 7 / 10), g * 5 / 10 + beat / 2, b * 5 / 10);
     }
 
-    // What is left of the boss, 0 to 1.
+    // What is left of the boss, 0 to 1: by the strikes each part takes, not by its health alone.
     private float Left()
     {
-        double full = 0, left = 0;
+        double full = _gone, left = 0;
+        int pieces = 0;
+        bool areToCome = false;
         foreach (var (sprite, part) in _parts)
         {
-            full += part.Full;
-            if (sprite.Exists && sprite.IsAlive) left += Math.Max(0, sprite.Health - part.Owed);
+            bool isAlive = sprite.Exists && sprite.IsAlive;
+            if (_fight.Name == s_fights[BossId.Blind].Name) return isAlive ? _heads.Left(part.Owed, part.Tougher * Harder) : 0;
+            if (part.IsCore)
+            {
+                areToCome |= isAlive;
+                continue;
+            }
+            if (sprite.GameType == (SpriteId)BossId.Kholdstare) pieces++;
+            full += part.Weight;
+            if (isAlive) left += Math.Max(0, sprite.Health - part.Owed) * part.Tougher;
+        }
+        if (areToCome)
+        {
+            double others = Math.Max(0, KholdstaresPieces - pieces) * PieceHealth * s_fights[BossId.Kholdstare].Tougher;
+            (full, left) = (full + others, left + others);
         }
         return full == 0 ? 0 : (float)Math.Clamp(left / full, 0, 1);
     }

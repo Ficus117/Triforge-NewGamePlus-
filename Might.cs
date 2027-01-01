@@ -127,6 +127,9 @@ internal sealed class Might
         if (_adventure.IsPlus) Game.Items.Functions.MagicCosts = Costs();
     }
 
+    /// <summary>How many times as much as in the game the sword does.</summary>
+    public double OfSword => 1 + 0.2 * _treasury[Treasure.Sword];
+
     /// <summary>Link strikes an enemy: harder, by the level of what he strikes with.</summary>
     public void Striking(DamageArgs hit)
     {
