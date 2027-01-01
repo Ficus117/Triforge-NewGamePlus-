@@ -52,6 +52,7 @@ public sealed class NewGamePlusMod : Mod
         var crossroads = new Crossroads(adventure, gates, context.FileData, context.Settings);
         var testing = new Testing(adventure, treasury, modifiers, context.FileData, context.Settings);    // (to be taken out before the release: Testing)
         var trialHeart = context.RegisterSprite(new TrialHeart());    // (for the trials: each is made with it)
+        var crypt = new Power.Crypt(context, adventure, treasury, trialHeart);
         Letters.Add();
         gates.SetRules();
         treasury.Changed += bottles.Read;
@@ -85,6 +86,7 @@ public sealed class NewGamePlusMod : Mod
             boomerang.Forget();
             cannoneers.MakeReady();
             adventure.Read();
+            crypt.GoOn();
         });
         context.AddMenu("New Game +", crossroads.Page);
         context.AddMenu("New Game + testing", testing.Page);
@@ -104,6 +106,7 @@ public sealed class NewGamePlusMod : Mod
         {
             might.Striking(hit);
             bosses.Struck(hit);
+            crypt.Struck(hit);
         });
         Game.Events.Player.Damaging.Subscribe(hit =>
         {
@@ -140,6 +143,7 @@ public sealed class NewGamePlusMod : Mod
             elites.Update();
             hearts.Update();
             bosses.Update();
+            crypt.Update();
             Revival.Update();
             boots.Update();
             pearl.Update();
