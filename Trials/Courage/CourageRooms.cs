@@ -39,10 +39,9 @@ internal static class CourageRooms
         var eye = New(new SkyRoom(trial, "Eye", 3, 0, CourageMaps.Eye) { Floor = 2 });
         eye.Definition.PitsHurt = true;
         trial.Start = landing;
-        trial.KeysHeld = () => Held(loft) + Held(reef);
-
-        // A key is in hand from its chest to its gate. Counted from that: whether the game counts it itself differs between versions.
-        static int Held(SkyRoom room) => room.HasDone("Chest") && !room.HasDone("Gate") ? 1 : 0;
+        // Keys in hand: the chests opened less the gates opened, as either key fits either gate. Counted from that, because whether the
+        // game counts a key by itself differs between versions.
+        trial.KeysHeld = () => new[] { loft, reef }.Sum(room => (room.HasDone("Chest") ? 1 : 0) - (room.HasDone("Gate") ? 1 : 0));
 
         bool HasBells() => leap.HasDone("Bell") && quay.HasDone("Bell");
         void RangABell() => Words.Say(HasBells() ? "Both bells sing. The wall of wind in the court has fallen." : "The bell sings. Another one waits at the other end of the wind.");
