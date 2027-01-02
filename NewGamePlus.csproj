@@ -5,5 +5,9 @@
     <Nullable>disable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- the pictures and the rooms, beside the built mod and in its package -->
+    <None Update="Content\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
   <Import Project="Triforge.Mod.targets" />
 </Project>

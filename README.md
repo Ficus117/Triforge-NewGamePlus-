@@ -3,13 +3,13 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.3.5 (test version)
+- Version: 0.3.6 (test version)
 - Requires: Triforge 1.14.0 or newer (modding API 14.45)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.3.5.tfmod`](download/NewGamePlus-0.3.5.tfmod).
+1. Download [`NewGamePlus-0.3.6.tfmod`](download/NewGamePlus-0.3.6.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
@@ -168,6 +168,9 @@ An optional dungeon. Ganon can be fought without it.
   1. His hands: 6 strikes while one is stuck in the floor, then it is carried into one of two coffins within 8 seconds.
   2. Blue fire, and skeletons that come to his aid. Two heaps thrown at the skull bring it down for 5 seconds, for at most 4 strikes. Three times.
   3. The skull alone: 8 strikes, then it is thrown into the open grave within 8 seconds.
+- Bone eruption: bones break out of the floor one after another where Link stands, every third one where he is heading. The floor cracks 0.7
+  seconds before. Damage: half of a blow of the hands. The hands hold still meanwhile. 6 eruptions after every third attack of the hands, 3
+  between two breaths of fire, none in the skull's stage. Once the time limit is over: 0.6 seconds of warning, 3 more eruptions, closer together.
 - The boss counts strikes, not damage. Medallions have no effect on him. Time limit 3 minutes, 10 seconds less for each further New Game +.
   After it he attacks faster, and bones lie for 6 seconds.
 - From New Game +2 on, skeletons rise half a second sooner for each adventure (at least 3 seconds), captains one second (at least 6 seconds).
@@ -246,6 +249,16 @@ A page in the item menu lists the levels and their effects.
 | Magic Powder, Shovel, Flute, Bug-Catching Net, Book of Mudora | 5 together | Magic capacity raised by a sixteenth | The same |
 
 ## Changes
+
+### 0.3.6
+
+- Trial of Power: all pictures redrawn: skeletons, captains, coffins, gates, switches, and the boss, who is larger and has a cloak, a crown,
+  armor and jointed arms. Sources: `Art/power`.
+- Trial of Power: the rooms are made from the original game's dungeon pieces, with walls, pits and statues. Layout data:
+  `Content/power/rooms.json`.
+- Stalgrath: new attack, bone eruption. See "Trial of Power".
+- Stalgrath: the camera stands still during the fight and shows the whole room.
+- Fixed: a skeleton hit in mid-leap could stand still for the rest of the fight.
 
 ### 0.3.5
 

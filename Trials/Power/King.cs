@@ -17,8 +17,9 @@ internal sealed class King
     private const int RiseTime = 2 * Second, EndTime = 3 * Second;
     private const int SecondsOfPatience = 180, HandsHeap = 8 * Second, HeapInRage = 6 * Second;
     private const int Slumps = 3, HeapsToSlump = 2, FireTime = 5 * Second, FireRest = 2 * Second, CallEvery = 3 * Second;
-    private const int LooksUp = 48, CameraSpeed = 4;
-    private const double Farther = 0.8;
+    private const int LooksAt = 256, CameraSpeed = 4;
+    private const double Farther = 0.62;
+    private const int StrikesToCall = 3, BonesOfHands = 6, BonesOfFire = 3, Joints = 8;
     private const double OfHands = 0.4, OfFire = 0.3;
 
     // In tiles of the plan: the middle of him, where his hands are at rest, and where his dead come out of the floor.
@@ -30,8 +31,9 @@ internal sealed class King
     private readonly KingsSkull _skull;
     private readonly HandCoffin[] _coffins;
     private readonly Rib[] _ribs;
+    private readonly Eruption _bones;
     private Stage _stage;
-    private int _clock, _frames, _slumps, _hits, _flash;
+    private int _clock, _frames, _slumps, _hits, _flash, _strikes;
     private double _shown;
 
     public King(ModContext context, Crypt crypt)
@@ -41,6 +43,7 @@ internal sealed class King
         _skull = context.RegisterSprite(new KingsSkull(this, crypt));
         _coffins = [new HandCoffin(crypt, this, 70, 14), new HandCoffin(crypt, this, 88, 14)];
         _ribs = new[] { (72, 18), (77, 21), (82, 21), (87, 18), (74, 24), (85, 24) }.Select(at => new Rib(crypt, this, at.Item1, at.Item2)).ToArray();
+        _bones = new Eruption(this, crypt);
     }
 
     public IEnumerable<Fixture> Fixtures => [.. _coffins, .. _ribs];
@@ -73,14 +76,15 @@ internal sealed class King
         Game.Sound.PlayEffect(SoundEffect.Quake);
     }
 
-    // The whole of him is to be seen, from farther away and with Link low in the picture.
+    // The picture stands still and holds all of his room, from his skull to the way in.
     private bool _isWatched;
 
     private void Watch(bool isOn)
     {
         if (isOn == _isWatched) return;
         _isWatched = isOn;
-        Game.Camera.FollowWith(isOn ? () => (Game.Link.X + 8, Game.Link.Y + 12 - LooksUp) : null, CameraSpeed);
+        if (isOn) Game.Camera.PanTo(X(Middle), CryptPlan.Top + LooksAt, CameraSpeed);
+        else Game.Camera.Follow(CameraSpeed);
         Game.Camera.ZoomTo(isOn ? Farther : 1, 60);
     }
 
@@ -89,7 +93,8 @@ internal sealed class King
     {
         Watch(false);
         if (_stage != Stage.Gone) _stage = Stage.Rests;
-        (_clock, _frames, _slumps, _hits, _shown) = (0, 0, 0, 0, 0);
+        (_clock, _frames, _slumps, _hits, _strikes, _shown) = (0, 0, 0, 0, 0, 0);
+        _bones.Clear();
         foreach (var s in Bones.All.Where(s => s.ModType is KingsHand or KingsSkull || Bones.Of(s).IsGuest).ToList())
         {
             Bones.LetGo(s);
@@ -109,6 +114,7 @@ internal sealed class King
             _frames++;
             if (_frames == Patience) Game.Sound.PlayEffect(SoundEffect.Quake);
         }
+        _bones.Update();
         switch (_stage)
         {
             case Stage.Rises:
@@ -116,12 +122,13 @@ internal sealed class King
                 if (_clock % 24 == 1) Game.Effects.Tremor();
                 if (_clock < RiseTime) return;
                 Game.Sound.PlayMusic(MusicTrack.Boss);
-                _skull.Raise(X(Middle) - 8, Y(Edge) - 22, _crypt.Here);
+                _skull.Raise(X(Middle) - 8, Y(Edge) - 46, _crypt.Here);
                 for (int i = 0; i < 2; i++) _hand.Raise(X(Middle) - 8 + (i == 0 ? -104 : 104), Y(Edge) + 24, _crypt.Here, i);
                 Next(Stage.Hands);
                 return;
             case Stage.Hands:
                 if (Laid == 2) Next(Stage.Fire);
+                else if (_strikes >= StrikesToCall && AreHandsStill) Call(BonesOfHands);
                 return;
             case Stage.Fire:
                 Breathe();
@@ -132,12 +139,39 @@ internal sealed class King
         }
     }
 
-    private void Next(Stage stage) => (_stage, _clock) = (stage, 0);
+    private void Next(Stage stage)
+    {
+        (_stage, _clock, _strikes) = (stage, 0, 0);
+        _bones.Clear();
+    }
 
     // ---- the hands
 
     /// <summary>The other hand does nothing now that Link has to watch.</summary>
-    public bool IsFree(Sprite hand) => IsAngry || !Of<KingsHand>().Any(s => s != hand && ((KingsHand)s.ModType).IsActing(Bones.Of(s)));
+    public bool IsFree(Sprite hand) => !IsCalling && _strikes < StrikesToCall && (IsAngry || !Of<KingsHand>().Any(s => s != hand && ((KingsHand)s.ModType).IsActing(Bones.Of(s))));
+
+    /// <summary>A hand begins an attack.</summary>
+    public void Strikes() => _strikes++;
+
+    /// <summary>He calls bones out of the floor, and his hands keep still.</summary>
+    public bool IsCalling => _bones.IsCalled;
+
+    private static bool AreHandsStill
+    {
+        get
+        {
+            var hands = Of<KingsHand>().Where(s => Bones.Of(s).Mode == BonesMode.Fights).ToList();
+            return hands.Count > 0 && hands.All(s => ((KingsHand)s.ModType).IsStill(Bones.Of(s)));
+        }
+    }
+
+    private void Call(int count)
+    {
+        _strikes = 0;
+        _bones.Call(count + (IsAngry ? 3 : 0));
+        Game.Sound.PlayEffect(SoundEffect.Quake);
+        Game.Effects.Tremor();
+    }
 
     public int HandsPause => (IsAngry ? 24 : 54) / (Laid + 1) + 12;
 
@@ -150,6 +184,7 @@ internal sealed class King
         if (_skull.IsDown(st)) return;
         int turn = _clock % (FireTime + FireRest);
         _skull.SetMouth(st, turn < FireTime);
+        if (turn == FireTime) Call(BonesOfFire);
         if (turn < FireTime && turn > 30)
         {
             if (turn % 20 == 0) Game.Sound.PlayEffect(SoundEffect.FireRod);
@@ -172,11 +207,12 @@ internal sealed class King
     public bool IsHit(Sprite bones)
     {
         if (_stage != Stage.Fire || Of<KingsSkull>().FirstOrDefault() is not { } skull || _skull.IsDown(Bones.Of(skull))) return false;
-        if (!new Box(skull.X - 24, skull.Y - 34, 64, 62).Overlaps(new Box(bones.X, bones.Y, 16, 16))) return false;
+        if (!new Box(skull.X - 24, skull.Y - 34, 64, 86).Overlaps(new Box(bones.X, bones.Y, 16, 16))) return false;
         skull.PlaySound(SoundEffect.BossHit);
         _flash = 20;
         if (++_hits < HeapsToSlump) return true;
         _hits = 0;
+        _bones.Clear();
         _skull.Slump(skull);
         return true;
     }
@@ -245,6 +281,7 @@ internal sealed class King
     public void Draw()
     {
         if (!IsFighting || _shown <= 0) return;
+        _bones.Draw();
         bool isWhole = _stage is not (Stage.Skull or Stage.Ends);
         if (!isWhole) return;
         var body = _crypt.Pictures.KingsBody;
@@ -252,18 +289,18 @@ internal sealed class King
         int top = bottom - body.Height + 6 + sway;
         Game.Graphics.DrawWorld(body, 0, X(Middle) - body.Width / 2, top, new PictureStyle { Stands = true, FootY = bottom - top - 8, Opacity = _shown, Flash = _flash % 4 > 1 });
         if (_stage == Stage.Rises)
-            Game.Graphics.DrawWorld(_crypt.Pictures.KingsSkull, 0, X(Middle) - 32, bottom - 62, new PictureStyle { Stands = true, FootY = 60, Opacity = _shown });
+            Game.Graphics.DrawWorld(_crypt.Pictures.KingsSkull, 0, X(Middle) - _crypt.Pictures.KingsSkull.FrameWidth / 2, bottom - 112, new PictureStyle { Stands = true, FootY = 110, Opacity = _shown });
         // the arms: from the shoulders to where the hands are
         foreach (var s in Of<KingsHand>())
         {
             var st = Bones.Of(s);
             if (st.Mode != BonesMode.Fights) continue;
-            int fromX = X(Middle) + (st.Color == 0 ? -72 : 72), fromY = top + 20, toX = s.X + 8, toY = s.Y - 22 - s.Z;
-            for (int i = 0; i < 6; i++)
+            int fromX = X(Middle) + (st.Color == 0 ? -68 : 68), fromY = top + 64, toX = s.X + 8, toY = s.Y - 38 - s.Z, out_ = st.Color == 0 ? -1 : 1;
+            for (int i = 0; i <= Joints; i++)
             {
-                double at = i / 6.0, sag = Math.Sin(at * Math.PI) * -14;
-                int x = (int)(fromX + (toX - fromX) * at), y = (int)(fromY + (toY - fromY) * at + sag);
-                Game.Graphics.DrawWorldStanding(_crypt.Pictures.KingsArm, 0, x - 8, y - 8, Math.Max(bottom - 4, s.Y));
+                double at = i / (double)Joints, bend = Math.Sin(at * Math.PI), sag = bend * -10;
+                int x = (int)(fromX + (toX - fromX) * at + bend * 14 * out_), y = (int)(fromY + (toY - fromY) * at + sag);
+                Game.Graphics.DrawWorldStanding(_crypt.Pictures.KingsArm, i == Joints / 2 ? 1 : 0, x - 12, y - 12, Math.Max(bottom - 4, s.Y));
             }
         }
     }

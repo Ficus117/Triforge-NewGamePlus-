@@ -6,7 +6,7 @@ namespace NewGamePlus.Power;
 internal sealed class KingsHand(King king, Crypt crypt) : Bones
 {
     private const int Hovers = 0, Seeks = 1, Falls = 2, Stuck = 3, GoesAside = 4, Sweeps = 5, Reaches = 6, Holds = 7;
-    private const int Strikes = 6, StuckTime = 90, High = 52, Low = 14;
+    private const int Strikes = 6, StuckTime = 90, High = 52, Raised = 34, Low = 14;
     private const int HoldTime = 50;
 
     public override string Id => "KingsHand";
@@ -21,6 +21,9 @@ internal sealed class KingsHand(King king, Crypt crypt) : Bones
     protected override bool IsPushedBack => false;
 
     public bool IsActing(BonesState st) => st.Mode == BonesMode.Fights && st.Step is not (Hovers or Stuck);
+
+    /// <summary>It waits over the floor.</summary>
+    public bool IsStill(BonesState st) => st.Step == Hovers;
 
     /// <summary>How much of it is left, 0 to 1.</summary>
     public double LeftOf(BonesState st) => st.Mode != BonesMode.Fights ? 0 : (Strength(st) - st.Taken) / (double)Strikes;
@@ -51,8 +54,9 @@ internal sealed class KingsHand(King king, Crypt crypt) : Bones
         {
             case Hovers:
                 Near(s, st.HomeX, st.HomeY + (int)(Math.Sin(Game.World.FrameCounter / 24.0 + st.Color * 2) * 4), 2.2);
-                Rise(s, Low);
+                Rise(s, king.IsCalling ? Raised : Low);
                 if (!isOver || !king.IsFree(s)) return;
+                king.Strikes();
                 int what = Random.Shared.Next(5);
                 (st.Step, st.Clock) = what < 3 ? (Seeks, 55) : what == 3 ? (GoesAside, 50) : (Reaches, 75);
                 return;
@@ -135,7 +139,7 @@ internal sealed class KingsHand(King king, Crypt crypt) : Bones
     protected override void DrawStanding(Sprite s, BonesState st)
     {
         var picture = crypt.Pictures.KingsHand;
-        int frame = st.Step switch { Seeks or Falls => 1, Stuck => 2, Reaches or Holds => 3, _ => 0 };
+        int frame = st.Step switch { Seeks or Falls => 1, Stuck => 2, Reaches or Holds => 3, _ => king.IsCalling ? 3 : 0 };
         if (s.Z > 0) Game.Graphics.DrawShadow(s.X + 8, s.Y + 12);
         int shake = st.Step == Stuck && st.Clock < 20 ? st.Clock / 2 % 2 : 0;
         int left = s.X + 8 - picture.FrameWidth / 2 + shake, top = s.Y + 18 - picture.FrameHeight - s.Z;

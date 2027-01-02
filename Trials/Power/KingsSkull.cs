@@ -8,6 +8,7 @@ internal sealed class KingsSkull(King king, Crypt crypt) : Bones
     private const int Above = 0, Breathes = 1, Slumped = 2, Leaves = 3, Waits = 4, Jumps = 5, Open = 6, Sinks = 7;
     private const int SlumpTime = 5 * Second, AtMost = 4, Strikes = 8;
     private const int OpenTime = 46;
+    private const int Drop = 54;    // (from over his ribs down to the grave's edge)
 
     public override string Id => "KingsSkull";
     public override ActorKind Kind => ActorKind.Boss;
@@ -80,7 +81,7 @@ internal sealed class KingsSkull(King king, Crypt crypt) : Bones
                 Glide(s, st.HomeX, st.HomeY);
                 return;
             case Slumped:
-                Glide(s, st.HomeX, st.HomeY + 30);
+                Glide(s, st.HomeX, st.HomeY + Drop);
                 if (!isOver) return;
                 bool isHurt = st.Taken > 0;
                 (st.Step, st.Taken) = (Above, 0);

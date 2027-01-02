@@ -140,7 +140,7 @@ internal sealed class Captain(Crypt crypt, Rank rank, ModImage standing, ModImag
         int way = s.Facing switch { Facing.Down => 0, Facing.Up => 1, _ => 2 };
         int pose = st.Step switch { Walks => Game.World.FrameCounter / 12 % 2, Readies => 2, Acts => 3, IsOpen => 4, _ => 0 };
         Game.Graphics.DrawShadow(s.X + 8, s.Y + 14);
-        int left = s.X + 8 - standing.FrameWidth / 2, top = s.Y + 20 - standing.FrameHeight - s.Z;
+        int left = s.X + 8 - standing.FrameWidth / 2, top = s.Y + 26 - standing.FrameHeight - s.Z;
         Game.Graphics.DrawWorld(standing, 5 * way + pose, left, top, new PictureStyle
         {
             Stands = true, FootY = s.Y + 15 - top, FlipX = s.Facing == Facing.Left, Flash = s.HitFlash > 0 && s.HitFlash % 4 < 2,

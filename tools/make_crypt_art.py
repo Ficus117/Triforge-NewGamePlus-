@@ -1,4 +1,6 @@
-"""Draws the pictures of the Trial of Power (Content/power). Run from the repository's folder: python3 tools/make_crypt_art.py"""
+"""Draws the pictures of the Trial of Power (Content/power). Run from the repository's folder: python3 tools/make_crypt_art.py
+
+These are the pictures of versions 0.3.3 to 0.3.5. Since 0.3.6 the pictures come from Art/power: this script overwrites them."""
 from PIL import Image, ImageDraw
 
 OUT = "Content/power/"

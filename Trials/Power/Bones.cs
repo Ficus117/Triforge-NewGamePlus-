@@ -16,6 +16,7 @@ internal sealed class BonesState
     public int Step, Clock, Turn; // its fight: what it does, for how long yet, which way
     public int Alone;             // frames it has stood with Link far away
     public int Color;
+    public int Recoil;            // its knockback of the last frame
     public bool IsGuest;          // called by the king: it is not replaced
 }
 
@@ -90,7 +91,10 @@ internal abstract class Bones : ModSpriteType
         switch (st.Mode)
         {
             case BonesMode.Fights:
-                if (!(Touches(s, st) && s.CheckContactWithLink()) && s.RecoilTimer > 0 && IsPushedBack) { st.Alone = 0; break; }
+                // a blow that only clinks leaves a knockback that the game does not count down: it would stand still for good
+                if (s.RecoilTimer > 0 && s.RecoilTimer == st.Recoil) s.RecoilTimer--;
+                st.Recoil = s.RecoilTimer;
+                if (!(Touches(s, st) && s.CheckContactWithLink()) && s.RecoilTimer > 0 && s.Z == 0 && IsPushedBack) { st.Alone = 0; break; }
                 Fight(s, st);
                 break;
             case BonesMode.Lies:
