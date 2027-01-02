@@ -117,28 +117,29 @@ internal sealed class Crypt
 
         _braziers = [.. CryptRooms.Braziers.Select(one => new Brazier(one.Area))];
         _grave = new("Grave", CryptPlan.KingsGrave with { Height = 18 });
-        _vigil = new("Vigil", CryptPlan.Vigil, new(4, 10), new(11, 3)) { IsDark = true, EmptyOnce = VigilDone, Traps = [new(HazardId.BigSpike, 14, 8)] };
-        _maze = new("Maze", CryptPlan.Maze) { IsDark = true, Foes = [new(EnemyId.Gibdo, 16, 4), new(EnemyId.Gibdo, 24, 12), new(EnemyId.Gibdo, 40, 4)] };
-        _catacomb = new("Catacomb", CryptPlan.Catacomb) { Foes = [new(EnemyId.Gibdo, 4, 3), new(EnemyId.Gibdo, 10, 3), new(EnemyId.Gibdo, 6, 10), new(EnemyId.Gibdo, 14, 10)], Traps = [new(HazardId.Beamos, 10, 9)] };
-        _steps1 = new("Steps1", CryptPlan.Steps1);
-        _treasury1 = new("Treasury", CryptPlan.Treasury) { Traps = [new(HazardId.FireBarClockwise, 3, 8), new(HazardId.FireBarCounterClockwise, 13, 8)] };
+        _vigil = new("Vigil", CryptPlan.Vigil, new(4, 10), new(11, 3)) { IsDark = true, EmptyOnce = VigilDone, Traps = [new(SpriteId.BigSpike, 14, 8)] };
+        _maze = new("Maze", CryptPlan.Maze) { IsDark = true, Foes = [new(EnemyId.Gibdo, 16, 4), new(EnemyId.Gibdo, 24, 12), new(EnemyId.Gibdo, 40, 4)],
+            Traps = [new(SpriteId.Firesnake, 8, 0), new(SpriteId.Firesnake, 12, 16), new(SpriteId.Firesnake, 36, 4), new(SpriteId.Firesnake, 46, 12)] };
+        _catacomb = new("Catacomb", CryptPlan.Catacomb) { Foes = [new(EnemyId.Gibdo, 4, 3), new(EnemyId.Gibdo, 10, 3), new(EnemyId.Gibdo, 6, 10), new(EnemyId.Gibdo, 14, 10)], Traps = [new(SpriteId.Beamos, 10, 9), new(SpriteId.Firesnake, 4, 8), new(SpriteId.Firesnake, 16, 5)] };
+        _steps1 = new("Steps1", CryptPlan.Steps1) { Traps = [new(SpriteId.AntiFairy, 3, 2), new(SpriteId.AntiFairy, 8, 5)] };
+        _treasury1 = new("Treasury", CryptPlan.Treasury) { Traps = [new(SpriteId.FireBarClockwise, 3, 8), new(SpriteId.FireBarCounterClockwise, 13, 8), new(SpriteId.AntiFairy, 5, 4), new(SpriteId.AntiFairy, 11, 10), new(SpriteId.Firesnake, 8, 11)] };
         _chambers =
         [
             new("Entrance", CryptPlan.Entrance, new Stand(6, 5)) { IsReplaced = true, EmptyOnce = StairDone },
-            new("Hall", CryptPlan.Hall) { Traps = [new(HazardId.FireBarClockwise, 5, 6.5), new(HazardId.FireBarCounterClockwise, 14, 6.5)] },
+            new("Hall", CryptPlan.Hall) { Traps = [new(SpriteId.FireBarClockwise, 5, 6.5), new(SpriteId.FireBarCounterClockwise, 14, 6.5)] },
             new("Guardroom", CryptPlan.Guardroom, new(3, 9), new(7, 2, Skeleton.Red), new(10, 9, Skeleton.Red))
-                { Opens = collapseGate, Foes = [new(EnemyId.Gibdo, 2, 2), new(EnemyId.Gibdo, 7, 6)], Second = [new(EnemyId.Stalfos, 3, 3), new(EnemyId.Stalfos, 11, 3), new(EnemyId.Gibdo, 7, 9)] },
-            new("Collapse", CryptPlan.Collapse) { Traps = [new(HazardId.Beamos, 8, 11), new(HazardId.BigSpike, 18, 9)] },
+                { Opens = collapseGate, Traps = [new(SpriteId.AntiFairy, 5, 6), new(SpriteId.AntiFairy, 13, 7)], Foes = [new(EnemyId.Gibdo, 2, 2), new(EnemyId.Gibdo, 7, 6)], Second = [new(EnemyId.Stalfos, 3, 3), new(EnemyId.Stalfos, 11, 3), new(EnemyId.Gibdo, 7, 9)] },
+            new("Collapse", CryptPlan.Collapse) { Traps = [new(SpriteId.Beamos, 8, 11), new(SpriteId.BigSpike, 18, 9)] },
              _vigil, _steps1,
 
-            new("Steps2", CryptPlan.Steps2) { Traps = [new(HazardId.Beamos, 8, 7)] },
-            new("Ward", CryptPlan.Ward, new(3, 8), new(7, 2, Skeleton.Red), new(9, 9), new(12, 3, Skeleton.Red)) { IsReplaced = true, Traps = [new(HazardId.BigSpike, 1, 2), new(HazardId.BigSpike, 14, 9)] },
+            new("Steps2", CryptPlan.Steps2) { Traps = [new(SpriteId.Beamos, 8, 7)] },
+            new("Ward", CryptPlan.Ward, new(3, 8), new(7, 2, Skeleton.Red), new(9, 9), new(12, 3, Skeleton.Red)) { IsReplaced = true, Traps = [new(SpriteId.BigSpike, 1, 2), new(SpriteId.BigSpike, 14, 9)] },
             new("Bridge", CryptPlan.Bridge, new(13, 2), new(14, 10, Skeleton.Red)) { IsReplaced = true, Tracks = [new(1, 2, 1, 9, 1.4)] },
-            new("SwordTomb", CryptPlan.SwordTomb), new("SwordCrypt", CryptPlan.SwordCrypt),
+            new("SwordTomb", CryptPlan.SwordTomb), new("SwordCrypt", CryptPlan.SwordCrypt) { Traps = [new(SpriteId.FireBarClockwise, 5.5, 7)] },
             new("Cell", CryptPlan.Cell, new(3, 3), new(10, 7)) { Opens = cellGate, Foes = [new(EnemyId.RedBari, 9, 2), new(EnemyId.RedBari, 3, 8), new(EnemyId.RedBari, 11, 4)], Second = [new(EnemyId.Stalfos, 4, 3), new(EnemyId.Stalfos, 9, 8)] },
-            new("FairyRoom", CryptPlan.FairyRoom), new("StepsDown2", CryptPlan.StepsDown2) { Traps = [new(HazardId.FireBarClockwise, 5, 4)] },
+            new("FairyRoom", CryptPlan.FairyRoom), new("StepsDown2", CryptPlan.StepsDown2) { Traps = [new(SpriteId.FireBarClockwise, 5, 4)] },
 
-            new("Steps3", CryptPlan.Steps3) { Traps = [new(HazardId.FireBarCounterClockwise, 7, 4)] }, new("BowCrypt", CryptPlan.BowCrypt),
+            new("Steps3", CryptPlan.Steps3) { Traps = [new(SpriteId.FireBarCounterClockwise, 7, 4)] }, new("BowCrypt", CryptPlan.BowCrypt) { Traps = [new(SpriteId.Firesnake, 3, 7), new(SpriteId.Firesnake, 9, 4)] },
             new("Mill", CryptPlan.Mill, new(5, 5), new(7, 1), new(17, 7, Skeleton.Red))
                 { IsReplaced = true, Tracks = [new(10.5, 11.5, 10.5, 14.5, 1.1), new(1.5, 8.5, 1.5, 14.5, 1.3), new(19.5, 14.5, 19.5, 8.5, 1.3)] },
             new("Gallery", CryptPlan.Gallery,
@@ -146,17 +147,17 @@ internal sealed class Crypt
                 new(3, 12.5, Skeleton.Archer, -1), new(8.5, 12.5, Skeleton.Archer, -1), new(14, 12.5, Skeleton.Archer, -1)) { Tracks = [new(6, 4, 6, 9, 1.6), new(11.5, 9, 11.5, 4, 1.6)] },
             new("BowTomb", CryptPlan.BowTomb),
             new("Barracks", CryptPlan.Barracks, new(4, 7, Skeleton.Red), new(15, 7, Skeleton.Red))
-                { Opens = _treasuryGate, Foes = [new(EnemyId.Stalfos, 6, 3), new(EnemyId.Stalfos, 13, 3), new(EnemyId.Stalfos, 6, 11), new(EnemyId.Stalfos, 13, 11)], Second = [new(EnemyId.Gibdo, 4, 4), new(EnemyId.Gibdo, 15, 4), new(EnemyId.Gibdo, 9, 11)] },
-            _treasury1, new("StepsDown3", CryptPlan.StepsDown3) { Traps = [new(HazardId.BigSpike, 1, 4)] },
+                { Opens = _treasuryGate, Traps = [new(SpriteId.Firesnake, 9, 5), new(SpriteId.Firesnake, 10, 9)], Foes = [new(EnemyId.Stalfos, 6, 3), new(EnemyId.Stalfos, 13, 3), new(EnemyId.Stalfos, 6, 11), new(EnemyId.Stalfos, 13, 11)], Second = [new(EnemyId.Gibdo, 4, 4), new(EnemyId.Gibdo, 15, 4), new(EnemyId.Gibdo, 9, 11)] },
+            _treasury1, new("StepsDown3", CryptPlan.StepsDown3) { Traps = [new(SpriteId.BigSpike, 1, 4)] },
 
-            new("Steps4", CryptPlan.Steps4) { Traps = [new(HazardId.Beamos, 10, 6)] }, _maze, _catacomb, new("HammerCrypt", CryptPlan.HammerCrypt),
-            new("Slabs", CryptPlan.Slabs, new(19, 2), new(19, 11)) { IsReplaced = true },
-            new("HammerTomb", CryptPlan.HammerTomb), new("StepsDown4", CryptPlan.StepsDown4) { Traps = [new(HazardId.BigSpike, 1, 4)] },
+            new("Steps4", CryptPlan.Steps4) { Traps = [new(SpriteId.Beamos, 10, 6), new(SpriteId.Firesnake, 15, 4)] }, _maze, _catacomb, new("HammerCrypt", CryptPlan.HammerCrypt) { Traps = [new(SpriteId.AntiFairy, 3, 6), new(SpriteId.AntiFairy, 10, 4), new(SpriteId.AntiFairy, 7, 8)] },
+            new("Slabs", CryptPlan.Slabs, new(19, 2), new(19, 11)) { IsReplaced = true, Traps = [new(SpriteId.AntiFairy, 8, 3), new(SpriteId.AntiFairy, 13, 10), new(SpriteId.AntiFairy, 2, 6)] },
+            new("HammerTomb", CryptPlan.HammerTomb), new("StepsDown4", CryptPlan.StepsDown4) { Traps = [new(SpriteId.BigSpike, 1, 4)] },
 
-            new("Steps5", CryptPlan.Steps5) { Traps = [new(HazardId.FireBarClockwise, 7, 5)] },
-            new("BonePit", CryptPlan.BonePit, new(5, 3), new(12, 3, Skeleton.Red), new(5, 12, Skeleton.Red), new(12, 12)) { Opens = pitGate, Traps = [new(HazardId.FireBarCounterClockwise, 9, 8), new(HazardId.BigSpike, 1, 7)], Second = [new(EnemyId.Gibdo, 4, 8), new(EnemyId.Gibdo, 13, 8)] },
+            new("Steps5", CryptPlan.Steps5) { Traps = [new(SpriteId.FireBarClockwise, 7, 5), new(SpriteId.AntiFairy, 3, 3), new(SpriteId.AntiFairy, 10, 6)] },
+            new("BonePit", CryptPlan.BonePit, new(5, 3), new(12, 3, Skeleton.Red), new(5, 12, Skeleton.Red), new(12, 12)) { Opens = pitGate, Traps = [new(SpriteId.FireBarCounterClockwise, 9, 8), new(SpriteId.BigSpike, 1, 7)], Second = [new(EnemyId.Gibdo, 4, 8), new(EnemyId.Gibdo, 13, 8)] },
             new("Ossuary", CryptPlan.Ossuary,
-                new(2, 2), new(8, 2, Skeleton.Red), new(15, 2), new(2, 7, Skeleton.Red), new(15, 7, Skeleton.Red), new(2, 12), new(12, 11), new(16, 12)) { Opens = graveGate, Traps = [new(HazardId.FireBarClockwise, 9, 7), new(HazardId.BigSpike, 16, 6)] },
+                new(2, 2), new(8, 2, Skeleton.Red), new(15, 2), new(2, 7, Skeleton.Red), new(15, 7, Skeleton.Red), new(2, 12), new(12, 11), new(16, 12)) { Opens = graveGate, Traps = [new(SpriteId.FireBarClockwise, 9, 7), new(SpriteId.BigSpike, 16, 6)] },
             _grave,
         ];
     }
@@ -643,8 +644,8 @@ internal sealed class Crypt
     {
         foreach (var trap in traps)
         {
-            if (Game.Hazards[trap.Kind].SpawnAnyway(_here.WorldX(trap.X), _here.WorldY(trap.Y)) is not { } s) continue;
-            s.PicturesFrom = HomeOf((SpriteId)trap.Kind);
+            if (Game.Sprites[trap.Kind].SpawnAnyway(_here.WorldX(trap.X), _here.WorldY(trap.Y)) is not { } s) continue;
+            s.PicturesFrom = HomeOf(trap.Kind);
             _traps.Add(s);
         }
     }

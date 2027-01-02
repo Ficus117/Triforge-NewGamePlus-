@@ -175,7 +175,8 @@ An optional dungeon. Ganon can be fought without it. Its difficulty is set for N
 - B5: bone pit, ossuary, the king's grave.
 - Room shapes: 30 of the 33 rooms have slanted corners. Four rooms have a side niche with a small chest: dark room (B1), chasm (B2), bone pit and
   ossuary (B5).
-- Traps of the original game: fire bars, dashing spike traps, Beamos statues and sliding spike blocks. They stay when a room is cleared, and a
+- Traps of the original game: fire bars (guruguru bars), bubbles (Anti-Fairies, which also drain magic), winders (Firesnakes), dashing spike
+  traps, Beamos statues and sliding spike blocks. They stay when a room is cleared, and a
   shutter does not wait for them.
 - Small chests: map, compass, and 12 with supplies: 4 with ten arrows, 4 with ten bombs, and 4 with 50, 100, 100 and 300 rupees. The one in the
   archers' gallery stands across the trench.
@@ -289,6 +290,14 @@ A page in the item menu lists the levels and their effects.
 | Magic Powder, Shovel, Flute, Bug-Catching Net, Book of Mudora | 5 together | Magic capacity raised by a sixteenth | The same |
 
 ## Changes
+
+### Next version (not packaged yet)
+
+- Trial of Power: 14 bubbles in six rooms: stair rooms of B1 and B5, guardroom, room of the big chest, cracked floor, coffin room of the Captain of the
+  Hammer.
+- Trial of Power: 12 winders in six rooms: maze (4), catacomb (2), barracks (2), coffin room of the Captain of the Bow (2), room of the big chest and
+  stair room of B4.
+- Trial of Power: a fire bar in the coffin room of the Captain of the Sword. The room of the big chest has all three kinds.
 
 ### 0.3.10
 

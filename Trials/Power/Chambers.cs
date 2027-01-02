@@ -12,7 +12,7 @@ internal readonly record struct Stand(double X, double Y, int Color = Skeleton.P
 internal readonly record struct Foe(EnemyId Kind, double X, double Y);
 
 /// <summary>A trap of the original game and its place, from the room's top left.</summary>
-internal readonly record struct Trap(HazardId Kind, double X, double Y);
+internal readonly record struct Trap(SpriteId Kind, double X, double Y);
 
 /// <summary>The way of a block of spikes, to and fro, from the room's top left.</summary>
 internal readonly record struct Track(double X1, double Y1, double X2, double Y2, double Speed);
