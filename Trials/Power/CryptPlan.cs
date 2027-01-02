@@ -15,22 +15,22 @@ internal readonly record struct Area(int X, int Y, int Width, int Height)
 
 /// <summary>
 /// The crypt's floor plan. All of it is one floor of rooms joined without a screen change, so that Link carries bones from
-/// one end to the other. Its walls are drawn around the floor's rectangles (<see cref="CryptWalls"/>).
+/// one end to the other. What is drawn there is in <see cref="CryptRooms"/>, built in the GD Editor after the same plan.
 /// </summary>
 internal static class CryptPlan
 {
     public const int Across = 5, Down = 3, PartSize = 32, Tile = 16;
 
-    public static readonly Area Stair = new(75, 83, 10, 9), Hall = new(70, 60, 20, 15), Ossuary = new(71, 36, 18, 15), KingsGrave = new(68, 7, 24, 20),
+    public static readonly Area Stair = new(76, 83, 9, 10), Hall = new(70, 60, 20, 15), Ossuary = new(71, 36, 18, 15), KingsGrave = new(68, 7, 24, 20),
         Ward = new(45, 61, 16, 12), Bridge = new(22, 60, 17, 13), SwordTomb = new(17, 38, 18, 15),
         Mill = new(98, 59, 22, 16), Gallery = new(124, 60, 18, 14), BowTomb = new(124, 38, 18, 15),
-        Catacomb = new(46, 77, 20, 14), Slabs = new(20, 77, 22, 14), HammerTomb = new(2, 76, 15, 15);
+        Catacomb = new(46, 77, 20, 14), Slabs = new(20, 77, 22, 14), HammerTomb = new(2, 76, 14, 15);
 
     /// <summary>The ways from room to room.</summary>
     public static readonly Area StairWay = new(79, 75, 2, 8), KingsWay = new(79, 51, 2, 9), GraveWay = new(79, 27, 2, 9),
         WestWay = new(61, 66, 9, 2), BridgeWay = new(39, 66, 6, 2), SwordWay = new(24, 53, 2, 7),
         EastWay = new(90, 66, 8, 2), GalleryWay = new(120, 66, 4, 2), BowWay = new(132, 53, 2, 7),
-        DownWay = new(71, 75, 2, 5), CatacombWay = new(66, 78, 7, 2), SlabsWay = new(42, 83, 4, 2), HammerWay = new(17, 83, 3, 2);
+        DownWay = new(70, 75, 2, 6), CatacombWay = new(66, 79, 6, 2), SlabsWay = new(42, 83, 4, 2), HammerWay = new(16, 83, 4, 2);
 
     private static readonly Area[] s_floors =
     [
@@ -40,7 +40,7 @@ internal static class CryptPlan
 
     /// <summary>The holes in its floor.</summary>
     public static readonly Area Chasm = new(29, 60, 3, 13), NorthTrench = new(124, 62, 18, 2), SouthTrench = new(124, 70, 18, 2),
-        MillPit = new(98, 61, 2, 1), MillEastChasm = new(111, 70, 4, 5), MillWestChasm = new(103, 70, 4, 5), SlabPit = new(24, 77, 14, 14), Grave = new(74, 8, 12, 4);
+        MillPit = new(98, 60, 2, 2), MillEastChasm = new(111, 70, 4, 5), MillWestChasm = new(103, 70, 4, 5), SlabPit = new(24, 77, 14, 14), Grave = new(74, 8, 12, 4);
 
     private static readonly Area[] s_pits = [Chasm, NorthTrench, SouthTrench, MillPit, MillEastChasm, MillWestChasm, SlabPit, Grave];
 

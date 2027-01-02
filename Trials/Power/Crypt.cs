@@ -152,7 +152,7 @@ internal sealed class Crypt
     {
         (double px, double py) = (PlanX(x), PlanY(y));
         if (CryptPlan.BeltHole.Contains(px, py)) return false;
-        return !CryptPlan.IsFloor((int)Math.Floor(px * 2), (int)Math.Floor(py * 2)) || CryptRooms.Chests.Any(chest => chest.Contains(px, py)) ||
+        return !CryptPlan.IsFloor((int)Math.Floor(px * 2), (int)Math.Floor(py * 2)) || CryptRooms.IsTaken(px, py) ||
             _fixtures.Any(one => one.IsSolid && one.Area.Contains(px, py));
     }
 

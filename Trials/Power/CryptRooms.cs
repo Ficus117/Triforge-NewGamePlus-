@@ -1,92 +1,72 @@
+using System.Text.Json;
 using Triforge.Api;
 
 namespace NewGamePlus.Power;
 
-/// <summary>The crypt's rooms as Triforge has them: fifteen parts of one large room, and what the game itself does in them (chests, pots, the way out).</summary>
+/// <summary>
+/// The crypt's rooms as Triforge has them: fifteen parts of one large room. They were built in the GD Editor; what the mod
+/// has of them is the numbers and places of their pieces (Content/power/rooms.json), which the game draws with its own.
+/// </summary>
 internal static class CryptRooms
 {
-    private const RoomId Look = (RoomId)0x57;    // a room of the Skull Woods
-    private const int Part = 64;                 // (tiles of 8 pixels)
-
-    // The game draws the way out in the lowest wall of the middle part: the door, and the edge where Link leaves.
-    private static readonly Area s_way = new(2 * 79 - 1, 187, 6, 5);
+    private const RoomId Look = (RoomId)0x7B;       // a room of Ganon's Tower
+    private const RoomId Dwellers = (RoomId)0x57;   // one of the Skull Woods: the pictures of its enemies
+    private const int Floor = 1, Abyss = 14;        // (patterns of the two layers' floors)
 
     /// <summary>Where the chests stand (tiles of 16 pixels).</summary>
     public static readonly Area[] Chests = [new(58, 62, 1, 1), new(30, 40, 1, 1), new(86, 61, 2, 2)];
 
-    private static readonly (int X, int Y)[] s_pots =
-    [
-        (75, 90), (84, 90), (70, 73), (89, 73), (45, 61), (60, 72), (22, 61), (22, 72), (17, 52), (34, 52), (119, 60), (119, 74),
-        (124, 64), (141, 69), (124, 52), (141, 52), (65, 77), (46, 90), (65, 90), (41, 90), (2, 90), (16, 76), (71, 50), (88, 50), (69, 26), (90, 26),
-    ];
+    private static readonly RoomChest[] s_contents = [new(ReceiptId.Map), new(ReceiptId.Compass), new(ReceiptId.TitansMitt, IsBig: true)];
+
+    private static Area[] s_solid = [];
+
+    /// <summary>A statue or a chest stands at a tile of the plan.</summary>
+    public static bool IsTaken(double x, double y) => Array.Exists(s_solid, one => one.Contains(x, y)) || Array.Exists(Chests, one => one.Contains(x, y));
 
     public static void Make(Trial trial, ModContext context)
     {
-        var look = Game.World.Rooms[Look].Definition;
+        using var file = JsonDocument.Parse(File.ReadAllText(context.PathOf("Content/power/rooms.json")));
+        s_solid = [.. file.RootElement.GetProperty("solid").EnumerateArray().Select(a => new Area(a[0].GetInt32(), a[1].GetInt32(), a[2].GetInt32(), a[3].GetInt32()))];
+        var parts = file.RootElement.GetProperty("rooms");
+        var (look, dwellers) = (Game.World.Rooms[Look].Definition, Game.World.Rooms[Dwellers].Definition);
         for (int row = 0; row < CryptPlan.Down; row++)
         for (int column = 0; column < CryptPlan.Across; column++)
         {
-            var room = new RoomDefinition { Layout = RoomLayout.OneRoom, Floor1 = 0, Floor2 = 0 };
+            var room = new RoomDefinition { Layout = RoomLayout.OneRoom };
             room.CopyLookFrom(look);
+            (room.SpriteGraphics, room.Floor1, room.Floor2) = (dwellers.SpriteGraphics, Floor, Abyss);
             (room.Tag1, room.Tag2) = (RoomTag.None, RoomTag.None);
             room.PitsHurt = true;
-            Fill(room, column, row);
+            Fill(room, parts[row * CryptPlan.Across + column]);
+            for (int i = 0; i < Chests.Length; i++)
+                if (Chests[i].X / CryptPlan.PartSize == column && Chests[i].Y / CryptPlan.PartSize == row) room.Chests.Add(s_contents[i]);
+            if ((column, row) == (2, 2))
+            {
+                room.Doors[2].Add(new RoomDoor(Facing.Down, 7, RoomDoorType.Normal));
+                room.Doors[2].Add(new RoomDoor(Facing.Down, 7, RoomDoorType.ExitToOverworld));
+            }
             trial.Add(1 + column, 1 + row, room, -1);
         }
         Game.World.Rooms.SetBigRoom(CryptPlan.First, CryptPlan.Across, CryptPlan.Down);
         var first = Game.World.Rooms[CryptPlan.Part(2, 2)];
         trial.SetEntrance(first, 15, 26, MusicTrack.DarkWorldDungeon, Tomb.Place, Tomb.X, Tomb.Y + 2);
         for (int i = 0; i < CryptPlan.Across * CryptPlan.Down; i++) Game.World.Rooms[CryptPlan.Part(i % CryptPlan.Across, i / CryptPlan.Across)].Exit = first.Exit;
-        for (int i = 0; i < CryptPlan.Across * CryptPlan.Down; i++)
-            Game.World.Tiles.RecolorInRoom(CryptPlan.Part(i % CryptPlan.Across, i / CryptPlan.Across), 0, 0, 8 * Part, 8 * Part, Cold);
-        Game.Events.World.RoomDrawn.Subscribe(e => Paint(e.Room));
     }
 
-    // The woods' green floor turns to blue slate and its brown walls to grey stone; gold and red stay, which are the chests and the pots.
-    private static uint Cold(uint color)
+    // Each piece: its kind and number as the editor writes them ("1-C0"), its place (tiles of 8 pixels) and its size.
+    private static void Fill(RoomDefinition room, JsonElement layers)
     {
-        int red = (int)(color & 255), green = (int)(color >> 8 & 255), blue = (int)(color >> 16 & 255);
-        int most = Math.Max(red, Math.Max(green, blue)), least = Math.Min(red, Math.Min(green, blue));
-        if (most > 150 && most - least > 110 || red > 2 * green && red > 2 * blue) return color;
-        double light = (3 * red + 5 * green + blue) / 9.0;
-        var (r, g, b) = green >= red ? (0.66, 0.78, 1.08) : (0.86, 0.84, 1.0);
-        return color & 0xff000000 | (uint)Math.Min(255, light * b) << 16 | (uint)Math.Min(255, light * g) << 8 | (uint)Math.Min(255, light * r);
+        for (int layer = 0; layer < layers.GetArrayLength(); layer++)
+            foreach (var piece in layers[layer].EnumerateArray())
+            {
+                string name = piece[0].GetString();
+                int number = Convert.ToInt32(name[2..], 16), x = piece[1].GetInt32(), y = piece[2].GetInt32();
+                room.Objects[layer].Add(name[0] switch
+                {
+                    '1' => new RoomObject((RoomObjectId)number, x, y, piece[3].GetInt32(), piece[4].GetInt32()),
+                    '2' => new RoomObject((RoomSingleObject)number, x, y),
+                    _ => new RoomObject((RoomSpecialObject)number, x, y),
+                });
+            }
     }
-
-    private static void Fill(RoomDefinition room, int column, int row)
-    {
-        bool IsIn(double x, double y) => (int)x / CryptPlan.PartSize == column && (int)y / CryptPlan.PartSize == row;
-        void Chest(Area place, RoomObject made, RoomChest holds)
-        {
-            if (!IsIn(place.X, place.Y)) return;
-            room.Objects[2].Add(made);
-            room.Chests.Add(holds);
-        }
-        int X(Area place) => 2 * (place.X % CryptPlan.PartSize);
-        int Y(Area place) => 2 * (place.Y % CryptPlan.PartSize);
-        Chest(Chests[0], RoomObject.Chest(X(Chests[0]), Y(Chests[0])), new RoomChest(ReceiptId.Map));
-        Chest(Chests[1], RoomObject.Chest(X(Chests[1]), Y(Chests[1])), new RoomChest(ReceiptId.Compass));
-        Chest(Chests[2], RoomObject.BigChest(X(Chests[2]), Y(Chests[2])), new RoomChest(ReceiptId.TitansMitt, IsBig: true));
-        foreach (var (x, y) in s_pots)
-            if (IsIn(x, y)) room.Objects[2].Add(RoomObject.Pot(2 * (x % CryptPlan.PartSize), 2 * (y % CryptPlan.PartSize)));
-        if (!IsIn(79, 90)) return;
-        room.Doors[2].Add(new RoomDoor(Facing.Down, 7, RoomDoorType.Normal));
-        room.Doors[2].Add(new RoomDoor(Facing.Down, 7, RoomDoorType.ExitToOverworld));
-    }
-
-    // Everything but what the game itself has drawn there.
-    private static void Paint(Room room)
-    {
-        for (int row = 0; row < CryptPlan.Down; row++)
-        for (int column = 0; column < CryptPlan.Across; column++)
-        {
-            if (CryptPlan.Part(column, row) != room.Id) continue;
-            for (int y = 0; y < Part; y++)
-            for (int x = 0; x < Part; x++)
-                if (!IsGames(column * Part + x, row * Part + y)) room.SetDrawnTile(x, y, CryptWalls.At(column * Part + x, row * Part + y));
-        }
-    }
-
-    private static bool IsGames(int x, int y) => s_way.Contains(x, y) || Array.Exists(Chests, chest => chest.Contains(x / 2.0, y / 2.0) && y < 2 * chest.Y + (chest.Width > 1 ? 3 : 2)) ||
-        Array.Exists(s_pots, pot => pot.X == x / 2 && pot.Y == y / 2);
 }
