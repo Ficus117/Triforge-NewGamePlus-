@@ -151,7 +151,7 @@ internal sealed class Crypt
             _treasury1, new("StepsDown3", CryptPlan.StepsDown3) { Traps = [new(SpriteId.BigSpike, 1, 4)] },
 
             new("Steps4", CryptPlan.Steps4) { Traps = [new(SpriteId.Beamos, 10, 6), new(SpriteId.Firesnake, 15, 4)] }, _maze, _catacomb, new("HammerCrypt", CryptPlan.HammerCrypt) { Traps = [new(SpriteId.AntiFairy, 3, 6), new(SpriteId.AntiFairy, 10, 4), new(SpriteId.AntiFairy, 7, 8)] },
-            new("Slabs", CryptPlan.Slabs, new(19, 2), new(19, 11)) { IsReplaced = true, Traps = [new(SpriteId.AntiFairy, 8, 3), new(SpriteId.AntiFairy, 13, 10), new(SpriteId.AntiFairy, 2, 6)] },
+            new("Slabs", CryptPlan.Slabs, new(19, 2), new(19, 11)) { IsReplaced = true, Traps = [new(SpriteId.AntiFairy, 2, 6), new(SpriteId.AntiFairy, 19, 5), new(SpriteId.AntiFairy, 20, 9)] },
             new("HammerTomb", CryptPlan.HammerTomb), new("StepsDown4", CryptPlan.StepsDown4) { Traps = [new(SpriteId.BigSpike, 1, 4)] },
 
             new("Steps5", CryptPlan.Steps5) { Traps = [new(SpriteId.FireBarClockwise, 7, 5), new(SpriteId.AntiFairy, 3, 3), new(SpriteId.AntiFairy, 10, 6)] },
