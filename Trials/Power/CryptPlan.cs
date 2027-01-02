@@ -26,6 +26,19 @@ internal sealed record Level(int Number, int ShiftX, int ShiftY, int Column, int
     public bool Has(int column, int row) => column >= Column && column < Column + Across && row >= Row && row < Row + Down;
 }
 
+/// <summary>A slanted corner of a room: the tiles of a square that its diagonal wall cuts off.</summary>
+/// <param name="Corner">0 top left, 1 top right, 2 bottom left, 3 bottom right.</param>
+internal readonly record struct Cut(int X, int Y, int Size, int Corner)
+{
+    /// <summary>What it takes of the floor, line by line, each of them as high as 1 / <paramref name="lines"/> of a tile: in such parts of a tile.</summary>
+    public IEnumerable<Area> Lines(int lines)
+    {
+        (int all, int size) = (Size * lines, Size * lines - lines + 1);    // (the wall's own tiles are the last of them)
+        for (int i = 0; i < size; i++)
+            yield return new Area(X * lines + ((Corner & 1) != 0 ? all - size + i : 0), Y * lines + ((Corner & 2) != 0 ? all - 1 - i : i), size - i, 1);
+    }
+}
+
 /// <summary>
 /// The crypt's floor plan: five floors, side by side on one grid of rooms. All floors are written in the same frame here, so
 /// that what lies under something has the same numbers: a hole drops Link to the same place one floor below. What is drawn
@@ -78,6 +91,9 @@ internal static class CryptPlan
     public static readonly Area Steps5 = Floor(5, 46, 44, 14, 10), Ossuary = Floor(5, 71, 36, 18, 15), KingsGrave = Floor(5, 68, 7, 24, 20), BonePit = Floor(5, 22, 75, 18, 17),
         KingsWay = Floor(5, 60, 47, 11, 2), GraveWay = Floor(5, 79, 27, 2, 9), PitWay = Floor(5, 40, 83, 13, 2), PitWayUp = Floor(5, 51, 54, 2, 29),
         Grave = Pit(5, 74, 8, 12, 4);
+
+    // the niches with a small chest in the walls of B1, B2 and B5
+    public static readonly Area VigilNiche = Floor(1, 114, 67, 3, 3), BridgeNiche = Floor(2, 19, 64, 3, 4), PitNiche = Floor(5, 19, 81, 3, 4), OssuaryNiche = Floor(5, 89, 41, 3, 4);
 
     /// <summary>The solid islands over the pit of the cracked slabs.</summary>
     public static readonly Area[] Islands = [SlabPit.Part(9, 5, 3, 3), SlabPit.Part(3, 6, 3, 3)];
@@ -139,13 +155,19 @@ internal static class CryptPlan
 
     private static readonly Ground[,] s_ground = new Ground[2 * Across * PartSize, 2 * Down * PartSize];
 
-    /// <summary>Reads the plan, with the walls that stand inside its rooms.</summary>
-    public static void Lay(IEnumerable<Area> walls)
+    /// <summary>The slanted corners.</summary>
+    public static IReadOnlyList<Cut> Cuts { get; private set; } = [];
+
+    /// <summary>Reads the plan, with the walls that stand inside its rooms and the slanted ones in their corners.</summary>
+    public static void Lay(IEnumerable<Area> walls, IReadOnlyList<Cut> cuts)
     {
+        Cuts = cuts;
         foreach (var floor in s_floors) Fill(floor, Ground.Floor);
         foreach (var pit in s_pits) Fill(pit, Ground.Pit);
         foreach (var island in Islands) Fill(island, Ground.Floor);
         foreach (var wall in walls) Fill(wall, Ground.Wall);
+        foreach (var line in cuts.SelectMany(cut => cut.Lines(2)))
+            for (int x = line.X; x < line.Right; x++) s_ground[x, line.Y] = Ground.Wall;
         // the way out, down to the door that the game draws in the lowest wall
         Fill(new Area(EntranceWay.X, Entrance.Bottom - 1, 2, 2), Ground.Floor);
         for (int x = 0; x < 4; x++) s_ground[2 * EntranceWay.X + x, 2 * Entrance.Bottom + 1] = Ground.Wall;

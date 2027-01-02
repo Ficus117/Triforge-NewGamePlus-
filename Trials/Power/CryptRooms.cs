@@ -13,10 +13,13 @@ internal static class CryptRooms
     private const RoomId Dwellers = (RoomId)0x57;   // one of the Skull Woods: the pictures of its enemies
     public const int Floor = 1, Abyss = 14;        // (patterns of the two layers' floors)
 
-    /// <summary>Where the chests stand (tiles of 16 pixels).</summary>
-    public static readonly Area[] Chests = [CryptPlan.Guardroom.Part(13, 1), CryptPlan.SwordTomb.Part(13, 2), CryptPlan.Treasury.Part(7, 2, 2, 2)];
+    /// <summary>A chest: where it stands (tiles of 16 pixels), what is in it, and its number among those of its room.</summary>
+    internal sealed record Chest(Area Area, ReceiptId Item, int Number)
+    {
+        public bool IsOpen => Game.World.Rooms[CryptPlan.Part(Area.X / CryptPlan.PartSize, Area.Y / CryptPlan.PartSize)].IsChestOpened(Number);
+    }
 
-    private static readonly RoomChest[] s_contents = [new(ReceiptId.Map), new(ReceiptId.Compass), new(ReceiptId.TitansMitt, IsBig: true)];
+    public static IReadOnlyList<Chest> Chests { get; private set; } = [];
 
     // What the pots hide, one after the other.
     private static readonly RoomSecretKind[] s_hidden =
@@ -28,14 +31,21 @@ internal static class CryptRooms
     public static (Area Area, bool IsLit)[] Braziers { get; private set; } = [];
 
     /// <summary>A statue or a chest stands at a tile of the plan.</summary>
-    public static bool IsTaken(double x, double y) => Array.Exists(s_solid, one => one.Contains(x, y)) || Array.Exists(Chests, one => one.Contains(x, y));
+    public static bool IsTaken(double x, double y) => Array.Exists(s_solid, one => one.Contains(x, y)) || Chests.Any(one => one.Area.Contains(x, y));
 
     public static void Make(Trial trial, ModContext context)
     {
         using var file = JsonDocument.Parse(File.ReadAllText(context.PathOf("Content/power/rooms.json")));
         var all = file.RootElement;
         s_solid = Areas(all.GetProperty("solid"));
-        CryptPlan.Lay(Areas(all.GetProperty("walls")));
+        CryptPlan.Lay(Areas(all.GetProperty("walls")), [.. Areas(all.GetProperty("cuts")).Select(one => new Cut(one.X, one.Y, one.Width, one.Height))]);
+        var chests = new List<Chest>();
+        foreach (var one in all.GetProperty("chests").EnumerateArray())
+        {
+            var area = new Area(one[0].GetInt32(), one[1].GetInt32(), one[2].GetInt32(), one[2].GetInt32());
+            chests.Add(new(area, Enum.Parse<ReceiptId>(one[3].GetString()), chests.Count(other => IsSamePart(other.Area, area))));
+        }
+        Chests = chests;
         Braziers = [.. all.GetProperty("torches").EnumerateArray().Select(t => (new Area(t[0].GetInt32(), t[1].GetInt32(), 1, 1), t[2].GetInt32() != 0))];
         var stairs = all.GetProperty("stairs").EnumerateArray().Select(s => (X: s[0].GetInt32(), Y: s[1].GetInt32(), To: s[2].GetInt32())).ToList();
         s_solid = [.. s_solid, .. stairs.Select(s => new Area(s.X, s.Y, 2, 2))];
@@ -56,8 +66,8 @@ internal static class CryptRooms
                     room.Secrets.Add(new RoomSecret(pot.X, pot.Y, s_hidden[pots++ % s_hidden.Length]));
                 foreach (var (area, isLit) in Braziers)
                     if (isHere(area)) room.Torches.Add(new RoomTorch(2 * (area.X % CryptPlan.PartSize), 2 * (area.Y % CryptPlan.PartSize), isLit));
-                for (int i = 0; i < Chests.Length; i++)
-                    if (isHere(Chests[i])) room.Chests.Add(s_contents[i]);
+                foreach (var chest in Chests)
+                    if (isHere(chest.Area)) room.Chests.Add(new RoomChest(chest.Item, IsBig: chest.Area.Width > 1));
                 // the holes lead to the room below, if there is one: the same place of it
                 var below = CryptPlan.Beside(level, column, row, level.Number + 1);
                 room.PitsHurt = below == null;
@@ -79,6 +89,8 @@ internal static class CryptRooms
         trial.SetEntrance(first, firstX % CryptPlan.PartSize, firstY % CryptPlan.PartSize, MusicTrack.DarkWorldDungeon, Tomb.Place, Tomb.X, Tomb.Y + 2, floor: -1);
         foreach (var (column, row) in CryptPlan.Levels.SelectMany(level => level.Parts)) Game.World.Rooms[CryptPlan.Part(column, row)].Exit = first.Exit;
     }
+
+    private static bool IsSamePart(Area one, Area other) => one.X / CryptPlan.PartSize == other.X / CryptPlan.PartSize && one.Y / CryptPlan.PartSize == other.Y / CryptPlan.PartSize;
 
     private static Area[] Areas(JsonElement list) => [.. list.EnumerateArray().Select(a => new Area(a[0].GetInt32(), a[1].GetInt32(), a[2].GetInt32(), a[3].GetInt32()))];
 

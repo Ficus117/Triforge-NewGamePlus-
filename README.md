@@ -3,13 +3,13 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.3.9 (test version)
+- Version: 0.3.10 (test version)
 - Requires: Triforge 1.14.0 or newer (modding API 14.45)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.3.9.tfmod`](download/NewGamePlus-0.3.9.tfmod).
+1. Download [`NewGamePlus-0.3.10.tfmod`](download/NewGamePlus-0.3.10.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
@@ -173,6 +173,12 @@ An optional dungeon. Ganon can be fought without it. Its difficulty is set for N
 - B3: Captain of the Bow, his coffin room, bone mill, archers' gallery, barracks, room of the big chest.
 - B4: Captain of the Hammer, his coffin room, dark maze with four braziers, catacomb, cracked floor.
 - B5: bone pit, ossuary, the king's grave.
+- Room shapes: 30 of the 33 rooms have slanted corners. Four rooms have a side niche with a small chest: dark room (B1), chasm (B2), bone pit and
+  ossuary (B5).
+- Traps of the original game: fire bars, dashing spike traps, Beamos statues and sliding spike blocks. They stay when a room is cleared, and a
+  shutter does not wait for them.
+- Small chests: map, compass, and 12 with supplies: 4 with ten arrows, 4 with ten bombs, and 4 with 50, 100, 100 and 300 rupees. The one in the
+  archers' gallery stands across the trench.
 - Dark rooms: Link sees a circle around him, larger with the Lamp and with its upgrade. Each brazier he lights makes the room brighter. The
   way to the stairs on B1 opens when all four braziers of its dark room burn at the same time.
 - Rooms to clear: guardroom (B1), cell (B2), barracks (B3), bone pit and ossuary (B5). The shutter opens when every enemy is beaten and
@@ -283,6 +289,14 @@ A page in the item menu lists the levels and their effects.
 | Magic Powder, Shovel, Flute, Bug-Catching Net, Book of Mudora | 5 together | Magic capacity raised by a sixteenth | The same |
 
 ## Changes
+
+### 0.3.10
+
+- Trial of Power: 73 slanted corners in 30 rooms, built from the original game's diagonal walls, and four side niches. Before, every room was a rectangle.
+- Trial of Power: 9 fire bars, 8 dashing spike traps, 4 Beamos statues and 3 more sliding spike blocks.
+- Trial of Power: 12 more small chests: ten arrows (4), ten bombs (4), and rupees (50, 100, 100, 300). In adventures begun with an earlier version,
+  the map, the compass and the Titan's Mitt chest stay as they are.
+- Trial of Power: the map screen shows the slanted corners, the niches and the new chests. Pots, pillars, statues and wall ornaments were moved to fit.
 
 ### 0.3.9
 

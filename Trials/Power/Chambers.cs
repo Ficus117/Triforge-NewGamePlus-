@@ -11,6 +11,12 @@ internal readonly record struct Stand(double X, double Y, int Color = Skeleton.P
 /// <summary>An enemy of the original game and its place, from the room's top left.</summary>
 internal readonly record struct Foe(EnemyId Kind, double X, double Y);
 
+/// <summary>A trap of the original game and its place, from the room's top left.</summary>
+internal readonly record struct Trap(HazardId Kind, double X, double Y);
+
+/// <summary>The way of a block of spikes, to and fro, from the room's top left.</summary>
+internal readonly record struct Track(double X1, double Y1, double X2, double Y2, double Speed);
+
 /// <summary>A room of the crypt and who waits in it.</summary>
 /// <param name="Name">For what is kept of it.</param>
 /// <param name="Area">Its floor.</param>
@@ -19,6 +25,10 @@ internal sealed record Chamber(string Name, Area Area, params Stand[] Skeletons)
 {
     /// <summary>The original game's enemies that come with them.</summary>
     public Foe[] Foes { get; init; } = [];
+
+    /// <summary>They are there each time Link comes in, also when the room is cleared; nobody has to beat them.</summary>
+    public Trap[] Traps { get; init; } = [];
+    public Track[] Tracks { get; init; } = [];
 
     /// <summary>In a room to clear, those who come from New Game +2 on when all the others are beaten.</summary>
     public Foe[] Second { get; init; } = [];

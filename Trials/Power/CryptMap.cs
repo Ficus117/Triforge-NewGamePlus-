@@ -78,18 +78,17 @@ internal sealed class CryptMap(Crypt crypt) : ModScreen
         var rooms = all.Where(area => crypt.HasSeen(area) || Dungeon.HasMap && area != CryptPlan.FairyRoom && area != CryptPlan.FairyWay).ToList();
         foreach (var area in rooms) Fill(area.X, area.Y, area.Width, area.Height, Wall, s_wall);
         foreach (var area in rooms) Fill(area.X, area.Y, area.Width, area.Height, 0, crypt.HasSeen(area) ? s_seen : s_known);
+        foreach (var line in CryptPlan.Cuts.Where(cut => rooms.Any(area => area.Contains(cut.X, cut.Y))).SelectMany(cut => cut.Lines(1))) Fill(line.X, line.Y, line.Width, line.Height, 0, s_wall);
         foreach (var pit in CryptPlan.Pits.Where(pit => pit != CryptPlan.Grave && rooms.Any(area => area.Contains(pit.X, pit.Y)))) Fill(pit.X, pit.Y, pit.Width, pit.Height, 0, s_pit);
         foreach (var island in CryptPlan.Islands.Where(one => rooms.Any(area => area.Contains(one.X, one.Y)))) Fill(island.X, island.Y, island.Width, island.Height, 0, s_seen);
 
         bool isOn = _time / Blink % 2 == 0;
         if (Dungeon.HasCompass)
         {
-            foreach (var chest in CryptRooms.Chests.Where(one => IsOn(level, one) && !IsOpen(one))) Fill(chest.X, chest.Y, 1, 1, 1, Canvas.Gold);
+            foreach (var chest in CryptRooms.Chests.Where(one => IsOn(level, one.Area) && !one.IsOpen)) Fill(chest.Area.X, chest.Area.Y, 1, 1, 1, Canvas.Gold);
             if (isOn && IsOn(level, CryptPlan.Grave) && !crypt.Trial.IsWon) Fill(CryptPlan.Grave.X + 4, CryptPlan.Grave.Y, 4, 4, 0, Canvas.Red);
         }
         if (isOn && level == _here)
             Fill((Game.Link.X + 8 - CryptPlan.Left) / (double)CryptPlan.Tile, (Game.Link.Y + 12 - CryptPlan.Top) / (double)CryptPlan.Tile, 1, 1, 1, Canvas.Green);
     }
-
-    private static bool IsOpen(Area chest) => Game.World.Rooms[CryptPlan.Part(chest.X / CryptPlan.PartSize, chest.Y / CryptPlan.PartSize)].IsChestOpened(0);
 }
