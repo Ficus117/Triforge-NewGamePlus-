@@ -8,6 +8,7 @@ internal abstract class Fixture(Area area)
     protected const int Tile = CryptPlan.Tile;
 
     public Area Area { get; } = area;
+    public Level Level { get; } = CryptPlan.LevelAt(area.X, area.Y);
     public int Left => CryptPlan.Left + Area.X * Tile;
     public int Top => CryptPlan.Top + Area.Y * Tile;
 
@@ -139,7 +140,7 @@ internal sealed class Plate(Crypt crypt, Area area) : Fixture(area)
 }
 
 /// <summary>A stone coffin. Bones thrown into it stay there, and its lid shuts over them.</summary>
-internal class Coffin(Crypt crypt, string id, int x, int y, Rank? owner) : Fixture(new Area(x, y, 2, 2))
+internal class Coffin(Crypt crypt, string id, Area at, Rank? owner) : Fixture(at with { Width = 2, Height = 2 })
 {
     private const int LidTime = 24;
     private int _lid;
@@ -185,7 +186,7 @@ internal class Coffin(Crypt crypt, string id, int x, int y, Rank? owner) : Fixtu
 }
 
 /// <summary>The game's block that the Hookshot holds on to. Some are sunk into the floor, until they come up.</summary>
-internal sealed class Post(Crypt crypt, int x, int y, Func<bool> isFree) : Fixture(new Area(x, y, 1, 1))
+internal sealed class Post(Crypt crypt, Area area, Func<bool> isFree) : Fixture(area)
 {
     // what the game's blocks do: solid, and something for the Hookshot to hold
     private const TileBehavior Hold = (TileBehavior)0x27;
@@ -220,7 +221,7 @@ internal sealed class Post(Crypt crypt, int x, int y, Func<bool> isFree) : Fixtu
 }
 
 /// <summary>The game's crystal switch: every blow turns the belt around.</summary>
-internal sealed class Crystal(Crypt crypt, int x, int y) : Fixture(new Area(x, y, 1, 1))
+internal sealed class Crystal(Crypt crypt, Area area) : Fixture(area)
 {
     private int _rests;
 
@@ -243,6 +244,48 @@ internal sealed class Crystal(Crypt crypt, int x, int y) : Fixture(new Area(x, y
     public override void Draw()
     {
         if (IsOnScreen) Game.Graphics.DrawWorldStanding(crypt.Pictures.Game.Crystal, crypt.Belt.IsBack ? 1 : 0, Left, Top, Top + 14);
+    }
+}
+
+/// <summary>A piece of wall with a crack. A bomb beside it opens it for good.</summary>
+internal sealed class CrackedWall(Crypt crypt, string id, Area area) : Fixture(area)
+{
+    private const int Reach = 30;
+
+    public override bool IsSolid => !crypt.Has(id);
+    protected override void Settle() => Behave(Area, IsSolid ? TileBehavior.Solid : TileBehavior.Floor);
+
+    public override void Update()
+    {
+        if (!IsSolid) return;
+        int x = Left + Area.Width * Tile / 2, y = Top + Area.Height * Tile / 2;
+        if (!Game.Actors.OfType<Ancilla>().Any(one => Game.Effects.IsExploding(one) && Math.Abs(one.X - x) < Reach + Tile && Math.Abs(one.Y - y) < Reach)) return;
+        crypt.Keep(id);
+        Settle();
+        Game.Sound.PlayEffect(SoundEffect.Shatter);
+        Game.Sound.PlayEffect(SoundEffect.Secret);
+    }
+
+    public override void Draw()
+    {
+        if (!IsSolid || !IsOnScreen) return;
+        var picture = crypt.Pictures.Game.CrackedWall;
+        Game.Graphics.DrawWorld(picture, 0, Left + Area.Width * Tile - picture.Width, Top + (Area.Height * Tile - picture.Height) / 2, Flat);
+    }
+}
+
+/// <summary>One of the game's braziers that Link can light. The game knows those of the part of the floor he is in: of the others, what was seen last.</summary>
+internal sealed class Brazier(Area area)
+{
+    public Area Area => area;
+    public bool Burns { get; private set; }
+
+    public void Forget() => Burns = false;
+
+    public void Update()
+    {
+        int x = CryptPlan.Left + area.X * CryptPlan.Tile, y = CryptPlan.Top + area.Y * CryptPlan.Tile;
+        if (Game.World.Rooms.Torches.FirstOrDefault(one => one.X == x && one.Y == y) is { } torch) Burns = torch.Burns;
     }
 }
 

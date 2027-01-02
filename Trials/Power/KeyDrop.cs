@@ -9,7 +9,7 @@ internal sealed class KeyState
     public double Height = 110, Speed;
 }
 
-/// <summary>A key that falls from the hall's ceiling and lies there until Link takes it.</summary>
+/// <summary>A key that falls from the ceiling beside a captain's coffin and lies there until Link takes it.</summary>
 internal sealed class KeyDrop(Crypt crypt) : ModSpriteType
 {
     private const double Gravity = 0.16, Bounce = 0.45;
@@ -39,7 +39,7 @@ internal sealed class KeyDrop(Crypt crypt) : ModSpriteType
         if (st.Height > 10 || Math.Abs(s.X - Game.Link.X) > 13 || Math.Abs(s.Y - Game.Link.Y - 8) > 15) return;
         crypt.TakeKey(st.Key, st.IsBig);
         Game.Sound.PlayEffect(st.IsBig ? SoundEffect.ItemGet : SoundEffect.KeyPickup);
-        if (st.IsBig) Words.Say("You found the Big Key of the crypt! It opens the king's door, and the big chest in this hall.");
+        if (st.IsBig) Words.Say("You found the Big Key of the crypt! It opens the king's door on the lowest floor, and the big chest under the chasm.");
         s.Remove();
     }
 

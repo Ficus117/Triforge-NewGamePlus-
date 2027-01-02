@@ -75,11 +75,12 @@ internal sealed class Trial
 
     /// <summary>
     /// The way in: the room and the tile (16 pixels) where Link comes in, and after his last heart too. And the way out of that
-    /// room: the area and the tile where he stands then.
+    /// room: the area and the tile where he stands then. The floor: 0 is the first above the ground, -1 the one under it.
     /// </summary>
-    public void SetEntrance(Room room, int tileX, int tileY, MusicTrack music, AreaId area, int outTileX, int outTileY)
+    public void SetEntrance(Room room, int tileX, int tileY, MusicTrack music, AreaId area, int outTileX, int outTileY, int floor = 0)
     {
         _entrance = Game.World.Entrances.Add(room.Id, tileX, tileY, Dungeon.DungeonId, music);
+        if (Game.World.Entrances[_entrance.Value] is { } way) way.Floor = floor;
         room.Exit = Game.World.Exits.Add(area, outTileX, outTileY);
     }
 

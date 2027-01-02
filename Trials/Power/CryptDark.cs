@@ -2,7 +2,7 @@ using Triforge.Api;
 
 namespace NewGamePlus.Power;
 
-/// <summary>The catacomb's dark: Link sees as far as his lamp shines. Whoever burns there lights more of it.</summary>
+/// <summary>The dark of some rooms: Link sees as far as his lamp shines. Braziers, and whoever burns there, light more of it.</summary>
 internal sealed class CryptDark(Treasury treasury, ModImage light, ModImage dark)
 {
     private const double PerFrame = 1 / 20.0, ByFire = 0.35;
@@ -12,9 +12,13 @@ internal sealed class CryptDark(Treasury treasury, ModImage light, ModImage dark
     private readonly PictureStyle _around = new() { Priority = 3, InFront = true, PivotX = 0, PivotY = 0 };
     private double _shown;
 
-    public void Draw(bool isDark)
+    /// <summary>Link comes to another floor: it is as dark there as it is, at once.</summary>
+    public void Begin(double darkness) => _shown = darkness;
+
+    /// <param name="darkness">0: bright; 1: nothing is seen but by the lamp.</param>
+    public void Draw(double darkness)
     {
-        double wanted = !isDark ? 0 : Game.Actors.OfType<Sprite>().Any(s => s.State == SpriteState.Burning) ? ByFire : 1;
+        double wanted = darkness > ByFire && Game.Actors.OfType<Sprite>().Any(s => s.State == SpriteState.Burning) ? ByFire : darkness;
         _shown += Math.Clamp(wanted - _shown, -PerFrame, PerFrame);
         if (_shown <= 0) return;
         int radius = treasury[Treasure.Lamp] > 0 ? GreenLamp : Game.File[FileField.Lamp] != 0 ? Lamp : NoLamp;

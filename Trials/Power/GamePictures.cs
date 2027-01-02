@@ -12,7 +12,7 @@ internal sealed class GamePictures
     private const int DoorLong = 32, DoorDeep = 24, Tile = 16;
     private const int DoorFrames = 4;
 
-    private ModImage _switch, _block, _sunkBlock, _crystal, _belt, _slab, _spikes, _keys, _gravestone;
+    private ModImage _switch, _block, _sunkBlock, _crystal, _belt, _slab, _spikes, _keys, _gravestone, _crackedWall;
     private readonly Dictionary<(RoomDoorType, Facing), ModImage> _doors = [];
 
     /// <summary>A door of Ganon's Tower in a wall on that side, from open (nothing of it) to shut.</summary>
@@ -37,6 +37,20 @@ internal sealed class GamePictures
                 : ModImage.Compose(shut.Width, shut.Height, (shut, x, 0, shown, shut.Height, x, 0, false, false));
         }
         return _doors[(type, side)] = ModImage.Strip(frames);
+    }
+
+    /// <summary>A wall that a bomb opens, in the west wall.</summary>
+    public ModImage CrackedWall
+    {
+        get
+        {
+            if (_crackedWall != null) return _crackedWall;
+            var room = Empty();
+            room.Doors[1].Add(new RoomDoor(Facing.Left, 1, RoomDoorType.Bombable));
+            var crack = Game.Graphics.RoomDrawing(room).Picture(2, 31, DoorDeep / 8, DoorLong / 8);
+            var wall = Game.Graphics.Object(Look, (RoomObjectId)0x61, 0, 3).Image;
+            return _crackedWall = ModImage.Compose(DoorLong, DoorLong, (wall, 0, 0, DoorLong, DoorLong, 0, 0, false, false), (crack, 0, 0, DoorDeep, DoorLong, DoorLong - DoorDeep, 0, false, false));
+        }
     }
 
     /// <summary>The switch in the floor that the game hides under pots: up, and held down.</summary>

@@ -310,7 +310,7 @@ internal sealed class King
 }
 
 /// <summary>An open coffin beside the king's grave, for one of his hands. Only as long as the fight.</summary>
-internal sealed class HandCoffin(Crypt crypt, King king, int x, int y) : Coffin(crypt, null, x, y, null)
+internal sealed class HandCoffin(Crypt crypt, King king, int x, int y) : Coffin(crypt, null, new Area(x, y, 2, 2), null)
 {
     private bool _isShut;
 

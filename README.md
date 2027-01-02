@@ -3,13 +3,13 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.3.7 (test version)
+- Version: 0.3.8 (test version)
 - Requires: Triforge 1.14.0 or newer (modding API 14.45)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.3.7.tfmod`](download/NewGamePlus-0.3.7.tfmod).
+1. Download [`NewGamePlus-0.3.8.tfmod`](download/NewGamePlus-0.3.8.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
@@ -157,11 +157,33 @@ An optional dungeon. Ganon can be fought without it.
 
 - Entrance: the rock pile in the northeast pen of the Dark World's cemetery. A dash breaks it and shows the king's gravestone. With the Pendant
   of Power, pushing the stone opens the stair.
-- 13 rooms on one floor, joined without screen changes, so that Link can carry bones from one end to the other.
+- 33 rooms on five floors, B1 to B5. The rooms of a floor are joined without screen changes, so that Link can carry bones from one end to the
+  other. Bones do not come along to another floor.
+- Floors are linked by stairs and by pits. A pit drops Link to the same place one floor below, without damage:
+
+  | From | To |
+  | --- | --- |
+  | B1, fallen floor | B2, cell |
+  | B2, chasm | B3, room of the big chest |
+  | B3, pits of the bone mill and the archers' gallery | B4, maze |
+  | B4, cracked floor | B5, bone pit |
+
+- B1: entrance, hall of pillars, guardroom, fallen floor, dark room with four braziers.
+- B2: Captain of the Sword, his coffin room, chasm, cell. A cracked wall of the cell opens with a bomb and hides a room with fairies.
+- B3: Captain of the Bow, his coffin room, bone mill, archers' gallery, barracks, room of the big chest.
+- B4: Captain of the Hammer, his coffin room, dark maze with four braziers, catacomb, cracked floor.
+- B5: bone pit, ossuary, the king's grave.
+- Dark rooms: Link sees a circle around him, larger with the Lamp and with its upgrade. Each brazier he lights makes the room brighter. The
+  way to the stairs on B1 opens when all four braziers of its dark room burn at the same time.
+- Rooms to clear: guardroom (B1), cell (B2), barracks (B3), bone pit and ossuary (B5). The shutter opens when every enemy is beaten and
+  every skeleton lies at the same time.
+- The map (X) shows all five floors with the rooms Link has been in. The dungeon's map adds the other rooms, but not the hidden one. The
+  compass adds the boss and the closed chests.
 - Skeletons: a beaten skeleton lies as a heap of bones for 5 seconds, then rises. Link can lift the heap, carry it and throw it. A heap weighs
   switches down, rides the belt, bowls other skeletons over, and is laid to rest in an open coffin. A bomb ends it too.
 - Captains of the Sword, the Bow and the Hammer: a captain lies for 10 seconds. He takes 12 strikes the first time, 6 the second time and 3
-  from then on. Each one belongs in his own coffin in the hall. The coffins give two small keys and the Big Key.
+  from then on. Each one belongs in his own coffin, in a room of its own on his floor. The first two captains laid to rest give a small key
+  each, the third one the Big Key.
 - Hookshot blocks at the chasm of the sword captain: each rises from the floor while the switch on its side is down, and both stay up once he
   is at rest. A block does not rise under Link or under a heap of bones.
 - Shutters, small key doors, the Big Key door, floor switches, crystal switches, conveyor belt, Hookshot blocks, cracked floor, spike blocks,
@@ -253,6 +275,18 @@ A page in the item menu lists the levels and their effects.
 | Magic Powder, Shovel, Flute, Bug-Catching Net, Book of Mudora | 5 together | Magic capacity raised by a sixteenth | The same |
 
 ## Changes
+
+### 0.3.8
+
+- Trial of Power: new layout. 33 rooms on five floors in place of 13 rooms on one floor, linked by stairs and by pits that drop Link into the
+  room below. The boss is on the lowest floor.
+- Trial of Power: each captain's coffin is in its own room on the captain's floor. Before, all three were in the hall.
+- Trial of Power: the big chest has its own room.
+- Trial of Power: new kinds of rooms: rooms to clear of enemies, a dark room with braziers to light, a dark maze, and a hidden room with fairies.
+- Trial of Power: pillars, braziers and statues in the rooms. Gibdos, Red Baris and Stalfos among the enemies. 72 pots.
+- Trial of Power: own map screen (X) with the floor plan of all five floors. Source: `Trials/Power/CryptMap.cs`.
+- Trial of Power: in adventures begun with an earlier version, captains at rest stay at rest. Their coffins give their keys again,
+  and the three chests are closed again.
 
 ### 0.3.7
 
