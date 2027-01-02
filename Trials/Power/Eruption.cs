@@ -8,7 +8,7 @@ namespace NewGamePlus.Power;
 /// </summary>
 internal sealed class Eruption(King king, Crypt crypt)
 {
-    private const int Warning = 42, WarningInRage = 34, Every = 26, EveryInRage = 18;
+    private const int WarningAtFirst = 42, WarningInRage = 32, EveryAtFirst = 26, EveryInRage = 16;
     private const int Rises = 4, Stands = 26, Sinks = 34;    // (frames after the warning)
     private const int Spared = 60;    // (frames until he can be hit again)
     private const int Ground = 41;    // (of the picture: where the floor is)
@@ -40,9 +40,9 @@ internal sealed class Eruption(King king, Crypt crypt)
         (_lastX, _lastY) = (x, y);
         if (_left > 0 && --_clock <= 0)
         {
-            int warning = king.IsAngry ? WarningInRage : Warning;
-            (_left, _clock) = (_left - 1, king.IsAngry ? EveryInRage : Every);
-            bool isAhead = ++_count % 3 == 0;
+            int warning = king.IsAngry ? WarningInRage : WarningAtFirst - (crypt.IsGrim ? 6 : 0);
+            (_left, _clock) = (_left - 1, king.IsAngry ? EveryInRage : EveryAtFirst - (crypt.IsGrim ? 6 : 0));
+            bool isAhead = ++_count % (crypt.IsGrim ? 2 : 3) == 0;
             Break(x + (isAhead ? (int)(_goesX * warning) : 0), y + (isAhead ? (int)(_goesY * warning) : 0), warning);
         }
         if (_spared > 0) _spared--;
@@ -52,7 +52,7 @@ internal sealed class Eruption(King king, Crypt crypt)
             if (at == 0) Game.Sound.PlayEffect(SoundEffect.Shatter);
             if (at is < 0 or >= Stands || _spared > 0 || Game.Link.Z > 2 || Math.Abs(x - one.X) >= 15 || Math.Abs(y - one.Y) >= 11) continue;
             _spared = Spared;
-            Game.Link.Damage(king.Harm / 2);
+            crypt.Hurt(30);
         }
         _all.RemoveAll(one => one.Age >= one.Warning + Sinks);
     }

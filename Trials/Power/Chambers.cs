@@ -20,6 +20,9 @@ internal sealed record Chamber(string Name, Area Area, params Stand[] Skeletons)
     /// <summary>The original game's enemies that come with them.</summary>
     public Foe[] Foes { get; init; } = [];
 
+    /// <summary>In a room to clear, those who come from New Game +2 on when all the others are beaten.</summary>
+    public Foe[] Second { get; init; } = [];
+
     /// <summary>One that a bomb or a hole has ended is back at its place after a while: the room's puzzle needs it.</summary>
     public bool IsReplaced { get; init; }
 

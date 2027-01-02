@@ -21,8 +21,11 @@ internal sealed class Captain(Crypt crypt, Rank rank, ModImage standing, ModImag
     protected override ModImage Heap => heap;
     protected override int HeapFrame(BonesState st) => (int)rank;
     protected override int HeapTime => crypt.CaptainsHeapTime;
-    protected override int Strength(BonesState st) => s_strikes[Math.Min(st.Falls, s_strikes.Length - 1)];
+    protected override int Strength(BonesState st) => (s_strikes[Math.Min(st.Falls, s_strikes.Length - 1)] * (4 + crypt.Hardness) + 3) / 4;
     protected override int Felt(Sprite s, BonesState st, DamageArgs hit) => st.Step == IsOpen && IsStrike(hit) ? 1 : 0;
+
+    // His guard is down for less time in each New Game + from the second on.
+    private int OpenFor(int frames) => frames - (crypt.IsGrim ? 8 + 4 * (Math.Min(crypt.Hardness, 5) - 1) : 0);
 
     /// <summary>How much of his strength is left, 0 to 1.</summary>
     public double LeftOf(BonesState st) => st.Mode == BonesMode.Fights ? 1 - st.Taken / (double)Strength(st) : 0;
@@ -61,7 +64,7 @@ internal sealed class Captain(Crypt crypt, Rank rank, ModImage standing, ModImag
 
     private void Approach(Sprite s, BonesState st)
     {
-        int pace = 10 + 2 * Math.Min(crypt.Hardness, 4);
+        int pace = 12 + 3 * Math.Min(crypt.Hardness, 3);
         if (rank == Rank.Bow)
         {
             double far = Distance(s);
@@ -73,7 +76,7 @@ internal sealed class Captain(Crypt crypt, Rank rank, ModImage standing, ModImag
 
     private void Act(Sprite s, BonesState st)
     {
-        Next(st, Acts, 0);
+        (st.Step, st.Clock) = (Acts, 0);
         switch (rank)
         {
             case Rank.Sword:    // a leap to where Link is now
@@ -103,25 +106,30 @@ internal sealed class Captain(Crypt crypt, Rank rank, ModImage standing, ModImag
                 s.Z = 0;
                 s.Stop();
                 s.PlaySound(SoundEffect.Crash);
-                Next(st, IsOpen, 62);
+                // once more, and a third time when he has been down already; the last one sends waves over the floor
+                if (crypt.IsGrim && ++st.Turn < (st.Falls > 0 ? 3 : 2)) { (st.Step, st.Clock) = (Readies, 14); return; }
+                if (crypt.IsGrim) for (int i = 0; i < 6; i++) crypt.Shots.Shoot(Shot.Wave, s.X, s.Y + 2, (i + 0.5) * Math.PI / 3, 28);
+                Next(st, IsOpen, OpenFor(62));
                 return;
             case Rank.Bow:
                 if (st.Clock > 0) return;
                 Face(s);
                 double angle = Math.Atan2(Game.Link.Y - s.Y, Game.Link.X - s.X);
-                for (int i = -1; i <= 1; i++) crypt.Shots.Shoot(Shot.Arrow, s.X, s.Y - 6, angle + i * 0.3, 40);
+                int beside = crypt.IsGrim ? 2 : 1;
+                for (int i = -beside; i <= beside; i++) crypt.Shots.Shoot(Shot.Arrow, s.X, s.Y - 6, angle + i * 0.3, crypt.IsGrim ? 46 : 40);
                 s.PlaySound(SoundEffect.ArrowShoot);
                 st.Clock = 18;
-                if (++st.Turn == 3) Next(st, IsOpen, 70);
+                if (++st.Turn == (crypt.IsGrim ? 4 : 3)) Next(st, IsOpen, OpenFor(70));
                 return;
             case Rank.Hammer:
                 if (st.Clock > 0) return;
                 var (dx, dy) = s.Facing.Step();
-                for (int i = 0; i < 10; i++) crypt.Shots.Shoot(Shot.Wave, s.X + 18 * dx, s.Y + 8 + 14 * dy, i * Math.PI / 5, 28);
+                for (int i = 0; i < 10; i++) crypt.Shots.Shoot(Shot.Wave, s.X + 18 * dx, s.Y + 8 + 14 * dy, (i + 0.5 * st.Turn) * Math.PI / 5, 28);
                 s.PlaySound(SoundEffect.HammerPound);
                 Game.Effects.Tremor();
                 crypt.Shake(s);
-                Next(st, IsOpen, 78);
+                if (crypt.IsGrim && ++st.Turn < 2) { st.Clock = 26; return; }    // (the second ring goes through the gaps of the first)
+                Next(st, IsOpen, OpenFor(78));
                 return;
         }
     }

@@ -6,7 +6,7 @@ namespace NewGamePlus.Power;
 internal sealed class KingsHand(King king, Crypt crypt) : Bones
 {
     private const int Hovers = 0, Seeks = 1, Falls = 2, Stuck = 3, GoesAside = 4, Sweeps = 5, Reaches = 6, Holds = 7;
-    private const int Strikes = 6, StuckTime = 90, High = 52, Raised = 34, Low = 14;
+    private const int Strikes = 6, StrikesIfGrim = 9, LongStuck = 90, ShortStuck = 76, High = 52, Raised = 34, Low = 14;
     private const int HoldTime = 50;
 
     public override string Id => "KingsHand";
@@ -15,18 +15,23 @@ internal sealed class KingsHand(King king, Crypt crypt) : Bones
     public override Box? Body => new Box(-12, -14, 40, 32);
     protected override ModImage Heap => crypt.Pictures.KingsHandHeap;
     protected override int HeapTime => king.HeapTime;
-    protected override int Strength(BonesState st) => st.Falls == 0 ? Strikes : Strikes / 2;
+    protected override int Strength(BonesState st) => st.Falls == 0 ? AtFirst : AtFirst / 2;
     protected override int Felt(Sprite s, BonesState st, DamageArgs hit) => st.Step == Stuck && IsStrike(hit) ? 1 : 0;
     protected override bool Touches(Sprite s, BonesState st) => st.Step == Sweeps && s.Z <= 2;
     protected override bool IsPushedBack => false;
 
     public bool IsActing(BonesState st) => st.Mode == BonesMode.Fights && st.Step is not (Hovers or Stuck);
 
+    public bool Grips(BonesState st) => st.Mode == BonesMode.Fights && st.Step == Holds;
+
+    private int AtFirst => king.IsGrim ? StrikesIfGrim : Strikes;
+    private int StuckTime => king.IsGrim ? ShortStuck : LongStuck;
+
     /// <summary>It waits over the floor.</summary>
     public bool IsStill(BonesState st) => st.Step == Hovers;
 
     /// <summary>How much of it is left, 0 to 1.</summary>
-    public double LeftOf(BonesState st) => st.Mode != BonesMode.Fights ? 0 : (Strength(st) - st.Taken) / (double)Strikes;
+    public double LeftOf(BonesState st) => st.Mode != BonesMode.Fights ? 0 : (Strength(st) - st.Taken) / (double)AtFirst;
 
     /// <param name="side">0 the one on the left, 1 on the right.</param>
     public void Raise(int x, int y, int chamber, int side)
@@ -70,8 +75,9 @@ internal sealed class KingsHand(King king, Crypt crypt) : Bones
                 if (s.Z > 0) return;
                 s.PlaySound(SoundEffect.Crash);
                 Game.Effects.Tremor();
-                if (Math.Abs(linkX - s.X) < 26 && Math.Abs(linkY - s.Y) < 20 && Game.Link.Z <= 2) Hurt();
-                if (king.IsAngry) for (int i = 0; i < 6; i++) crypt.Shots.Shoot(Shot.Wave, s.X, s.Y, i * Math.PI / 3, 30);
+                if (Math.Abs(linkX - s.X) < 26 && Math.Abs(linkY - s.Y) < 20 && Game.Link.Z <= 2 && !king.IsHolding) Hurt();
+                int waves = king.IsHolding ? 0 : king.IsGrim ? king.IsAngry ? 10 : 6 : king.IsAngry ? 6 : 0;
+                for (int i = 0; i < waves; i++) crypt.Shots.Shoot(Shot.Wave, s.X, s.Y, i * 2 * Math.PI / waves, 30);
                 (st.Step, st.Clock) = (Stuck, StuckTime);
                 return;
             case Stuck:
@@ -114,7 +120,7 @@ internal sealed class KingsHand(King king, Crypt crypt) : Bones
         }
     }
 
-    private void Hurt() => Game.Link.Damage(king.Harm);
+    private void Hurt() => crypt.Hurt(50);
 
     private void Back(BonesState st) => (st.Step, st.Clock) = (Hovers, king.HandsPause + Random.Shared.Next(30));
 

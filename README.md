@@ -3,13 +3,13 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.3.8 (test version)
+- Version: 0.3.9 (test version)
 - Requires: Triforge 1.14.0 or newer (modding API 14.45)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.3.8.tfmod`](download/NewGamePlus-0.3.8.tfmod).
+1. Download [`NewGamePlus-0.3.9.tfmod`](download/NewGamePlus-0.3.9.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
@@ -153,7 +153,7 @@ An optional dungeon. Ganon can be fought without it.
 
 ## Trial of Power
 
-An optional dungeon. Ganon can be fought without it.
+An optional dungeon. Ganon can be fought without it. Its difficulty is set for New Game +2 with 20 hearts, the Red Mail and all upgrades.
 
 - Entrance: the rock pile in the northeast pen of the Dark World's cemetery. A dash breaks it and shows the king's gravestone. With the Pendant
   of Power, pushing the stone opens the stair.
@@ -176,13 +176,20 @@ An optional dungeon. Ganon can be fought without it.
 - Dark rooms: Link sees a circle around him, larger with the Lamp and with its upgrade. Each brazier he lights makes the room brighter. The
   way to the stairs on B1 opens when all four braziers of its dark room burn at the same time.
 - Rooms to clear: guardroom (B1), cell (B2), barracks (B3), bone pit and ossuary (B5). The shutter opens when every enemy is beaten and
-  every skeleton lies at the same time.
+  every skeleton lies at the same time. Heaps of bones lie twice as long in these rooms. From New Game +2 on, more enemies come in the
+  guardroom, the cell, the barracks and the bone pit once the first ones are beaten.
+- Damage to Link in New Game +2, with all levels of the mail: skeletons, bones, arrows, waves and fire 2 hearts, Gibdos and Stalfos 2.4, spike
+  blocks 3, captains 4, the boss 5, bone eruption 3. Each further New Game + adds a fifth, the first one has a fifth less. The Red Mail itself
+  does not lower these values, its upgrade levels do.
+- Skeletons in New Game +2: 5 strikes of a Golden Sword with all levels. They walk faster and leap at Link, one at a time. Red skeletons throw
+  three bones, archers shoot faster. A medallion takes at most a third of a skeleton's strength.
 - The map (X) shows all five floors with the rooms Link has been in. The dungeon's map adds the other rooms, but not the hidden one. The
   compass adds the boss and the closed chests.
 - Skeletons: a beaten skeleton lies as a heap of bones for 5 seconds, then rises. Link can lift the heap, carry it and throw it. A heap weighs
-  switches down, rides the belt, bowls other skeletons over, and is laid to rest in an open coffin. A bomb ends it too.
-- Captains of the Sword, the Bow and the Hammer: a captain lies for 10 seconds. He takes 12 strikes the first time, 6 the second time and 3
-  from then on. Each one belongs in his own coffin, in a room of its own on his floor. The first two captains laid to rest give a small key
+  switches down, rides the belt, bowls other skeletons over, and is laid to rest in an open coffin. A bomb ends it too. In New Game +2 a heap lies for 4.5 seconds.
+- Captains of the Sword, the Bow and the Hammer: a captain lies for 9 seconds in New Game +2. He takes 18 strikes the first time, 9 the second time and 5
+  from then on. The Captain of the Sword leaps twice in a row, three times once he has been down, and his last leap sends out waves. The
+  Captain of the Bow shoots four fans of five arrows. The Captain of the Hammer sends out two rings of waves. Each one belongs in his own coffin, in a room of its own on his floor. The first two captains laid to rest give a small key
   each, the third one the Big Key.
 - Hookshot blocks at the chasm of the sword captain: each rises from the floor while the switch on its side is down, and both stay up once he
   is at rest. A block does not rise under Link or under a heap of bones.
@@ -190,14 +197,15 @@ An optional dungeon. Ganon can be fought without it.
   keys, pots, chests and the gravestone are the original game's, drawn from the player's own game data. The coffins are the mod's own.
 - Pots hold hearts, small magic jars, arrows, bombs and blue rupees.
 - Big chest: King's Grip, a level of the gloves. Link lifts stunned enemies and throws them.
-- Boss: Stalgrath, the Buried King.
-  1. His hands: 6 strikes while one is stuck in the floor, then it is carried into one of two coffins within 8 seconds.
-  2. Blue fire, and skeletons that come to his aid. Two heaps thrown at the skull bring it down for 5 seconds, for at most 4 strikes. Three times.
-  3. The skull alone: 8 strikes, then it is thrown into the open grave within 8 seconds.
+- Boss: Stalgrath, the Buried King. Values of New Game +2; those of the first New Game + are in brackets.
+  1. His hands: 9 strikes (6) while one is stuck in the floor, then it is carried into one of two coffins within 8 seconds.
+  2. Blue fire, and skeletons that come to his aid. Three heaps (2) thrown at the skull bring it down for 5 seconds, for 6 strikes (4).
+     Three times. From New Game +2 on, a time counts only when all 6 strikes are made.
+  3. The skull alone: 12 strikes (8), then it is thrown into the open grave within 8 seconds.
 - Bone eruption: bones break out of the floor one after another where Link stands, every third one where he is heading. The floor cracks 0.7
-  seconds before. Damage: half of a blow of the hands. The hands hold still meanwhile. 6 eruptions after every third attack of the hands, 3
+  seconds before, 0.6 in New Game +2, where every second one comes up ahead of him. The hands hold still meanwhile. 9 eruptions (6) after every third attack of the hands, 6 (3)
   between two breaths of fire, none in the skull's stage. Once the time limit is over: 0.6 seconds of warning, 3 more eruptions, closer together.
-- The boss counts strikes, not damage. Medallions have no effect on him. Time limit 3 minutes, 10 seconds less for each further New Game +.
+- The boss counts strikes, not damage. Medallions have no effect on him. Time limit 3:50 in New Game +2 (3:00 in the first), 10 seconds less for each further one.
   After it he attacks faster, and bones lie for 6 seconds.
 - From New Game +2 on, skeletons rise half a second sooner for each adventure (at least 3 seconds), captains one second (at least 6 seconds).
 - Prize: a yellow heart container. A boss fight broken off by a game over or a loaded saved state starts again; a fairy lets it go on.
@@ -275,6 +283,16 @@ A page in the item menu lists the levels and their effects.
 | Magic Powder, Shovel, Flute, Bug-Catching Net, Book of Mudora | 5 together | Magic capacity raised by a sixteenth | The same |
 
 ## Changes
+
+### 0.3.9
+
+- Trial of Power: difficulty raised for New Game +2 with all upgrades. Before, a skeleton's touch cost half a heart, a captain's one heart and the
+  king's hand two and a half. They now cost 2, 4 and 5.
+- Trial of Power: from New Game +2 on, new attacks of the skeletons and of all three captains, both hands of the king attack at the same time, and
+  each blow of a hand on the floor sends out waves.
+- Trial of Power: skeletons, captains and the king take about half as many strikes again, or more. The king's time limit is a minute longer.
+- Trial of Power: second group of enemies in four of the rooms to clear.
+- Fixed: a bone or an arrow sent back by the upgraded shield beat a captain at once, and ended the fight with the king when it hit his skull above the grave.
 
 ### 0.3.8
 

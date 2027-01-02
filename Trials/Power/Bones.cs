@@ -60,6 +60,9 @@ internal abstract class Bones : ModSpriteType
     /// <summary>To touch it hurts, now.</summary>
     protected virtual bool Touches(Sprite s, BonesState st) => true;
 
+    /// <summary>It has touched Link.</summary>
+    protected virtual void Touched(Sprite s, BonesState st) { }
+
     /// <summary>Link's blows hold it up.</summary>
     protected virtual bool IsPushedBack => true;
 
@@ -94,7 +97,9 @@ internal abstract class Bones : ModSpriteType
                 // a blow that only clinks leaves a knockback that the game does not count down: it would stand still for good
                 if (s.RecoilTimer > 0 && s.RecoilTimer == st.Recoil) s.RecoilTimer--;
                 st.Recoil = s.RecoilTimer;
-                if (!(Touches(s, st) && s.CheckContactWithLink()) && s.RecoilTimer > 0 && s.Z == 0 && IsPushedBack) { st.Alone = 0; break; }
+                bool isTouching = Touches(s, st) && s.CheckContactWithLink();
+                if (isTouching) Touched(s, st);
+                if (!isTouching && s.RecoilTimer > 0 && s.Z == 0 && IsPushedBack) { st.Alone = 0; break; }
                 Fight(s, st);
                 break;
             case BonesMode.Lies:
@@ -135,7 +140,7 @@ internal abstract class Bones : ModSpriteType
     private static void BreakFree(Sprite s)
     {
         LetGo(s);
-        Game.Link.Damage(8);
+        Crypt.Now.Hurt(20);
         (s.X, s.Y) = (Game.Link.X, Game.Link.Y + 4);
         s.PlaySound(SoundEffect.EnemyHit);
     }

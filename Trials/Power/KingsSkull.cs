@@ -6,7 +6,7 @@ namespace NewGamePlus.Power;
 internal sealed class KingsSkull(King king, Crypt crypt) : Bones
 {
     private const int Above = 0, Breathes = 1, Slumped = 2, Leaves = 3, Waits = 4, Jumps = 5, Open = 6, Sinks = 7;
-    private const int SlumpTime = 5 * Second, AtMost = 4, Strikes = 8;
+    private const int SlumpTime = 5 * Second, Strikes = 8, StrikesIfGrim = 12;
     private const int OpenTime = 46;
     private const int Drop = 54;    // (from over his ribs down to the grave's edge)
 
@@ -17,17 +17,20 @@ internal sealed class KingsSkull(King king, Crypt crypt) : Bones
     protected override ModImage Heap => crypt.Pictures.KingsSkull;
     protected override int HeapFrame(BonesState st) => 3;
     protected override int HeapTime => king.HeapTime;
-    protected override int Strength(BonesState st) => st.Step == Slumped ? AtMost : st.Falls == 0 ? Strikes : 1;
+    protected override int Strength(BonesState st) => st.Step == Slumped ? AtMost : st.Falls == 0 ? AtFirst : 1;
     protected override int Felt(Sprite s, BonesState st, DamageArgs hit) => st.Step is Slumped or Open && IsStrike(hit) ? 1 : 0;
     protected override bool Touches(Sprite s, BonesState st) => st.Step == Jumps && s.Z < 20 || st.Step == Waits;
     protected override bool IsPushedBack => false;
+
+    private int AtMost => king.IsGrim ? 6 : 4;
+    private int AtFirst => king.IsGrim ? StrikesIfGrim : Strikes;
 
     public bool IsDown(BonesState st) => st.Step == Slumped;
     public void SetMouth(BonesState st, bool isOpen) => st.Step = isOpen ? Breathes : Above;
 
     /// <summary>Of this time on the grave's edge, how much of what it can lose, 0 to 1.</summary>
     public double HurtOf(BonesState st) => st.Step == Slumped ? st.Taken / (double)AtMost : 0;
-    public double LeftOf(BonesState st) => st.Mode != BonesMode.Fights ? 0 : st.Step < Leaves ? 1 : (Strength(st) - st.Taken) / (double)Strikes;
+    public double LeftOf(BonesState st) => st.Mode != BonesMode.Fights ? 0 : st.Step < Leaves ? 1 : (Strength(st) - st.Taken) / (double)AtFirst;
 
     public void Slump(Sprite s)
     {
@@ -83,7 +86,7 @@ internal sealed class KingsSkull(King king, Crypt crypt) : Bones
             case Slumped:
                 Glide(s, st.HomeX, st.HomeY + Drop);
                 if (!isOver) return;
-                bool isHurt = st.Taken > 0;
+                bool isHurt = st.Taken >= (king.IsGrim ? AtMost : 1);
                 (st.Step, st.Taken) = (Above, 0);
                 king.Risen(s, isHurt);
                 return;
@@ -106,7 +109,7 @@ internal sealed class KingsSkull(King king, Crypt crypt) : Bones
                 s.Y = Math.Max(s.Y, CryptPlan.Top + 12 * 16 + 4);
                 s.PlaySound(SoundEffect.Crash);
                 Game.Effects.Tremor();
-                int waves = king.IsAngry ? 10 : 6;
+                int waves = king.IsGrim ? king.IsAngry ? 11 : 8 : king.IsAngry ? 10 : 6;
                 for (int i = 0; i < waves; i++) crypt.Shots.Shoot(Shot.Wave, s.X, s.Y + 2, (i + 0.5) * 2 * Math.PI / waves, 30);
                 (st.Step, st.Clock) = (Open, OpenTime);
                 return;

@@ -58,7 +58,9 @@ internal sealed class CryptShots(Crypt crypt, ModImage pictures) : ModSpriteType
         {
             foreach (var other in Bones.All.Where(b => Bones.Fights(b) && b.HitBox.Overlaps(s.HitBox)))
             {
-                ((Bones)other.ModType).Collapse(other, Bones.Of(other));
+                // captains and the king are not hurt by what the shield sends back
+                if (other.ModType is Skeleton dead) dead.Collapse(other, Bones.Of(other));
+                else other.PlaySound(SoundEffect.Clank);
                 s.Remove();
                 return;
             }

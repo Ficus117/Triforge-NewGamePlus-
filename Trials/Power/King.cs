@@ -15,11 +15,11 @@ internal sealed class King
     private const string Name = "Stalgrath, the Buried King";
     private const int Second = 60, Tile = CryptPlan.Tile;
     private const int RiseTime = 2 * Second, EndTime = 3 * Second;
-    private const int SecondsOfPatience = 180, HandsHeap = 8 * Second, HeapInRage = 6 * Second;
-    private const int Slumps = 3, HeapsToSlump = 2, FireTime = 5 * Second, FireRest = 2 * Second, CallEvery = 3 * Second;
+    private const int SecondsOfPatience = 180, MorePatience = 60, HandsHeap = 8 * Second, HeapInRage = 6 * Second;
+    private const int Slumps = 3, HeapsToSlump = 2, HeapsIfGrim = 3, FireTime = 5 * Second, FireRest = 2 * Second, CallEvery = 3 * Second;
     private const int LooksAt = 256, CameraSpeed = 4;
     private const double Farther = 0.62;
-    private const int StrikesToCall = 3, BonesOfHands = 6, BonesOfFire = 3, Joints = 8;
+    private const int StrikesToCall = 3, BonesOfHands = 6, BonesOfFire = 3, MoreIfGrim = 3, Joints = 8;
     private const double OfHands = 0.4, OfFire = 0.3;
 
     // In tiles of the plan: the middle of him, where his hands are at rest, and where his dead come out of the floor.
@@ -52,10 +52,10 @@ internal sealed class King
     public bool RibsStand => _stage == Stage.Skull;
     public int HeapTime => IsAngry ? HeapInRage : HandsHeap;
     public int Hardness => _crypt.Hardness;
-    public int Harm => 12 + 4 * Hardness;
+    public bool IsGrim => _crypt.IsGrim;
     public int Laid => _coffins.Count(one => one.IsShut);
 
-    private int Patience => (SecondsOfPatience - 10 * (Hardness - 1)) * Second;
+    private int Patience => (SecondsOfPatience + (IsGrim ? MorePatience : 0) - 10 * (Hardness - 1)) * Second;
     private static int X(double x) => CryptPlan.Left + (int)(x * Tile);
     private static int Y(double y) => CryptPlan.Top + (int)(y * Tile);
 
@@ -148,7 +148,10 @@ internal sealed class King
     // ---- the hands
 
     /// <summary>The other hand does nothing now that Link has to watch.</summary>
-    public bool IsFree(Sprite hand) => !IsCalling && _strikes < StrikesToCall && (IsAngry || !Of<KingsHand>().Any(s => s != hand && ((KingsHand)s.ModType).IsActing(Bones.Of(s))));
+    public bool IsFree(Sprite hand) => !IsCalling && _strikes < StrikesToCall && (IsAngry || IsGrim && !IsHolding || !Of<KingsHand>().Any(s => s != hand && ((KingsHand)s.ModType).IsActing(Bones.Of(s))));
+
+    /// <summary>A hand has Link in its grip: the other one spares him.</summary>
+    public bool IsHolding => Of<KingsHand>().Any(s => ((KingsHand)s.ModType).Grips(Bones.Of(s)));
 
     /// <summary>A hand begins an attack.</summary>
     public void Strikes() => _strikes++;
@@ -168,7 +171,7 @@ internal sealed class King
     private void Call(int count)
     {
         _strikes = 0;
-        _bones.Call(count + (IsAngry ? 3 : 0));
+        _bones.Call(count + (IsGrim ? MoreIfGrim : 0) + (IsAngry ? 3 : 0));
         Game.Sound.PlayEffect(SoundEffect.Quake);
         Game.Effects.Tremor();
     }
@@ -210,7 +213,7 @@ internal sealed class King
         if (!new Box(skull.X - 24, skull.Y - 34, 64, 86).Overlaps(new Box(bones.X, bones.Y, 16, 16))) return false;
         skull.PlaySound(SoundEffect.BossHit);
         _flash = 20;
-        if (++_hits < HeapsToSlump) return true;
+        if (++_hits < (IsGrim ? HeapsIfGrim : HeapsToSlump)) return true;
         _hits = 0;
         _bones.Clear();
         _skull.Slump(skull);

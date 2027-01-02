@@ -46,6 +46,7 @@ internal sealed class Crypt
     private readonly Plate _wardLeft, _wardRight, _bridgeWest, _bridgeEast, _millPlate, _slabsPlate;
     private readonly Chamber _vigil, _maze, _catacomb, _grave, _steps1, _treasury1;
     private readonly List<Sprite> _foes = [];
+    private bool _isSecond;    // (those who come when the first are beaten are there)
     private Level _level, _passing;
     private bool _hasFairies;
     private Chamber _here;
@@ -126,14 +127,14 @@ internal sealed class Crypt
             new("Entrance", CryptPlan.Entrance, new Stand(6, 5)) { IsReplaced = true, EmptyOnce = StairDone },
             new("Hall", CryptPlan.Hall),
             new("Guardroom", CryptPlan.Guardroom, new(3, 9), new(7, 2, Skeleton.Red), new(10, 9, Skeleton.Red))
-                { Opens = collapseGate, Foes = [new(EnemyId.Gibdo, 2, 2), new(EnemyId.Gibdo, 7, 6)] },
+                { Opens = collapseGate, Foes = [new(EnemyId.Gibdo, 2, 2), new(EnemyId.Gibdo, 7, 6)], Second = [new(EnemyId.Stalfos, 3, 3), new(EnemyId.Stalfos, 11, 3), new(EnemyId.Gibdo, 7, 9)] },
             new("Collapse", CryptPlan.Collapse), _vigil, _steps1,
 
             new("Steps2", CryptPlan.Steps2),
             new("Ward", CryptPlan.Ward, new(3, 8), new(7, 2, Skeleton.Red), new(9, 9), new(12, 3, Skeleton.Red)) { IsReplaced = true },
             new("Bridge", CryptPlan.Bridge, new(13, 2), new(14, 10, Skeleton.Red)) { IsReplaced = true },
             new("SwordTomb", CryptPlan.SwordTomb), new("SwordCrypt", CryptPlan.SwordCrypt),
-            new("Cell", CryptPlan.Cell, new(3, 3), new(10, 7)) { Opens = cellGate, Foes = [new(EnemyId.RedBari, 9, 2), new(EnemyId.RedBari, 3, 8), new(EnemyId.RedBari, 11, 4)] },
+            new("Cell", CryptPlan.Cell, new(3, 3), new(10, 7)) { Opens = cellGate, Foes = [new(EnemyId.RedBari, 9, 2), new(EnemyId.RedBari, 3, 8), new(EnemyId.RedBari, 11, 4)], Second = [new(EnemyId.Stalfos, 4, 3), new(EnemyId.Stalfos, 9, 8)] },
             new("FairyRoom", CryptPlan.FairyRoom), new("StepsDown2", CryptPlan.StepsDown2),
 
             new("Steps3", CryptPlan.Steps3), new("BowCrypt", CryptPlan.BowCrypt),
@@ -143,7 +144,7 @@ internal sealed class Crypt
                 new(3, 12.5, Skeleton.Archer, -1), new(8.5, 12.5, Skeleton.Archer, -1), new(14, 12.5, Skeleton.Archer, -1)),
             new("BowTomb", CryptPlan.BowTomb),
             new("Barracks", CryptPlan.Barracks, new(4, 7, Skeleton.Red), new(15, 7, Skeleton.Red))
-                { Opens = _treasuryGate, Foes = [new(EnemyId.Stalfos, 6, 3), new(EnemyId.Stalfos, 13, 3), new(EnemyId.Stalfos, 6, 11), new(EnemyId.Stalfos, 13, 11)] },
+                { Opens = _treasuryGate, Foes = [new(EnemyId.Stalfos, 6, 3), new(EnemyId.Stalfos, 13, 3), new(EnemyId.Stalfos, 6, 11), new(EnemyId.Stalfos, 13, 11)], Second = [new(EnemyId.Gibdo, 4, 4), new(EnemyId.Gibdo, 15, 4), new(EnemyId.Gibdo, 9, 11)] },
             _treasury1, new("StepsDown3", CryptPlan.StepsDown3),
 
             new("Steps4", CryptPlan.Steps4), _maze, _catacomb, new("HammerCrypt", CryptPlan.HammerCrypt),
@@ -151,7 +152,7 @@ internal sealed class Crypt
             new("HammerTomb", CryptPlan.HammerTomb), new("StepsDown4", CryptPlan.StepsDown4),
 
             new("Steps5", CryptPlan.Steps5),
-            new("BonePit", CryptPlan.BonePit, new(5, 3), new(12, 3, Skeleton.Red), new(5, 12, Skeleton.Red), new(12, 12)) { Opens = pitGate },
+            new("BonePit", CryptPlan.BonePit, new(5, 3), new(12, 3, Skeleton.Red), new(5, 12, Skeleton.Red), new(12, 12)) { Opens = pitGate, Second = [new(EnemyId.Gibdo, 4, 8), new(EnemyId.Gibdo, 13, 8)] },
             new("Ossuary", CryptPlan.Ossuary,
                 new(2, 2), new(8, 2, Skeleton.Red), new(15, 2), new(2, 7, Skeleton.Red), new(15, 7, Skeleton.Red), new(2, 12), new(12, 11), new(16, 12)) { Opens = graveGate },
             _grave,
@@ -168,8 +169,34 @@ internal sealed class Crypt
 
     public int Hardness => Math.Max(1, _adventure.Hardness);
 
-    /// <summary>Frames a skeleton lies, and a captain.</summary>
-    public int HeapTime => Math.Max(ShortestHeap, LongestHeap - (Hardness - 1) * Second / 2);
+    /// <summary>From New Game +2 on, when Link has his upgrades, the dead fight harder: more at once, and with more blows in a row.</summary>
+    public bool IsGrim => Hardness >= 2;
+
+    // What the dead do to Link, in eighths of a heart, in New Game +2 and before the levels of his mail. His mail itself does not count:
+    // the crypt is for one who has the Red Mail.
+    private const int Touch = 20, Spiked = 30, Captains = 40, Kings = 50, Others = 24;
+
+    private int Blow(int eighths) => eighths * (3 + Hardness) / 5;
+
+    /// <summary>Something in the crypt strikes Link.</summary>
+    public void Strikes(DamageArgs hit)
+    {
+        if (!_isIn || hit.Attacker is not { } by) return;
+        hit.Amount = by.ModType switch
+        {
+            KingsHand or KingsSkull => Blow(Kings),
+            Captain => Blow(Captains),
+            Spikes => Blow(Spiked),
+            Skeleton or CryptShots => Blow(Touch),
+            _ => Math.Max(hit.Amount, Blow(Others)),
+        };
+    }
+
+    /// <summary>Hurts Link without a touch; the levels of his mail help here too.</summary>
+    public void Hurt(int eighths) => Game.Link.Damage(Math.Max(1, (int)Math.Round(Blow(eighths) * (1 - 0.1 * _treasury[Treasure.Mail]))));
+
+    /// <summary>Frames a skeleton lies, and a captain. Twice as long in a room to clear, where all have to lie at the same time.</summary>
+    public int HeapTime => Math.Max(ShortestHeap, LongestHeap - (Hardness - 1) * Second / 2) * (_here?.Opens != null ? 2 : 1);
     public int CaptainsHeapTime => Math.Max(ShortestCaptains, LongestCaptains - (Hardness - 1) * Second);
 
     /// <summary>The shield is strong enough to send a shot back.</summary>
@@ -470,7 +497,16 @@ internal sealed class Crypt
         _throneGate.Set(!_king.IsFighting);
         if (_here == null) return;
         if (_here == _vigil && !Has(VigilDone) && In(_vigil).All(one => one.Burns)) Solve(_vigilGate);
-        if (_here.Opens is { } gate && !gate.IsOpen && IsCleared) Solve(gate);
+        if (_here.Opens is { } gate && !gate.IsOpen && IsCleared)
+        {
+            if (IsGrim && !_isSecond && _here.Second.Length > 0)
+            {
+                _isSecond = true;
+                Send(_here.Second);
+                Game.Sound.PlayEffect(SoundEffect.Rattle);
+            }
+            else Solve(gate);
+        }
         // who comes from behind, by the stairs or through the hole, is not shut in
         if (_here == _steps1) _vigilGate.OpenForGood();
         if (_here == _treasury1) _treasuryGate.OpenForGood();
@@ -514,7 +550,8 @@ internal sealed class Crypt
         foreach (var foe in _foes.Where(one => one.Exists)) foe.Remove();
         _foes.Clear();
         bool isEmpty = chamber.EmptyOnce != null && Has(chamber.EmptyOnce) || chamber.Opens is { } opens && Has(opens.Id);
-        if (!isEmpty) Send(chamber);
+        _isSecond = false;
+        if (!isEmpty) Send(chamber.Foes);
         if (!isEmpty && !Bones.All.Any(s => s.ModType is Skeleton && Bones.Of(s).Chamber == number && Bones.Of(s).Mode != BonesMode.Carried))
             for (int i = 0; i < chamber.Skeletons.Length; i++) Stand(number, i);
         switch (chamber.Name)
@@ -591,11 +628,11 @@ internal sealed class Crypt
         }
     }
 
-    private void Send(Chamber chamber)
+    private void Send(Foe[] foes)
     {
-        foreach (var foe in chamber.Foes)
+        foreach (var foe in foes)
         {
-            if (Game.Enemies[foe.Kind].SpawnAnyway(chamber.WorldX(foe.X), chamber.WorldY(foe.Y)) is not { } s) continue;
+            if (Game.Enemies[foe.Kind].SpawnAnyway(_here.WorldX(foe.X), _here.WorldY(foe.Y)) is not { } s) continue;
             s.PicturesFrom = HomeOf(foe.Kind);
             _foes.Add(s);
         }
