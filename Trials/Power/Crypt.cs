@@ -24,7 +24,7 @@ internal sealed class Crypt
     private readonly Trial _trial;
     private readonly Skeleton _skeleton;
     private readonly Captain[] _captains;
-    private readonly Wheel _wheel;
+    private readonly Spikes _spikes;
     private readonly KeyDrop _keyDrop;
     private readonly CryptDark _dark;
     private readonly Tomb _tomb;
@@ -52,22 +52,22 @@ internal sealed class Crypt
         Shots = context.RegisterSprite(new CryptShots(this, Pictures.Shots));
         _skeleton = context.RegisterSprite(new Skeleton(this, Pictures.Skeletons, Pictures.Heap, Pictures.Bow));
         _captains = Enum.GetValues<Rank>().Select(rank => context.RegisterSprite(new Captain(this, rank, Pictures.Captain(rank), Pictures.CaptainsHeap))).ToArray();
-        _wheel = context.RegisterSprite(new Wheel(Pictures.Wheel));
-        _keyDrop = context.RegisterSprite(new KeyDrop(this, Pictures.Keys));
+        _spikes = context.RegisterSprite(new Spikes(Pictures.Game));
+        _keyDrop = context.RegisterSprite(new KeyDrop(this));
         _dark = new CryptDark(treasury, context.LoadImage("Content/light.png"), context.LoadImage("Content/dark.png"));
-        _tomb = new Tomb(_trial, adventure, Pictures.Grave);
+        _tomb = new Tomb(_trial, adventure, Pictures);
         CryptRooms.Make(_trial, context);
 
-        _stairGate = Add(new Gate(this, StairDone, CryptPlan.StairWay with { Y = 79, Height = 1 }, Pictures.Gate));
-        _wardGate = Add(new Gate(this, WardDone, CryptPlan.BridgeWay with { X = 42, Width = 1 }, Pictures.Gate));
-        _millGate = Add(new Gate(this, MillDone, new Area(108, 66, 2, 2), Pictures.Gate));
-        _slabsGate = Add(new Gate(this, SlabsDone, CryptPlan.HammerWay with { X = 18, Width = 1 }, Pictures.Gate));
-        _graveGate = Add(new Gate(this, OssuaryDone, CryptPlan.GraveWay with { Y = 31, Height = 1 }, Pictures.Gate));
-        Add(new Gate(this, "EastLock", CryptPlan.EastWay with { X = 92, Width = 1 }, Pictures.Gate, GateLock.Small));
-        Add(new Gate(this, "DownLock", CryptPlan.DownWay with { Y = 76, Height = 1 }, Pictures.Gate, GateLock.Small));
-        Add(new Gate(this, "KingsLock", CryptPlan.KingsWay with { Y = 57, Height = 1 }, Pictures.Gate, GateLock.Big));
+        _stairGate = Add(new Gate(this, StairDone, CryptPlan.StairWay with { Y = 79, Height = 1 }, Facing.Up));
+        _wardGate = Add(new Gate(this, WardDone, CryptPlan.BridgeWay with { X = 42, Width = 1 }, Facing.Left));
+        _millGate = Add(new Gate(this, MillDone, new Area(108, 66, 2, 2), Facing.Right));
+        _slabsGate = Add(new Gate(this, SlabsDone, CryptPlan.HammerWay with { X = 18, Width = 1 }, Facing.Left));
+        _graveGate = Add(new Gate(this, OssuaryDone, CryptPlan.GraveWay with { Y = 31, Height = 1 }, Facing.Up));
+        Add(new Gate(this, "EastLock", CryptPlan.EastWay with { X = 92, Width = 1 }, Facing.Right, GateLock.Small));
+        Add(new Gate(this, "DownLock", CryptPlan.DownWay with { Y = 76, Height = 1 }, Facing.Down, GateLock.Small));
+        Add(new Gate(this, "KingsLock", CryptPlan.KingsWay with { Y = 57, Height = 1 }, Facing.Up, GateLock.Big));
 
-        _throneGate = Add(new Gate(this, "Throne", CryptPlan.GraveWay with { Y = 28, Height = 1 }, Pictures.Gate));
+        _throneGate = Add(new Gate(this, "Throne", CryptPlan.GraveWay with { Y = 28, Height = 1 }, Facing.Up));
         _king = new King(context, this);
         foreach (var fixture in _king.Fixtures) Add(fixture);
 
@@ -363,7 +363,7 @@ internal sealed class Crypt
     {
         foreach (var s in Bones.All.ToList())
             if (s.ModType is Skeleton && Bones.Of(s).Mode != BonesMode.Carried && Bones.Of(s).Chamber != Array.IndexOf(_chambers, chamber)) s.Remove();
-        foreach (var s in Game.Actors.ModSprites.Where(s => s.ModType is Wheel).ToList()) s.Remove();
+        foreach (var s in Game.Actors.ModSprites.Where(s => s.ModType is Spikes).ToList()) s.Remove();
         _comingBack.Clear();
         if (_here == _grave) _king.Rest();
         _here = chamber;
@@ -381,9 +381,9 @@ internal sealed class Crypt
                 SendPoes();
                 break;
             case "Mill":
-                _wheel.Roll(WorldX(108.5), WorldY(70.5), WorldX(108.5), WorldY(73.5), 1.1);
-                _wheel.Roll(WorldX(99.5), WorldY(67.5), WorldX(99.5), WorldY(73.5), 1.3);
-                _wheel.Roll(WorldX(117.5), WorldY(73.5), WorldX(117.5), WorldY(67.5), 1.3);
+                _spikes.Slide(WorldX(108.5), WorldY(70.5), WorldX(108.5), WorldY(73.5), 1.1);
+                _spikes.Slide(WorldX(99.5), WorldY(67.5), WorldX(99.5), WorldY(73.5), 1.3);
+                _spikes.Slide(WorldX(117.5), WorldY(73.5), WorldX(117.5), WorldY(67.5), 1.3);
                 break;
             case "Catacomb":
                 SendGibdos();

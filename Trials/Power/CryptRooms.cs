@@ -9,14 +9,18 @@ namespace NewGamePlus.Power;
 /// </summary>
 internal static class CryptRooms
 {
-    private const RoomId Look = (RoomId)0x7B;       // a room of Ganon's Tower
+    public const RoomId Look = (RoomId)0x7B;       // a room of Ganon's Tower
     private const RoomId Dwellers = (RoomId)0x57;   // one of the Skull Woods: the pictures of its enemies
-    private const int Floor = 1, Abyss = 14;        // (patterns of the two layers' floors)
+    public const int Floor = 1, Abyss = 14;        // (patterns of the two layers' floors)
 
     /// <summary>Where the chests stand (tiles of 16 pixels).</summary>
     public static readonly Area[] Chests = [new(58, 62, 1, 1), new(30, 40, 1, 1), new(86, 61, 2, 2)];
 
     private static readonly RoomChest[] s_contents = [new(ReceiptId.Map), new(ReceiptId.Compass), new(ReceiptId.TitansMitt, IsBig: true)];
+
+    // What the pots hide, one after the other.
+    private static readonly RoomSecretKind[] s_hidden =
+        [RoomSecretKind.Heart, RoomSecretKind.SmallMagic, RoomSecretKind.Arrows, RoomSecretKind.Heart, RoomSecretKind.Bomb, RoomSecretKind.BlueRupee];
 
     private static Area[] s_solid = [];
 
@@ -27,6 +31,7 @@ internal static class CryptRooms
     {
         using var file = JsonDocument.Parse(File.ReadAllText(context.PathOf("Content/power/rooms.json")));
         s_solid = [.. file.RootElement.GetProperty("solid").EnumerateArray().Select(a => new Area(a[0].GetInt32(), a[1].GetInt32(), a[2].GetInt32(), a[3].GetInt32()))];
+        int pots = 0;
         var parts = file.RootElement.GetProperty("rooms");
         var (look, dwellers) = (Game.World.Rooms[Look].Definition, Game.World.Rooms[Dwellers].Definition);
         for (int row = 0; row < CryptPlan.Down; row++)
@@ -38,6 +43,8 @@ internal static class CryptRooms
             (room.Tag1, room.Tag2) = (RoomTag.None, RoomTag.None);
             room.PitsHurt = true;
             Fill(room, parts[row * CryptPlan.Across + column]);
+            foreach (var pot in room.Objects.SelectMany(layer => layer).Where(IsPot).ToList())
+                room.Secrets.Add(new RoomSecret(pot.X, pot.Y, s_hidden[pots++ % s_hidden.Length]));
             for (int i = 0; i < Chests.Length; i++)
                 if (Chests[i].X / CryptPlan.PartSize == column && Chests[i].Y / CryptPlan.PartSize == row) room.Chests.Add(s_contents[i]);
             if ((column, row) == (2, 2))
@@ -52,6 +59,8 @@ internal static class CryptRooms
         trial.SetEntrance(first, 15, 26, MusicTrack.DarkWorldDungeon, Tomb.Place, Tomb.X, Tomb.Y + 2);
         for (int i = 0; i < CryptPlan.Across * CryptPlan.Down; i++) Game.World.Rooms[CryptPlan.Part(i % CryptPlan.Across, i / CryptPlan.Across)].Exit = first.Exit;
     }
+
+    private static bool IsPot(RoomObject piece) => piece.SpecialId == RoomSpecialObject.Pot;
 
     // Each piece: its kind and number as the editor writes them ("1-C0"), its place (tiles of 8 pixels) and its size.
     private static void Fill(RoomDefinition room, JsonElement layers)

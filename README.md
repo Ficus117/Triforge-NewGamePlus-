@@ -3,13 +3,13 @@
 A mod for [Triforge](https://github.com/Lejiww/Triforge). It restarts a finished game file from the beginning with Link's items kept,
 stronger enemies and bosses, and upgrade levels for items and equipment.
 
-- Version: 0.3.6 (test version)
+- Version: 0.3.7 (test version)
 - Requires: Triforge 1.14.0 or newer (modding API 14.45)
 - Mod id: `NewGamePlus`
 
 ## Installation
 
-1. Download [`NewGamePlus-0.3.6.tfmod`](download/NewGamePlus-0.3.6.tfmod).
+1. Download [`NewGamePlus-0.3.7.tfmod`](download/NewGamePlus-0.3.7.tfmod).
 2. Open it with the Triforge launcher.
 3. Enable the mod in the profile.
 
@@ -162,7 +162,11 @@ An optional dungeon. Ganon can be fought without it.
   switches down, rides the belt, bowls other skeletons over, and is laid to rest in an open coffin. A bomb ends it too.
 - Captains of the Sword, the Bow and the Hammer: a captain lies for 10 seconds. He takes 12 strikes the first time, 6 the second time and 3
   from then on. Each one belongs in his own coffin in the hall. The coffins give two small keys and the Big Key.
-- Hookshot posts at the chasm of the sword captain: each opens while the switch on its side is down, and both stay open once he is at rest.
+- Hookshot blocks at the chasm of the sword captain: each rises from the floor while the switch on its side is down, and both stay up once he
+  is at rest. A block does not rise under Link or under a heap of bones.
+- Shutters, small key doors, the Big Key door, floor switches, crystal switches, conveyor belt, Hookshot blocks, cracked floor, spike blocks,
+  keys, pots, chests and the gravestone are the original game's, drawn from the player's own game data. The coffins are the mod's own.
+- Pots hold hearts, small magic jars, arrows, bombs and blue rupees.
 - Big chest: King's Grip, a level of the gloves. Link lifts stunned enemies and throws them.
 - Boss: Stalgrath, the Buried King.
   1. His hands: 6 strikes while one is stuck in the floor, then it is carried into one of two coffins within 8 seconds.
@@ -249,6 +253,14 @@ A page in the item menu lists the levels and their effects.
 | Magic Powder, Shovel, Flute, Bug-Catching Net, Book of Mudora | 5 together | Magic capacity raised by a sixteenth | The same |
 
 ## Changes
+
+### 0.3.7
+
+- Trial of Power: these objects now use the original game's pictures in place of the mod's own: shutters, small key doors, Big Key door, floor
+  switches, crystal switches, conveyor belt, Hookshot blocks, cracked floor, spike blocks (before: bone wheels), small key, Big Key and the
+  gravestone at the entrance. They are made from the player's own game data: `Trials/Power/GamePictures.cs`.
+- Trial of Power: the Hookshot blocks at the chasm are sunk into the floor until their switch is down. Before, they stood behind a grate.
+- Trial of Power: the 26 pots hold hearts, small magic jars, arrows, bombs and blue rupees. Before, they were empty.
 
 ### 0.3.6
 

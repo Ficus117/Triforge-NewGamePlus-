@@ -6,7 +6,7 @@ namespace NewGamePlus.Power;
 /// The way into the crypt, in the Dark World's cemetery: under the pile of rocks that only a dash breaks stands the one
 /// gravestone there is, with a hollow for a pendant. Link pushes it with the Pendant of Power, and it gives way to a stair.
 /// </summary>
-internal sealed class Tomb(Trial trial, Adventure adventure, ModImage pictures)
+internal sealed class Tomb(Trial trial, Adventure adventure, CryptPictures pictures)
 {
     public const AreaId Place = (AreaId)0x54;
     public const int X = 25, Y = 11;    // its top left, in tiles of 16 pixels of the area
@@ -110,8 +110,8 @@ internal sealed class Tomb(Trial trial, Adventure adventure, ModImage pictures)
         _ground ??= Game.World.Overworld.Map16Picture(Ground);    // (over the tiles that only stop Link)
         for (int y = isOpen ? -1 : 0; y < Size; y++)
         for (int x = 0; x < Size; x++) Game.Graphics.DrawWorld(_ground, 0, s_left + x * Tile, s_top + y * Tile, new PictureStyle { FootY = -2000 });
-        if (isOpen) Game.Graphics.DrawWorld(pictures, 2, s_left, s_top, new PictureStyle { FootY = -1900 });
+        if (isOpen) Game.Graphics.DrawWorld(pictures.Stair, 0, s_left, s_top, new PictureStyle { FootY = -1900 });
         int up = Slide * _slid / SlideTime;
-        Game.Graphics.DrawWorldStanding(pictures, isOpen ? 1 : 0, s_left, s_top - up, s_top - up + 2 * Tile - 2);
+        Game.Graphics.DrawWorldStanding(pictures.Game.Gravestone, 0, s_left, s_top - up, s_top - up + 2 * Tile - 2);
     }
 }

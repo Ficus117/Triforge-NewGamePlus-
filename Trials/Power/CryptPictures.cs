@@ -2,29 +2,22 @@ using Triforge.Api;
 
 namespace NewGamePlus.Power;
 
-/// <summary>The crypt's own pictures. Its walls and its floor are the player's own game's.</summary>
+/// <summary>The crypt's own pictures: what the original game has nothing like. The rest is the player's own game's (<see cref="Game"/>).</summary>
 internal sealed class CryptPictures(ModContext context)
 {
     private readonly ModContext _context = context;
+
+    /// <summary>The original game's own objects.</summary>
+    public GamePictures Game { get; } = new();
 
     public ModImage Skeletons { get; } = Of(context, "skeletons", 24, 28);
     public ModImage Bow { get; } = Of(context, "bow", 16, 16);
     public ModImage Heap { get; } = Of(context, "heap", 24, 18);
     public ModImage CaptainsHeap { get; } = Of(context, "captains-heap", 32, 24);
     public ModImage Shots { get; } = Of(context, "shots", 16, 16);
-    public ModImage Gate { get; } = Of(context, "gate", 16, 24);
-    public ModImage Locks { get; } = Of(context, "locks", 16, 16);
-    public ModImage Plate { get; } = Of(context, "plate", 16, 16);
     public ModImage Coffin { get; } = Of(context, "coffin", 32, 40);
-    public ModImage Post { get; } = Of(context, "post", 16, 24);
-    public ModImage Crystal { get; } = Of(context, "crystal", 16, 24);
-    public ModImage Belt { get; } = Of(context, "belt", 16, 16);
     public ModImage BeltHole { get; } = Of(context, "belt-hole", 32, 32);
-    public ModImage Slab { get; } = Of(context, "slab", 16, 16);
-    public ModImage Wheel { get; } = Of(context, "wheel", 24, 24);
-    public ModImage Keys { get; } = Of(context, "keys", 16, 16);
-
-    public ModImage Grave { get; } = Of(context, "grave", 32, 32);
+    public ModImage Stair { get; } = Of(context, "stair", 32, 32);
 
     public ModImage KingsSkull { get; } = Of(context, "king-skull", 80, 84);
     public ModImage KingsBody { get; } = Of(context, "king-body", 208, 120);

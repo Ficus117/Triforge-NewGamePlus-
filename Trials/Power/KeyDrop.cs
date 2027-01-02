@@ -10,7 +10,7 @@ internal sealed class KeyState
 }
 
 /// <summary>A key that falls from the hall's ceiling and lies there until Link takes it.</summary>
-internal sealed class KeyDrop(Crypt crypt, ModImage pictures) : ModSpriteType
+internal sealed class KeyDrop(Crypt crypt) : ModSpriteType
 {
     private const double Gravity = 0.16, Bounce = 0.45;
 
@@ -47,6 +47,6 @@ internal sealed class KeyDrop(Crypt crypt, ModImage pictures) : ModSpriteType
     {
         var st = s.Data<KeyState>();
         Game.Graphics.DrawShadow(s.X + 8, s.Y + 14);
-        Game.Graphics.DrawWorldStanding(pictures, st.IsBig ? 1 : 0, s.X, s.Y - (int)st.Height, s.Y + 14);
+        Game.Graphics.DrawWorldStanding(crypt.Pictures.Game.Keys, st.IsBig ? 1 : 0, s.X, s.Y - (int)st.Height, s.Y + 14);
     }
 }

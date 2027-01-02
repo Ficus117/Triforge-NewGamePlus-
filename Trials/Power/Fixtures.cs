@@ -40,8 +40,11 @@ internal abstract class Fixture(Area area)
     protected static readonly PictureStyle Flat = new() { FootY = -2000 };
 }
 
-/// <summary>A portcullis of ribs in a way. Once it stays open, it does so for the rest of the adventure.</summary>
-internal sealed class Gate(Crypt crypt, string id, Area area, ModImage picture, GateLock takes = GateLock.None) : Fixture(area)
+/// <summary>
+/// One of the game's doors in a way: shutters, or a door with a lock. Once it stays open, it does so for the rest of the
+/// adventure. It is drawn as in a wall on the given side of who comes to it.
+/// </summary>
+internal sealed class Gate(Crypt crypt, string id, Area area, Facing side, GateLock takes = GateLock.None) : Fixture(area)
 {
     private const int Frames = 4, FrameTime = 4, Shut = (Frames - 1) * FrameTime;
 
@@ -108,16 +111,9 @@ internal sealed class Gate(Crypt crypt, string id, Area area, ModImage picture, 
     {
         if (!IsOnScreen || _shift == 0) return;
         int frame = _shift / FrameTime;
-        bool isAcross = Area.Width >= Area.Height;
-        // over the way: a row of posts, drawn once for each of its two tiles
-        for (int i = 0; i < 2; i++)
-        {
-            int x = Left + (isAcross ? i * Tile : (Area.Width - 1) * Tile / 2), y = Top + (isAcross ? (Area.Height - 1) * Tile / 2 : i * Tile);
-            Game.Graphics.DrawWorldStanding(picture, frame, x, y - 8, y + 14);
-        }
-        if (takes == GateLock.None) return;
-        int middleX = Left + Area.Width * Tile / 2 - 8, middleY = Top + Area.Height * Tile / 2 - 10;
-        if (frame == Frames - 1) Game.Graphics.DrawWorldStanding(crypt.Pictures.Locks, takes == GateLock.Small ? 0 : 1, middleX, middleY, Top + Area.Height * Tile + 1);
+        var picture = crypt.Pictures.Game.Door(takes switch { GateLock.Small => RoomDoorType.SmallKey, GateLock.Big => RoomDoorType.BigKey, _ => RoomDoorType.Shutters }, side);
+        int x = Left + (Area.Width * Tile - picture.FrameWidth) / 2, y = Top + (Area.Height * Tile - picture.FrameHeight) / 2;
+        Game.Graphics.DrawWorldStanding(picture, frame, x, y, Top + Area.Height * Tile - 2);
     }
 }
 
@@ -138,8 +134,7 @@ internal sealed class Plate(Crypt crypt, Area area) : Fixture(area)
     public override void Draw()
     {
         if (!IsOnScreen) return;
-        int size = crypt.Pictures.Plate.FrameWidth;
-        Game.Graphics.DrawWorld(crypt.Pictures.Plate, IsDown ? 1 : 0, Left + (Area.Width * Tile - size) / 2.0, Top + (Area.Height * Tile - size) / 2.0, Flat);
+        Game.Graphics.DrawWorld(crypt.Pictures.Game.Switch, IsDown ? 1 : 0, Left + (Area.Width - 1) * Tile / 2.0, Top + (Area.Height - 1) * Tile / 2.0, Flat);
     }
 }
 
@@ -189,14 +184,14 @@ internal class Coffin(Crypt crypt, string id, int x, int y, Rank? owner) : Fixtu
     }
 }
 
-/// <summary>A post of bone that the Hookshot holds on to. Behind a grate it does not, until the grate opens.</summary>
+/// <summary>The game's block that the Hookshot holds on to. Some are sunk into the floor, until they come up.</summary>
 internal sealed class Post(Crypt crypt, int x, int y, Func<bool> isFree) : Fixture(new Area(x, y, 1, 1))
 {
     // what the game's blocks do: solid, and something for the Hookshot to hold
     private const TileBehavior Hold = (TileBehavior)0x27;
     private bool _isFree;
 
-    public override bool IsSolid => true;
+    public override bool IsSolid => _isFree;
 
     public override void Begin()
     {
@@ -204,23 +199,27 @@ internal sealed class Post(Crypt crypt, int x, int y, Func<bool> isFree) : Fixtu
         base.Begin();
     }
 
-    protected override void Settle() => Behave(Area, _isFree ? Hold : TileBehavior.Solid);
+    protected override void Settle() => Behave(Area, _isFree ? Hold : TileBehavior.Floor);
 
     public override void Update()
     {
         if (_isFree == isFree()) return;
+        // (it does not come up under somebody)
+        if (!_isFree && (IsNear(Game.Link.X + 8, Game.Link.Y + 16, Tile) || Bones.All.Any(s => IsNear(s.X + 8, s.Y + 10, Tile * 3 / 4)))) return;
         _isFree = !_isFree;
         Settle();
         Game.Sound.PlayEffect(_isFree ? SoundEffect.DoorOpen : SoundEffect.DoorShut);
     }
 
+    private bool IsNear(int x, int y, int reach) => Math.Abs(x - Left - Tile / 2) < reach && Math.Abs(y - Top - Tile / 2) < reach;
+
     public override void Draw()
     {
-        if (IsOnScreen) Game.Graphics.DrawWorldStanding(crypt.Pictures.Post, _isFree ? 1 : 0, Left, Top - 8, Top + 14);
+        if (IsOnScreen) Game.Graphics.DrawWorld(_isFree ? crypt.Pictures.Game.Block : crypt.Pictures.Game.SunkBlock, 0, Left, Top, Flat);
     }
 }
 
-/// <summary>A switch of crystal: every blow turns the belt around.</summary>
+/// <summary>The game's crystal switch: every blow turns the belt around.</summary>
 internal sealed class Crystal(Crypt crypt, int x, int y) : Fixture(new Area(x, y, 1, 1))
 {
     private int _rests;
@@ -243,7 +242,7 @@ internal sealed class Crystal(Crypt crypt, int x, int y) : Fixture(new Area(x, y
 
     public override void Draw()
     {
-        if (IsOnScreen) Game.Graphics.DrawWorldStanding(crypt.Pictures.Crystal, crypt.Belt.IsBack ? 1 : 0, Left, Top - 8, Top + 14);
+        if (IsOnScreen) Game.Graphics.DrawWorldStanding(crypt.Pictures.Game.Crystal, crypt.Belt.IsBack ? 1 : 0, Left, Top, Top + 14);
     }
 }
 
@@ -292,7 +291,7 @@ internal sealed class Belt(Crypt crypt) : Fixture(CryptPlan.Belt)
         if (!IsOnScreen) return;
         int shift = ((int)Math.Floor(_moved) % Tile + Tile) % Tile;
         for (int i = 0; i < Area.Width; i++)
-            Game.Graphics.DrawWorld(crypt.Pictures.Belt, (IsBack ? Arrow : 0) + shift / 2, Left + i * Tile, Top, Flat);
+            Game.Graphics.DrawWorld(crypt.Pictures.Game.Belt, (IsBack ? Arrow : 0) + shift / 2, Left + i * Tile, Top, Flat);
         // the wall over its hole
         Game.Graphics.DrawWorldInFront(crypt.Pictures.BeltHole, 0, CryptPlan.Left + CryptPlan.BeltHole.X * Tile, CryptPlan.Top + CryptPlan.BeltHole.Y * Tile - Tile);
     }
@@ -348,6 +347,6 @@ internal sealed class Span(Crypt crypt, Area area) : Fixture(area)
         int shake = _clock / 2 % 2;
         for (int y = 0; y < Area.Height; y++)
         for (int x = 0; x < Area.Width; x++)
-            Game.Graphics.DrawWorld(crypt.Pictures.Slab, _clock > 0 ? 2 : (x + y) % 2, Left + x * Tile + shake, Top + y * Tile, Flat);
+            Game.Graphics.DrawWorld(crypt.Pictures.Game.Slab, x % 2 + 2 * (y % 2), Left + x * Tile + shake, Top + y * Tile, Flat);
     }
 }

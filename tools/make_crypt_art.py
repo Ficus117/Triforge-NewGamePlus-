@@ -1,6 +1,8 @@
 """Draws the pictures of the Trial of Power (Content/power). Run from the repository's folder: python3 tools/make_crypt_art.py
 
-These are the pictures of versions 0.3.3 to 0.3.5. Since 0.3.6 the pictures come from Art/power: this script overwrites them."""
+These are the pictures of versions 0.3.3 to 0.3.5. Since 0.3.6 the pictures come from Art/power: this script overwrites them.
+Since 0.3.7 the crypt uses the game's own gates, locks, switches, posts, crystals, belt, slabs, wheels, keys and gravestone: it no longer
+reads those pictures."""
 from PIL import Image, ImageDraw
 
 OUT = "Content/power/"
